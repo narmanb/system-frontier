@@ -18,6 +18,7 @@ var mouse_dir := Vector2.RIGHT         ## from the ship to the pointer, on scree
 var _nav := Navigator.new()
 var _dart := false
 var _fold := false
+var _spent := false                    ## the fire button closed a window: let go before it shoots again
 var _held_aim := NAN
 var _mouse_moved := 0.0
 var _felt := 0.0
@@ -26,6 +27,12 @@ var _felt_until := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# the engine's own menu actions know only keys: A presses, B goes back
+	for it in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var e := InputEventJoypadButton.new()
+		e.device = -1
+		e.button_index = it[1]
+		InputMap.action_add_event(it[0], e)
 	device = TOUCH if DisplayServer.is_touchscreen_available() and OS.has_feature("mobile") else KEYS
 
 
@@ -63,6 +70,7 @@ func release() -> void:
 	touch["fold"] = false
 	_dart = false
 	_fold = false
+	_spent = Input.is_action_pressed("fire")
 	_mouse_moved = 0.0
 
 
@@ -91,7 +99,8 @@ func rumble(weak: float, strong: float, time: float) -> void:
 
 
 func fill(inp: PilotInput, sim: SectorSim) -> void:
-	inp.fire = Input.is_action_pressed("fire") or bool(touch["fire"])
+	_spent = _spent and Input.is_action_pressed("fire")
+	inp.fire = Input.is_action_pressed("fire") and not _spent or bool(touch["fire"])
 	inp.dart = _dart or bool(touch["dart"])
 	inp.fold = _fold or bool(touch["fold"])
 	_dart = false

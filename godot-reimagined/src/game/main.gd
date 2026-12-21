@@ -363,6 +363,7 @@ func _landed_campaign(res: Dictionary) -> void:
 	await _pause(0.5)
 	if res["won"]:
 		desk.open(ReportBox.make(camp, rep, res, home.bind(rep)), home.bind(rep))
+		desk.calm()
 	else:
 		Sound.duck(0.6)
 		var file := str(camp["ship"]["name"]).to_upper().replace(" ", "_") + ".SHP"
@@ -376,6 +377,7 @@ func _landed_bin(res: Dictionary) -> void:
 	var place := Vault.add_record(int(res["score"]), int(res["wave"]), int(res["stats"]["kills"]), str(_bin["ship"]["name"]), str(_bin["diff"]))
 	await _pause(0.5)
 	desk.open(ReportBox.endless(res, place, str(_bin["ship"]["name"]), retry, home), home)
+	desk.calm()
 
 
 func _pause(t: float) -> void:

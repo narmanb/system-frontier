@@ -162,6 +162,7 @@ func _ask() -> void:
 	for o in sim.choice["options"]:
 		if o["id"] == "leave": quit = _answer.bind("leave")
 	desk.open(w, quit)
+	desk.calm()
 
 
 func _answer(id: String) -> void:
@@ -169,6 +170,7 @@ func _answer(id: String) -> void:
 		Sound.play("ui_buy" if id not in ["leave", "fight", "again"] else "ui_close", 0.7)
 		desk.shut()
 		_asking = false
+		Controls.release()
 		hud.pad.enabled = Controls.device == Controls.TOUCH
 	else:
 		Sound.ui("ui_deny")
@@ -195,7 +197,7 @@ func open_menu() -> void:
 	var items := [
 		["Resume", "play", close_menu],
 		["Orders", str(Book.mission(sim.kind)["icon"]), func(): _briefing()],
-		["Call the Tinker", "tinker", func(): _swap(open_shop), sim.kind != "race" and flying(), "Field shop"],
+		["Call the Tinker", "tinker", func(): _swap(open_shop), flying(), "Field shop"],
 		["Navigator", "compass", func():
 			close_menu()
 			hud._toggle_nav(), flying(), "On" if Controls.navigator else "Off"],

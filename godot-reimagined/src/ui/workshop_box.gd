@@ -80,6 +80,7 @@ static func make(test: Callable, close: Callable, first := 0) -> Win:
 		b._store()
 		Sound.ui("ui_buy"), "save", Vector2(150, 68))
 	foot.add_child(b._save)
+	Look.chain(foot)
 	b.refresh(true)
 	return w
 

@@ -152,6 +152,7 @@ static func theme() -> Theme:
 	t.set_color("caret_color", "LineEdit", INK)
 	t.set_font_size("font_size", "LineEdit", BODY)
 	t.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
+	t.set_stylebox("focus", "ScrollContainer", box(BevelBox.FOCUS))
 	# scroll bars
 	for c in ["VScrollBar", "HScrollBar"]:
 		t.set_stylebox("scroll", c, box(BevelBox.FLAT, Color("#ddd9ce"), Vector4(13, 13, 13, 13)))
@@ -361,6 +362,17 @@ static func field(child: Control, face := FIELD, pad := Vector4(10, 8, 10, 8)) -
 	p.add_theme_stylebox_override("panel", box(BevelBox.SUNKEN, face, pad))
 	p.add_child(child)
 	return p
+
+
+## Left and right walk along this row, whatever lies above it.
+static func chain(row: Control) -> void:
+	var last: Control = null
+	for c: Control in row.get_children():
+		if c.focus_mode != Control.FOCUS_ALL: continue
+		if last:
+			last.focus_neighbor_right = last.get_path_to(c)
+			c.focus_neighbor_left = c.get_path_to(last)
+		last = c
 
 
 static func gap(w := 0.0, h := 0.0, grow := false) -> Control:

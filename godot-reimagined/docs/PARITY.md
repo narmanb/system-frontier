@@ -96,7 +96,7 @@ New names for old things: Avengers → Menders, Pirates → Tatterjacks, Predato
 | Endless mode | Intentionally changed | Same waves, breaks, scoring and mini-boss every fifth wave. New: one of three updates after each wave, and slowly growing enemies after wave 4. | `mission_controller.gd` → `missions/endless.gd`, `src/sim/bosses/shredder.gd` | unit: kept_endless_score; playtest |
 | Discoveries | Preserved | Same four kinds and rewards. The vendor also sells three darts. | `mission_controller.gd: _trigger` → `sector_sim.gd: _discover` | unit: kept_discoveries |
 | Ambient programs | Intentionally changed | Passing pilots greet, gossip and comment instead | `mission_controller.gd` → `sector_sim.gd: say`, `pilot_ai.gd: _greet` | seen |
-| Ambulance | Preserved | The Tinker: same goods and prices, at any time except in a race | `sim_world.gd: ambulance_offers` → `sector_sim.gd: shop, buy` | unit: kept_tinker_prices |
+| Ambulance | Preserved | The Tinker: same goods and prices, at any time in a flight | `sim_world.gd: ambulance_offers` → `sector_sim.gd: shop, buy` | unit: kept_tinker_prices |
 | Strategy mode | Intentionally changed | No separate campaign mode. The Navigator can be switched on and off in flight and flies any mission with your ship's real limits. | `sim_world.gd: _update_strategy` → `src/sim/navigator.gd` | playtest (it is the test pilot) |
 | Test range with telemetry | Partially implemented | Test flight from the Workshop: a real sector where nothing counts. No target dummies and no telemetry report. | `free_flight.gd` → `src/game/main.gd: test_flight` | self-test |
 

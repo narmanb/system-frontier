@@ -74,6 +74,7 @@ static func make(go: Callable, close: Callable, ship_id := "") -> Win:
 			table.add_child(l)
 	right.add_child(Look.group("Records", table))
 	var go_ := Look.button("Launch", func(): go.call(b.ships[b.at], b.diff), "ship", Vector2(540, 86))
+	w.set_meta("first", go_)
 	go_.add_theme_font_size_override("font_size", 30)
 	go_.add_theme_constant_override("icon_max_width", 56)
 	right.add_child(go_)
@@ -100,6 +101,11 @@ class Shoulder extends Node:
 
 	func _init(b: BinBox) -> void:
 		box = b
+
+	func _ready() -> void:
+		var up := get_parent()
+		while up and not up is Win: up = up.get_parent()
+		if up: (up as Win).whisper("LB and RB choose a ship", "Page Up and Page Down choose a ship")
 
 	func _unhandled_input(e: InputEvent) -> void:
 		var d := 1 if e.is_action_pressed("tab_next") else (-1 if e.is_action_pressed("tab_prev") else 0)

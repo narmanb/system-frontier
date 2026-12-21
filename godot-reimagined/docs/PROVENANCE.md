@@ -52,7 +52,7 @@ Only rules, numbers and words. They are the user's own work.
 - a `res://` path in the project leads nowhere, or
 - a file of this project is identical to one of the original, or uses one of its exact colours. White and black are allowed.
 
-Its last result: 453 files compared with 192, and 1,044 colours with 511. Nothing was shared.
+Its last result: 457 files compared with 192, and 1,044 colours with 511. Nothing was shared.
 
 The first run found nine colours that both games used, a few of them in the paint and crew lists. They were changed.
 

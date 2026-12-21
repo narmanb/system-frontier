@@ -47,6 +47,7 @@ The game shows the right hints for whatever you last touched.
 | Call the Tinker (shop) | Launch menu | Right stick click | T |
 | Orders and sector chart | Tap the windows | Back | Tab |
 | Pause (Launch menu) | Launch | Start | Esc or P |
+| Menus: press, back, turn pages | Tap | A, B, LB and RB | Enter, Esc, Page Up and Down |
 | Camera distance | Options | Options | Mouse wheel, + and − |
 | Mute, full screen | Options | Options | M, F11 |
 

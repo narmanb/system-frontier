@@ -451,7 +451,7 @@ func _place() -> void:
 
 func _device(kind: String) -> void:
 	pad.visible = kind == Controls.TOUCH
-	pad.enabled = kind == Controls.TOUCH
+	pad.enabled = kind == Controls.TOUCH and not view.held and sim.choice.is_empty()
 	if kind != Controls.TOUCH:
 		pad.release()
 	if _radar_size == 1: _layout()

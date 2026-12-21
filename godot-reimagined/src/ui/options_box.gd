@@ -32,6 +32,10 @@ class TabKeys extends Node:
 
 	func _init(t: TabContainer) -> void:
 		tabs = t
+		tabs.tab_focus_mode = Control.FOCUS_NONE
+
+	func _ready() -> void:
+		(get_parent() as Win).whisper("LB and RB turn pages", "Page Up and Page Down turn pages")
 
 	func _unhandled_input(e: InputEvent) -> void:
 		var d := 0

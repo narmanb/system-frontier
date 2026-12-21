@@ -104,6 +104,18 @@ func add_status(texts: Array) -> Array:
 	return out
 
 
+## A quiet line in the title bar for gamepads and keyboards, such as how to turn pages.
+func whisper(pad: String, keys: String) -> void:
+	var l := Look.label("", 18, Color(1, 1, 1, 0.72))
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_boxes.add_sibling(l)
+	_boxes.get_parent().move_child(l, _boxes.get_index())
+	var tell := func(kind: String) -> void: l.text = {Controls.PAD: pad, Controls.KEYS: keys}.get(kind, "")
+	tell.call(Controls.device)
+	Controls.device_changed.connect(tell)
+	tree_exited.connect(func(): if Controls.device_changed.is_connected(tell): Controls.device_changed.disconnect(tell))
+
+
 func retitle(text: String) -> void:
 	title = text
 	_name.text = text
@@ -173,12 +185,15 @@ static func _take(c: Variant) -> void:
 		(c as Control).grab_focus()
 
 
-## Puts the keyboard or pad focus on the first usable control inside `n`.
+## Puts the keyboard or pad focus on `n` or the first usable control inside it. A window can
+## name a better one in its meta "first".
 static func focus_first(n: Node) -> bool:
+	if n.has_meta("first") and is_instance_valid(n.get_meta("first")) and (n.get_meta("first") as Control).is_visible_in_tree():
+		take_focus(n.get_meta("first"))
+		return true
+	if n is Control and (n as Control).focus_mode == Control.FOCUS_ALL and (n as Control).is_visible_in_tree() and not (n is BaseButton and (n as BaseButton).disabled):
+		take_focus(n)
+		return true
 	for c in n.get_children():
-		if c is Control and (c as Control).focus_mode == Control.FOCUS_ALL and (c as Control).is_visible_in_tree() and not (c is BaseButton and (c as BaseButton).disabled):
-			take_focus(c)
-			return true
-		if focus_first(c):
-			return true
+		if focus_first(c): return true
 	return false

@@ -46,6 +46,7 @@ static func make(finish: Callable, close: Callable) -> Win:
 	foot.add_child(b._back)
 	b._next = Look.button("Next", func(): b._go(b._step + 1), "right", Vector2(210, 68))
 	foot.add_child(b._next)
+	w.set_meta("first", b._next)
 	b._show()
 	return w
 

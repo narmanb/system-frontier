@@ -64,7 +64,7 @@ static func _keys() -> Control:
 	g.add_theme_constant_override("v_separation", 10)
 	(p[1] as Control).add_child(g)
 	for r in [["", "Touch", "Gamepad", "Keyboard"], ["Steer and thrust", "Left thumb", "Left stick", "A D W, or arrows"], ["Fly to pointer", "", "", "Hold right mouse"], ["Fire", "FIRE", "RT, A or RB", "Space, left mouse"], ["Dart", "DART", "X or LB", "X or Shift"], ["Fold dash", "FOLD", "B or LT", "C or F"],
-			["Navigator (autopilot)", "Compass icon", "Y", "Q"], ["Call the Tinker", "Launch menu", "Right stick click", "T"], ["Orders and sector chart", "Tap the windows", "Back", "Tab"], ["Launch menu (pause)", "Launch", "Start", "Esc or P"], ["Camera distance", "Options", "Options", "Mouse wheel, + and -"], ["Mute, full screen", "Speaker icon", "", "M, F11"]]:
+			["Navigator (autopilot)", "Compass icon", "Y", "Q"], ["Call the Tinker", "Launch menu", "Right stick click", "T"], ["Orders and sector chart", "Tap the windows", "Back", "Tab"], ["Launch menu (pause)", "Launch", "Start", "Esc or P"], ["Menus", "Tap", "A, B, LB and RB", "Enter, Esc, Page keys"], ["Camera distance", "Options", "Options", "Mouse wheel, + and -"], ["Mute, full screen", "Speaker icon", "", "M, F11"]]:
 		for i in 4:
 			var l := Look.label(r[i], 22, Look.INK if i > 0 else Look.NAVY, i == 0 or r[0] == "")
 			g.add_child(l)

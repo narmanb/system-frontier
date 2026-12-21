@@ -8,6 +8,7 @@ var stack: Array = []                    ## [Control window, Callable cancel, Co
 var _veil: TextureRect
 var _guard := false
 var foot := 0.0                           ## height of a taskbar to stay clear of
+var _calm := 0.0
 
 
 func _init() -> void:
@@ -33,6 +34,20 @@ func _ready() -> void:
 	root.add_child(_veil)
 	get_viewport().gui_focus_changed.connect(_focus)
 	get_viewport().size_changed.connect(_resized)
+
+
+## For windows that pop up by themselves: a player who is still shooting must not buy by accident.
+func calm(seconds := 0.45) -> void:
+	_calm = seconds
+
+
+func _process(dt: float) -> void:
+	_calm = maxf(0.0, _calm - dt)
+
+
+func _input(e: InputEvent) -> void:
+	if _calm > 0.0 and busy() and (e.is_action_pressed("ui_accept") or e is InputEventMouseButton and e.pressed):
+		get_viewport().set_input_as_handled()
 
 
 ## Opens `w` in front. `cancel` runs on Back/Esc/B; an invalid Callable means "not closable".
