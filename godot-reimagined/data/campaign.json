@@ -20,9 +20,9 @@
    ],
    "blurb": "The core worlds. Orderly, industrial, badly infected.",
    "biomes": [
-    "foundry",
-    "tidewater",
     "cobalt_deep",
+    "tidewater",
+    "silver_line",
     "tidal_reach",
     "stacks",
     "chorus_veil",
@@ -34,7 +34,7 @@
     "inkwell"
    ],
    "notes": [
-    "The oldest world on the drive. Its furnaces have been lit since the very first start-up.",
+    "The oldest light on the drive. Everything else was folded from this one sheet of sky.",
     "A thousand islands of pipes and permissions. Three pilots went down here on Tuesday.",
     "Unfinished software in a decaying orbit. Three relays stop it falling on anyone.",
     "Busy, bright and cluttered. The Comet Post races here because there is always a crowd.",
@@ -68,7 +68,7 @@
    ],
    "blurb": "Bright worlds and brighter tempers. Everyone here is competing.",
    "biomes": [
-    "playroom",
+    "aurora_fold",
     "stacks",
     "cobalt_deep",
     "rosefire",
@@ -82,7 +82,7 @@
     "inkwell"
    ],
    "notes": [
-    "Dice the size of houses, and every one of them is loaded.",
+    "Dice the size of houses drift between the stars, and every one of them is loaded.",
     "A world of storybooks. Three heroes are stuck between chapters and would like to go home.",
     "Tiny lives, carefully simulated. Their relays are failing and nobody told them.",
     "Rose-coloured clouds and razor corners. The Comet Post calls this one 'the fast one'.",
@@ -116,7 +116,7 @@
    ],
    "blurb": "Ancient, quiet, and full of things that would rather not be found.",
    "biomes": [
-    "gallery",
+    "silver_line",
     "tidewater",
     "chorus_veil",
     "amber_index",
@@ -130,7 +130,7 @@
     "inkwell"
    ],
    "notes": [
-    "The hills are scored like sheet music. In a good wind the whole world hums.",
+    "The stars are pinned up like notes on a stave. In a good solar wind the whole sky hums.",
     "Beaches from a hundred holidays, slightly over-exposed. Three pilots are still on them.",
     "The projector never stopped. The relays behind the screen are wearing thin.",
     "Shelves of light, a thousand years deep. The Comet Post swears it knows a short cut.",
@@ -164,7 +164,7 @@
    ],
    "blurb": "Your own star system. Name its sectors yourself.",
    "biomes": [
-    "tidewater",
+    "aurora_fold",
     "foundry",
     "tidal_reach",
     "cobalt_deep",
@@ -208,7 +208,7 @@
   "boss"
  ],
  "place": [
-  "planet",
+  "space",
   "planet",
   "space",
   "space",

@@ -1976,5 +1976,199 @@
     ]
    ]
   }
+ },
+ "aurora_fold": {
+  "kind": "space",
+  "title": "Aurora Fold",
+  "levels": [
+   "#fdffdc",
+   "#b9ffd0",
+   "#62e8bd",
+   "#30b6bd",
+   "#3a7cc6",
+   "#4650ac",
+   "#332d78",
+   "#1c1a48"
+  ],
+  "coverage": [
+   0.025,
+   0.04,
+   0.055,
+   0.075,
+   0.105,
+   0.15,
+   0.21,
+   0.34
+  ],
+  "edge": "#fff6e0",
+  "print": "#bfe9ff",
+  "print_kind": 0,
+  "haze": "#1c1a48",
+  "haze_amount": 0.0,
+  "sun": "#fffbe6",
+  "sun_energy": 2.3,
+  "sun_dir": [
+   -0.55,
+   -1.0,
+   -0.42
+  ],
+  "ambient": "#8a8fe0",
+  "ambient_energy": 1.05,
+  "accent": "#ffcf5a",
+  "accent2": "#62e8bd",
+  "leaf": [
+   "#b9ffd0",
+   "#62e8bd",
+   "#30b6bd"
+  ],
+  "frequency": 0.001,
+  "octaves": 3,
+  "warp": 150,
+  "ridge": 0.45,
+  "props": [],
+  "cosmos": {
+   "globes": [
+    "bands",
+    "land"
+   ],
+   "belt": 0.6,
+   "sun": 0.45,
+   "comet": 0.9,
+   "places": [
+    "station_hub",
+    "die",
+    "satellite",
+    "pawn",
+    "station_yard"
+   ],
+   "rock": [
+    "#9fb4e0",
+    "#7a86c4",
+    "#cfe6e0"
+   ],
+   "palettes": [
+    [
+     "#5a2f9a",
+     "#8a4fd0",
+     "#c48af0",
+     "#f0c0ff",
+     "#ffe8ff",
+     "#ffffff"
+    ],
+    [
+     "#c2542e",
+     "#ee8a3e",
+     "#ffc268",
+     "#ffe8a8",
+     "#fff8dc",
+     "#ffffff"
+    ],
+    [
+     "#1f7a72",
+     "#35b09a",
+     "#86e0b8",
+     "#d2ffd8",
+     "#fffbe0",
+     "#ffffff"
+    ]
+   ]
+  }
+ },
+ "silver_line": {
+  "kind": "space",
+  "title": "Silver Line",
+  "levels": [
+   "#fffdf2",
+   "#eef0f4",
+   "#cbd3e6",
+   "#9eabd0",
+   "#6d7bab",
+   "#49547f",
+   "#2f3758",
+   "#1c2138"
+  ],
+  "coverage": [
+   0.025,
+   0.04,
+   0.055,
+   0.075,
+   0.105,
+   0.15,
+   0.21,
+   0.34
+  ],
+  "edge": "#fff6e0",
+  "print": "#dfe6fa",
+  "print_kind": 0,
+  "haze": "#1c2138",
+  "haze_amount": 0.0,
+  "sun": "#fff6e4",
+  "sun_energy": 2.3,
+  "sun_dir": [
+   -0.55,
+   -1.0,
+   -0.42
+  ],
+  "ambient": "#9aa6cc",
+  "ambient_energy": 1.05,
+  "accent": "#ff7f5c",
+  "accent2": "#9eabd0",
+  "leaf": [
+   "#eef0f4",
+   "#cbd3e6",
+   "#9eabd0"
+  ],
+  "frequency": 0.0013,
+  "octaves": 3,
+  "warp": 40,
+  "ridge": 0.0,
+  "props": [],
+  "cosmos": {
+   "globes": [
+    "crater",
+    "bands"
+   ],
+   "belt": 1.3,
+   "sun": 0.6,
+   "comet": 0.6,
+   "places": [
+    "station_yard",
+    "satellite",
+    "wreck",
+    "station_depot",
+    "satellite"
+   ],
+   "rock": [
+    "#c9ccd8",
+    "#9aa0b4",
+    "#efe9dc"
+   ],
+   "palettes": [
+    [
+     "#a83a2a",
+     "#d8603e",
+     "#f29a68",
+     "#ffd0a0",
+     "#fff0d8",
+     "#ffffff"
+    ],
+    [
+     "#2a3f7a",
+     "#4a68b0",
+     "#86a4dc",
+     "#c4d8f6",
+     "#f0f6ff",
+     "#ffffff"
+    ],
+    [
+     "#4a5266",
+     "#747e94",
+     "#a6aebe",
+     "#d4d8dc",
+     "#f4f2ea",
+     "#ffffff"
+    ]
+   ]
+  }
  }
 }

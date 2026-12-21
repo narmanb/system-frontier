@@ -452,8 +452,8 @@ func _traffic_frame(dt: float) -> void:
 # ------------------------------------------------------------------ camera and picking
 
 func _place_camera(k: float) -> void:
-	var focus := Vector3.ZERO
-	var zoom := 2.62
+	var focus := Vector3(0, 0, 0.7)
+	var zoom := 2.86
 	var pitch := Stage.PITCH
 	if on_title:
 		focus = Vector3(1.4 * sin(now * 0.10), 0, 2.4 + 0.8 * cos(now * 0.13))

@@ -214,7 +214,7 @@ func _sheet_width() -> float:
 
 func _device(kind: String) -> void:
 	if _hint == null or not is_instance_valid(_hint): return
-	_hint.text = {Controls.PAD: "A launches, LB and RB browse", Controls.KEYS: "Enter launches, arrows browse"}.get(kind, "Tap a planet to choose")
+	_hint.text = {Controls.PAD: "A launches, LB and RB browse", Controls.KEYS: "Enter launches, arrows browse"}.get(kind, "Tap a place to choose it")
 
 
 func _layout() -> void:
