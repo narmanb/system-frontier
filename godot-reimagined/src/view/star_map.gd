@@ -451,7 +451,30 @@ func _traffic_frame(dt: float) -> void:
 
 # ------------------------------------------------------------------ camera and picking
 
+## Centre and zoom that keep every sector and its caption inside the part of the screen that
+## no window covers.
+func _fit(vp: Vector2) -> Array:
+	var room := Vector2((1.0 - free.x - free.z) * vp.x / vp.y, 1.0 - free.y - free.w) * Stage.VIEW_H
+	var tilt := deg_to_rad(Stage.PITCH)
+	var focus := Vector3.ZERO
+	var zoom := 2.8
+	for n in 4:                                             # nearer sectors look larger, so close in on it
+		var far := Stage.distance(zoom)
+		var lo := Vector2.INF
+		var hi := -Vector2.INF
+		for b in bodies:
+			for side: float in [-1.0, 1.0]:
+				var p: Vector3 = (b["at"] as Vector3) + Vector3(side * (float(b["r"]) + 0.7), 0, side * float(b["r"])) - focus
+				var at := Vector2(p.x, p.z * sin(tilt) + (1.5 if side > 0.0 else -0.4)) * far / (far - p.z * cos(tilt))
+				lo = lo.min(at)
+				hi = hi.max(at)
+		focus += Vector3((lo.x + hi.x) * 0.5, 0, (lo.y + hi.y) * 0.5 / sin(tilt))
+		zoom = maxf((hi.x - lo.x) / room.x, (hi.y - lo.y) / room.y)
+	return [focus, zoom]
+
+
 func _place_camera(k: float) -> void:
+	var vp := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(16, 9)
 	var focus := Vector3(0, 0, 0.7)
 	var zoom := 2.86
 	var pitch := Stage.PITCH
@@ -462,8 +485,12 @@ func _place_camera(k: float) -> void:
 	elif selected >= 0 and not overview:
 		focus = bodies[selected]["at"]
 		zoom = 1.02 + float(bodies[selected]["r"]) * 0.10
+	elif not bodies.is_empty():
+		var fit := _fit(vp)
+		focus = fit[0]
+		zoom = fit[1]
 	focus += _pan
-	zoom = clampf(zoom * _user_zoom, 0.75, 3.1)
+	zoom = clampf(zoom * _user_zoom, 0.75, maxf(3.1, zoom))
 	_focus = _focus.lerp(focus, k)
 	_zoom = lerpf(_zoom, zoom, k)
 	_pitch = lerpf(_pitch, pitch, k)
@@ -476,7 +503,6 @@ func _place_camera(k: float) -> void:
 	cam.position = _focus + Vector3(0, sin(p), cos(p)) * Stage.distance(_zoom)
 	cam.look_at(_focus, Vector3.UP)
 	var h := Stage.VIEW_H * _zoom
-	var vp := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(16, 9)
 	cam.h_offset = -_off.x * h * vp.x / vp.y
 	cam.v_offset = _off.y * h
 	_sky.recentre(_focus + Vector3(0, 0, Space.SKY_BASE * 0.62 * 0.554))

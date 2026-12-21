@@ -318,6 +318,8 @@ class Marks extends Control:
 			Look._fonts()
 			var w := (Look.bold if on else Look.regular).get_string_size(str(d["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x
 			var at := foot + Vector2(0, 16)
+			if foot.x > home.explorer.get_global_rect().end.x and foot.x < size.x:      # a sector in view keeps its whole name in view
+				at.x = minf(at.x, size.x - w * 0.5 - 12.0)
 			if on:
 				var r := Rect2(at - Vector2(w * 0.5 + 9, 17), Vector2(w + 18, 34))
 				draw_rect(r, Look.PICK)
