@@ -6,7 +6,7 @@ signal changed
 const PATH := "user://options.json"
 const DEFAULTS := {
 	"quality": -1,              # 0 low, 1 medium, 2 high, -1 not chosen yet
-	"fullscreen": true, "fps": 0, "steady": true, "shake": 1.0, "flash": true, "rumble": true,
+	"fullscreen": true, "fps": 0, "steady": true, "camera": 1.0, "shake": 1.0, "flash": true, "rumble": true,
 	"master": 0.9, "music": 0.65, "effects": 0.85, "mute": false,
 	"touch_scale": 1.0, "touch_alpha": 0.80, "lefty": false, "stick": "float", "steer": "point",
 	"assist": 1.0, "autofire": false, "names": true, "hints": true, "difficulty": "standard",

@@ -27,6 +27,8 @@ var now := 0.0                      ## view clock, stops with the game
 var held := false                   ## paused by a menu
 var zoom := 1.16
 var base_zoom := 1.16
+var _shaded := 0.0
+var reach := 1.0                        ## the player's own camera distance
 var shake := 0.0
 var shake_scale := 1.0
 var time_scale := 1.0
@@ -184,7 +186,11 @@ func _camera(dt: float) -> void:
 	focus_u += step
 	focus_w = sim.wrapped(focus_w + step)
 	var pace := clampf(p.vel.length() / maxf(1.0, p.max_speed), 0.0, 1.3)
-	var z := base_zoom * (1.0 + 0.10 * pace) * (0.80 if sim.leaving > 0.0 else 1.0)
+	var wide := minf(1.72, base_zoom * reach)
+	if wide != _shaded:                          # fixed while flying, so shadow edges never crawl
+		_shaded = wide
+		stage.sun.directional_shadow_max_distance = Stage.shade(wide * 1.10)
+	var z := wide * (1.0 + 0.10 * pace) * (0.80 if sim.leaving > 0.0 else 1.0)
 	z *= lerpf(0.72, 1.0, smoothstep(0.0, 1.0, intro))
 	zoom = lerpf(zoom, z, 1.0 - exp(-dt * (1.4 if intro >= 1.0 else 6.0)))
 	var f := Space.v3(focus_u)

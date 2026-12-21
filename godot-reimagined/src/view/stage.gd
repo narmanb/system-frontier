@@ -39,6 +39,12 @@ static func distance(zoom := 1.0) -> float:
 	return VIEW_H * zoom / (2.0 * tan(deg_to_rad(FOV * 0.5)))
 
 
+## How far shadows must reach to cover the deepest sheet at the top edge of the picture.
+static func shade(zoom: float) -> float:
+	var steep := deg_to_rad(PITCH - FOV * 0.5)
+	return (distance(zoom) * sin(deg_to_rad(PITCH)) + 11.8) / sin(steep) * cos(deg_to_rad(FOV * 0.5))
+
+
 static func frame(cam: Camera3D, focus: Vector3, zoom := 1.0) -> void:
 	cam.fov = FOV
 	cam.near = 1.0

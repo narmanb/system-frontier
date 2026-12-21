@@ -475,6 +475,7 @@ func _input(e: InputEvent) -> void:
 func _apply_options() -> void:
 	_mute.icon = Look.icon("mute" if Options.get_v("mute") else "sound")
 	view.shake_scale = float(Options.get_v("shake"))
+	view.reach = float(Options.get_v("camera"))
 
 
 # ------------------------------------------------------------------ every frame

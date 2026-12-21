@@ -4,7 +4,7 @@ extends Node
 ## --open=menu|shop|chart|options|help|vendor|quarantine|crane|rematch|perk opens a window first.
 
 var opt := {"kind": "normal", "biome": "cobalt_deep", "seed": "5", "threat": "2", "skip": "4", "shots": "2", "every": "20", "out": "", "hull": "red_falcon", "until": "", "warm": "40", "device": "touch",
-	"open": "", "inset": "", "hurt": "0", "credits": "", "tab": "0", "say": "", "q": "2"}
+	"open": "", "inset": "", "hurt": "0", "credits": "", "tab": "0", "say": "", "q": "2", "set": ""}
 var flight: Flight
 var _n := 0
 var _k := 0
@@ -17,6 +17,8 @@ func _ready() -> void:
 		if kv.size() == 2: opt[kv[0]] = kv[1]
 	Options.data["quality"] = int(opt["q"])
 	Options.data["tips_seen"] = {}
+	for kv in str(opt["set"]).split(",", false):          # --set=camera:1.3
+		Options.data[kv.get_slice(":", 0)] = float(kv.get_slice(":", 1))
 	if opt["inset"] != "":
 		var v: PackedStringArray = str(opt["inset"]).split(",")
 		Look.test_inset = Vector4(float(v[0]), float(v[1]), float(v[2]), float(v[3]))

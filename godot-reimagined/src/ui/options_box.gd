@@ -139,6 +139,7 @@ static func _display() -> Control:
 	col.add_child(about)
 	col.add_child(row("Frame rate", pick([["Display", 0], ["60", 60], ["30", 30]], int(Options.get_v("fps")), func(v): Options.set_v("fps", v))))
 	col.add_child(check("Lower the 3D resolution when frames arrive late", "steady"))
+	col.add_child(row("Camera distance", slider("camera", 0.8, 1.3), "" if OS.has_feature("mobile") else "Mouse wheel, + and -"))
 	col.add_child(row("Screen shake", slider("shake", 0.0, 1.0)))
 	var line := Look.hbox(20)
 	line.add_child(check("Damage flash", "flash"))

@@ -256,6 +256,15 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action_pressed("orders"): hud.toggle_chart()
 	elif e.is_action_pressed("navigator"): hud._toggle_nav()
 	elif e.is_action_pressed("tinker"): open_shop()
+	elif e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_look(-0.05 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 0.05)
+	elif e is InputEventKey and e.pressed:
+		if e.unicode in [43, 61]: _look(-0.05)          # + and =
+		elif e.unicode == 45: _look(0.05)               # -
+
+
+func _look(step: float) -> void:
+	Options.set_v("camera", clampf(snappedf(float(Options.get_v("camera")) + step, 0.05), 0.8, 1.3))
 
 
 func _notification(what: int) -> void:
