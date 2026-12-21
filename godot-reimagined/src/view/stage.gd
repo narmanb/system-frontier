@@ -18,8 +18,8 @@ static func light(parent: Node3D, biome: Dictionary) -> Dictionary:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 52.0
 	sun.directional_shadow_fade_start = 1.0
-	sun.shadow_bias = 0.03
-	sun.shadow_normal_bias = 0.6
+	sun.shadow_bias = 0.05
+	sun.shadow_normal_bias = 7.0
 	sun.shadow_blur = 1.0
 	parent.add_child(sun)
 	var we := WorldEnvironment.new()

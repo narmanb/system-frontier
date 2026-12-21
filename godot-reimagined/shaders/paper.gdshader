@@ -35,6 +35,7 @@ vec3 to_linear(vec3 c) {
 }
 
 void vertex() {
+	NORMAL = vec3(MODEL_MATRIX[0].y, MODEL_MATRIX[1].y, MODEL_MATRIX[2].y);   // straight up: only used as the shadow offset
 	lpos = VERTEX;
 	cu = CUSTOM0;
 	vec3 p = VERTEX;

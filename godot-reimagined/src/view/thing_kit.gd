@@ -44,8 +44,9 @@ static func file_record() -> PaperKit:
 		var a1 := TAU * (i + 1) / 16
 		var d0 := Vector3(cos(a0), 0, sin(a0))
 		var d1 := Vector3(cos(a1), 0, sin(a1))
-		k.stock = PaperKit.INK
-		k.quad(d0 * 0.22 + Vector3(0, 0.05, 0), d1 * 0.22 + Vector3(0, 0.05, 0), d1 * 0.50 + Vector3(0, 0.03, 0), d0 * 0.50 + Vector3(0, 0.03, 0), Color("#34304c") if i % 4 < 2 else Color("#23203a"))
+		k.stock = PaperKit.NOCREASE
+		k.quad(d0 * 0.22 + Vector3(0, 0.05, 0), d1 * 0.22 + Vector3(0, 0.05, 0), d1 * 0.50 + Vector3(0, 0.03, 0), d0 * 0.50 + Vector3(0, 0.03, 0), Color("#5d5688") if i % 4 < 2 else Color("#443e6c"))
+		k.quad(d0 * 0.34 + Vector3(0, 0.048, 0), d1 * 0.34 + Vector3(0, 0.048, 0), d1 * 0.36 + Vector3(0, 0.046, 0), d0 * 0.36 + Vector3(0, 0.046, 0), Color("#8f88bc"))
 		k.quad(d0 * 0.50 + Vector3(0, 0.03, 0), d1 * 0.50 + Vector3(0, 0.03, 0), d1 * 0.50 - Vector3(0, 0.04, 0), d0 * 0.50 - Vector3(0, 0.04, 0), COAL)
 		k.stock = PaperKit.PAPER
 		k.tri(Vector3(0, 0.06, 0), d0 * 0.22 + Vector3(0, 0.055, 0), d1 * 0.22 + Vector3(0, 0.055, 0), Color("#ef5d8f") if i % 2 == 0 else Color("#ffb7c8"))

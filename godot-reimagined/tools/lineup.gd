@@ -1,9 +1,9 @@
 extends Node3D
 ## Contact sheet for models: --kits=HullKit:red_falcon,HullKit:nova_sting --cols=3 --cell=3.4 --out=x.png [--spin=0.6]
 
-var opt := {"kits": "HullKit:red_falcon", "cols": "3", "cell": "3.4", "out": "", "spin": "0.5", "bg": "#16264a", "heavy": "0", "frames": "4"}
+var opt := {"kits": "HullKit:red_falcon", "cols": "3", "cell": "3.4", "out": "", "spin": "0.5", "bg": "#16264a", "heavy": "0", "frames": "4", "shadow": "1", "bias": ""}
 
-const LIBS := {"HullKit": "res://src/view/hull_kit.gd", "FleetKit": "res://src/view/fleet_kit.gd", "PropKit": "res://src/view/prop_kit.gd", "ThingKit": "res://src/view/thing_kit.gd"}
+const LIBS := {"HullKit": "res://src/view/hull_kit.gd", "FleetKit": "res://src/view/fleet_kit.gd", "PropKit": "res://src/view/prop_kit.gd", "ThingKit": "res://src/view/thing_kit.gd", "GearKit": "res://src/view/gear_kit.gd", "BossKit": "res://src/view/boss_kit.gd"}
 
 
 func _ready() -> void:
@@ -15,7 +15,9 @@ func _ready() -> void:
 	var cell := float(opt["cell"])
 	var rows := ceili(list.size() / float(cols))
 	var env := {"sun_dir": [-0.55, -1.0, -0.42], "sun": "#fff0d8", "sun_energy": 2.3, "haze": opt["bg"], "ambient": "#7f9ad8", "ambient_energy": 1.1}
-	Stage.light(self, env)
+	var lit := Stage.light(self, env)
+	(lit["sun"] as DirectionalLight3D).shadow_enabled = opt["shadow"] == "1"
+	if opt["bias"] != "": (lit["sun"] as DirectionalLight3D).shadow_bias = float(opt["bias"])
 	for i in list.size():
 		var bits := list[i].split(":")
 		var lib: GDScript = load(LIBS[bits[0]])
