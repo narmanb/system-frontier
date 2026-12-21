@@ -149,7 +149,7 @@ func _build_strip() -> void:
 	root.add_child(_strip)
 	var row := Look.hbox(8)
 	_strip.add_child(row)
-	var menu := _tool("Launch", "menu", func(): menu_asked.emit())
+	var menu := Look.tool("Launch", "menu", func(): menu_asked.emit())
 	menu.custom_minimum_size = Vector2(136, 46)
 	row.add_child(menu)
 	# the running task
@@ -189,7 +189,7 @@ func _build_strip() -> void:
 		row.add_child(h)
 		_counts[c[0]] = l
 		if c[0] == "law": _warrant = h
-	_tinker = _tool("", "tinker", func(): tinker_asked.emit())
+	_tinker = Look.tool("", "tinker", func(): tinker_asked.emit())
 	_tinker.custom_minimum_size = Vector2(56, 46)
 	_tinker.visible = false
 	row.add_child(_tinker)
@@ -198,9 +198,9 @@ func _build_strip() -> void:
 	tray.add_theme_stylebox_override("panel", Look.box(BevelBox.WELL, Color("#c1bcb0"), Vector4(6, 2, 9, 2)))
 	var tr := Look.hbox(4)
 	tray.add_child(tr)
-	_nav = _flat_button("compass", func(): _toggle_nav())
+	_nav = Look.tray_button("compass", func(): _toggle_nav())
 	tr.add_child(_nav)
-	_mute = _flat_button("sound", func(): Options.set_v("mute", not Options.get_v("mute")))
+	_mute = Look.tray_button("sound", func(): Options.set_v("mute", not Options.get_v("mute")))
 	tr.add_child(_mute)
 	_clock = Look.label("0:00", 20, Look.INK, true)
 	_clock.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -216,39 +216,6 @@ func _build_strip() -> void:
 			menu_asked.emit())
 	root.add_child(_corner)
 	root.move_child(_corner, _strip.get_index())
-
-
-func _tool(text: String, icon: String, act: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.icon = Look.icon(icon)
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 22)
-	b.add_theme_constant_override("icon_max_width", 34)
-	b.add_theme_constant_override("h_separation", 6)
-	for s in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(s, Look.box(BevelBox.PRESSED if s == "pressed" else BevelBox.RAISED, Look.FACE if s != "hover" else Look.FACE.lightened(0.1), Vector4(9, 4, 11, 4)))
-	b.pressed.connect(func():
-		Sound.ui("ui_click")
-		act.call())
-	return b
-
-
-func _flat_button(icon: String, act: Callable) -> Button:
-	var b := Button.new()
-	b.icon = Look.icon(icon)
-	b.expand_icon = true
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(42, 42)
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	for s in ["normal", "hover", "pressed", "focus"]:
-		var e := StyleBoxEmpty.new()
-		e.set_content_margin_all(4)
-		b.add_theme_stylebox_override(s, e)
-	b.pressed.connect(func():
-		Sound.ui("ui_click")
-		act.call())
-	return b
 
 
 func _build_orders() -> void:

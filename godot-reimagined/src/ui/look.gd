@@ -13,6 +13,7 @@ const SKY_OFF := Color("#aaa598")
 const PICK := Color("#1f3d94")
 const TEAL := Color("#1f7f82")
 const TIP := Color("#fff6cf")
+const LIGHT_CARD := Color("#fff8ea")
 const RED := Color("#d6402f")
 const GREEN := Color("#2f9a55")
 const GOLD := Color("#e8a01c")
@@ -168,17 +169,18 @@ static func theme() -> Theme:
 		t.set_icon(q, "HSlider", _knob())
 	# tabs
 	t.set_stylebox("panel", "TabContainer", box(BevelBox.RAISED, FACE, Vector4(18, 18, 18, 16)))
-	t.set_stylebox("tab_selected", "TabContainer", box(BevelBox.TAB, FACE, Vector4(18, 9, 18, 9)))
-	t.set_stylebox("tab_unselected", "TabContainer", box(BevelBox.TAB_OFF, FACE, Vector4(16, 11, 16, 7)))
-	t.set_stylebox("tab_hovered", "TabContainer", box(BevelBox.TAB_OFF, FACE.lightened(0.08), Vector4(16, 11, 16, 7)))
-	t.set_stylebox("tab_disabled", "TabContainer", box(BevelBox.TAB_OFF, FACE.darkened(0.05), Vector4(16, 11, 16, 7)))
+	t.set_stylebox("tab_selected", "TabContainer", box(BevelBox.TAB, FACE, Vector4(14, 10, 14, 10)))
+	t.set_stylebox("tab_unselected", "TabContainer", box(BevelBox.TAB_OFF, FACE, Vector4(12, 12, 12, 8)))
+	t.set_stylebox("tab_hovered", "TabContainer", box(BevelBox.TAB_OFF, FACE.lightened(0.08), Vector4(12, 12, 12, 8)))
+	t.set_stylebox("tab_disabled", "TabContainer", box(BevelBox.TAB_OFF, FACE.darkened(0.05), Vector4(12, 12, 12, 8)))
 	t.set_stylebox("tab_focus", "TabContainer", box(BevelBox.FOCUS))
 	t.set_color("font_selected_color", "TabContainer", INK)
 	t.set_color("font_unselected_color", "TabContainer", INK)
 	t.set_color("font_hovered_color", "TabContainer", INK)
-	t.set_font_size("font_size", "TabContainer", BODY)
+	t.set_font_size("font_size", "TabContainer", 22)
 	t.set_constant("side_margin", "TabContainer", 6)
-	t.set_constant("icon_max_width", "TabContainer", 30)
+	t.set_constant("icon_max_width", "TabContainer", 28)
+	t.set_constant("icon_separation", "TabContainer", 6)
 	t.set_stylebox("separator", "HSeparator", box(BevelBox.LINE))
 	t.set_constant("separation", "HSeparator", 12)
 	t.set_constant("separation", "VBoxContainer", 8)
@@ -398,3 +400,69 @@ static func money(n: int) -> String:
 		out = "," + s.right(3) + out
 		s = s.left(-3)
 	return ("-" if n < 0 else "") + s + out
+
+
+# ------------------------------------------------------------------ taskbar pieces
+
+## A raised taskbar button. Never takes focus: pads reach the same things through menus.
+static func tool(text: String, icon_name: String, act: Callable, size := 22) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.icon = icon(icon_name)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_constant_override("icon_max_width", 34)
+	b.add_theme_constant_override("h_separation", 6)
+	for s in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(s, box(BevelBox.PRESSED if s == "pressed" else BevelBox.RAISED, FACE if s != "hover" else FACE.lightened(0.1), Vector4(9, 4, 11, 4)))
+	b.pressed.connect(func():
+		Sound.ui("ui_click")
+		act.call())
+	return b
+
+
+## A bare icon for the tray.
+static func tray_button(icon_name: String, act: Callable, side := 42.0) -> Button:
+	var b := Button.new()
+	b.icon = icon(icon_name)
+	b.expand_icon = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(side, side)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for s in ["normal", "hover", "pressed", "focus"]:
+		var e := StyleBoxEmpty.new()
+		e.set_content_margin_all(4)
+		b.add_theme_stylebox_override(s, e)
+	b.pressed.connect(func():
+		Sound.ui("ui_click")
+		act.call())
+	return b
+
+
+## Icon plus number, as in "[star] 1,250".
+static func count(icon_name: String, value: String, size := 22, side := 30.0) -> HBoxContainer:
+	var h := hbox(3)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var p := pic(icon_name, side)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(p)
+	var l := label(value, size, INK, true)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(l)
+	return h
+
+
+## Draws one line of text whose vertical middle sits at `at.y`. Returns its width.
+static func write(ci: CanvasItem, text: String, at: Vector2, size: int, color: Color, strong := false, align := 0, shadow := Color(0, 0, 0, 0), width := -1.0) -> float:
+	_fonts()
+	var f := bold if strong else regular
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	if width > 0.0 and w > width:
+		while text.length() > 1 and f.get_string_size(text + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width: text = text.left(-1)
+		text += "..."
+		w = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var p := Vector2(at.x - w * [0.0, 0.5, 1.0][align], at.y + (f.get_ascent(size) - f.get_descent(size)) * 0.5).round()
+	if shadow.a > 0.0:
+		ci.draw_string(f, p + Vector2(2, 2), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, shadow)
+	ci.draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+	return w

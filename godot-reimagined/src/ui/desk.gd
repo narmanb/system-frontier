@@ -7,6 +7,7 @@ var root: Control
 var stack: Array = []                    ## [Control window, Callable cancel, Control last focus, bool veil]
 var _veil: TextureRect
 var _guard := false
+var foot := 0.0                           ## height of a taskbar to stay clear of
 
 
 func _init() -> void:
@@ -43,7 +44,7 @@ func open(w: Control, cancel := Callable(), at := Vector2.INF, veil := true) -> 
 	root.add_child(w)
 	_restack()
 	if w is Win:
-		(w as Win).pop(at)
+		(w as Win).pop(at, foot)
 	else:
 		w.reset_size()
 		if at != Vector2.INF: w.position = at

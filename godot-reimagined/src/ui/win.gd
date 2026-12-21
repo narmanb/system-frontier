@@ -139,15 +139,28 @@ func _drag(e: InputEvent) -> void:
 
 
 ## Centres the window and lets it unfold from a line, like a card being opened.
-func pop(at := Vector2.INF) -> void:
-	var room := get_viewport_rect().size
-	reset_size()
-	position = ((room - size) * 0.5).round() if at == Vector2.INF else at
-	pivot_offset = size * 0.5
+func pop(at := Vector2.INF, foot := 0.0) -> void:
+	_fit(at, foot)
+	_settle.call_deferred(at, foot)
 	scale = Vector2(0.86, 0.06)
 	var t := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	t.tween_property(self, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Sound.ui("ui_open")
+
+
+func _fit(at: Vector2, foot: float) -> void:
+	var room := get_viewport_rect().size - Vector2(0, foot)
+	reset_size()
+	position = ((room - size) * 0.5).round().max(Vector2(0, 4)) if at == Vector2.INF else at
+	pivot_offset = size * 0.5
+
+
+## Wrapped text only knows its height once it has a width, so the window is measured again.
+func _settle(at: Vector2, foot: float) -> void:
+	for i in 2:
+		await get_tree().process_frame
+		if not is_inside_tree(): return
+		_fit(at, foot)
 
 
 ## Puts the keyboard or pad focus on the first usable control inside `n`.
