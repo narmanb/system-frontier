@@ -19,6 +19,7 @@ var slot := -1
 var sector := -1
 var mode := "campaign"                  ## what the current flight is: campaign, bin, test
 var quick := false                      ## tests skip waits
+var last_report := {}
 
 var _task := -1
 var _next: StarMap
@@ -41,6 +42,11 @@ func _ready() -> void:
 	bar.theme = Look.theme()
 	bar.visible = false
 	Controls.device_changed.connect(_device)
+	if "--smoke" in OS.get_cmdline_user_args():
+		quick = true
+		var s := Smoke.new()
+		s.main = self
+		add_child(s)
 	_boot()
 
 
@@ -345,6 +351,7 @@ func _landed(res: Dictionary) -> void:
 
 func _landed_campaign(res: Dictionary) -> void:
 	var rep := Campaign.settle(camp, sector, res)
+	last_report = rep if res["won"] else {}
 	save()
 	if res["abandoned"]:
 		home()
@@ -524,7 +531,7 @@ func _device(kind: String) -> void:
 	elif get_viewport().gui_get_focus_owner() == null:
 		if desk.busy(): Win.focus_first(desk.top())
 		elif state == DESKTOP and desktop: Win.focus_first(desktop.welcome.body.get_child(0).get_child(1))
-		elif state == MAP and charts: (charts.rows[charts.sel] as Control).grab_focus.call_deferred()
+		elif state == MAP and charts: Win.take_focus(charts.rows[charts.sel])
 
 
 func _notification(what: int) -> void:

@@ -94,7 +94,7 @@ func _gone(w: Control) -> void:
 			var last: Variant = stack[i][2]
 			stack.remove_at(i)
 			if is_inside_tree() and last != null and is_instance_valid(last) and (last as Control).is_inside_tree() and Controls.device != Controls.TOUCH:
-				(last as Control).grab_focus.call_deferred()
+				Win.take_focus(last)
 	if is_inside_tree():
 		_restack()
 		if not stack.is_empty() and stack[-1][0] is Win:

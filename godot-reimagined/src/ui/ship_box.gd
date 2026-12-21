@@ -76,7 +76,7 @@ func _fill(k: String) -> void:
 	(_pages[k][1] as Callable).call(col)
 	if at >= 0:
 		var list := _buttons(col)
-		if not list.is_empty(): list[mini(at, list.size() - 1)].grab_focus.call_deferred()
+		if not list.is_empty(): Win.take_focus(list[mini(at, list.size() - 1)])
 
 
 func _buttons(n: Node) -> Array:

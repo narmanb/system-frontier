@@ -163,11 +163,21 @@ func _settle(at: Vector2, foot: float) -> void:
 		_fit(at, foot)
 
 
+## Focuses a control a moment from now, unless it has gone by then.
+static func take_focus(c: Control) -> void:
+	Win._take.call_deferred(c)
+
+
+static func _take(c: Variant) -> void:
+	if is_instance_valid(c) and (c as Control).is_visible_in_tree():
+		(c as Control).grab_focus()
+
+
 ## Puts the keyboard or pad focus on the first usable control inside `n`.
 static func focus_first(n: Node) -> bool:
 	for c in n.get_children():
 		if c is Control and (c as Control).focus_mode == Control.FOCUS_ALL and (c as Control).is_visible_in_tree() and not (c is BaseButton and (c as BaseButton).disabled):
-			(c as Control).grab_focus.call_deferred()
+			take_focus(c)
 			return true
 		if focus_first(c):
 			return true

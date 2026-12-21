@@ -58,7 +58,7 @@ func _go(n: int) -> void:
 	_step = n
 	Sound.ui("ui_move")
 	_show()
-	if Controls.device != Controls.TOUCH: _next.grab_focus.call_deferred()
+	if Controls.device != Controls.TOUCH: Win.take_focus(_next)
 
 
 func _show() -> void:

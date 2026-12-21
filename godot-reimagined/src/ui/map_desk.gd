@@ -125,7 +125,7 @@ func choose(i: int, quiet := false) -> void:
 	if is_inside_tree():
 		_list.ensure_control_visible.call_deferred(r)
 		if Controls.device != Controls.TOUCH and not r.has_focus():
-			r.grab_focus.call_deferred()
+			Win.take_focus(r)
 	if not quiet: Sound.play("ui_move", 0.5)
 	chosen.emit(i)
 

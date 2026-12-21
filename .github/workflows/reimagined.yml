@@ -1,0 +1,208 @@
+name: Reimagined build
+
+# Builds ONLY the separate Godot project in godot-reimagined/ and only on its own branch.
+# It publishes to its own pre-release tag (opus-56-godot-reimagined-latest) and never touches
+# the original game's builds, tags or releases.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["opus-56-godot-reimagined"]
+    paths:
+      - "godot-reimagined/**"
+      - ".github/workflows/reimagined.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reimagined-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  # Checksums from the official 4.7.2-stable SHA512-SUMS.txt
+  EDITOR_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+  TEMPLATES_SHA512: ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079
+  RELEASE_TAG: opus-56-godot-reimagined-latest
+
+defaults:
+  run:
+    working-directory: godot-reimagined
+
+jobs:
+  build:
+    name: Test, export and check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # only to update this project's own pre-release
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 12
+
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ~/godot-reimagined-bin
+            ~/.local/share/godot/export_templates
+          key: reimagined-godot-${{ env.GODOT_VERSION }}-1
+
+      - name: Install the pinned Godot and export templates
+        run: |
+          BIN=~/godot-reimagined-bin
+          BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          TDIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
+          mkdir -p "$BIN" "$TDIR"
+          if [ ! -x "$BIN/godot" ]; then
+            curl -fsSL --retry 4 -o "$BIN/editor.zip" "$BASE/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+            echo "$EDITOR_SHA512  $BIN/editor.zip" | sha512sum -c -
+            unzip -oq "$BIN/editor.zip" -d "$BIN"
+            mv "$BIN/Godot_v${GODOT_VERSION}_linux.x86_64" "$BIN/godot"
+            rm -f "$BIN/editor.zip"
+          fi
+          if [ ! -f "$TDIR/version.txt" ]; then
+            curl -fsSL --retry 4 -o "$BIN/templates.tpz" "$BASE/Godot_v${GODOT_VERSION}_export_templates.tpz"
+            echo "$TEMPLATES_SHA512  $BIN/templates.tpz" | sha512sum -c -
+            unzip -oqj "$BIN/templates.tpz" templates/version.txt templates/android_debug.apk templates/android_release.apk \
+              'templates/linux_*.x86_64' 'templates/windows_*_x86_64*.exe' -d "$TDIR"
+            rm -f "$BIN/templates.tpz"
+          fi
+          "$BIN/godot" --version
+          ls -la "$TDIR"
+
+      # A generated debug key, kept in the Actions cache so a new APK installs over the last one.
+      # Nothing secret is needed or stored in the repository.
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/reimagined-debug-key
+          key: reimagined-debug-keystore-v1
+      - name: Prepare signing and the Android SDK
+        run: |
+          mkdir -p ~/reimagined-debug-key ~/.config/godot
+          KEY=~/reimagined-debug-key/debug.keystore
+          if [ ! -f "$KEY" ]; then
+            keytool -genkeypair -keystore "$KEY" -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          for f in editor_settings-4.tres editor_settings-4.7.tres; do
+            printf '%s\n' '[gd_resource type="EditorSettings" format=3]' '' '[resource]' \
+              "export/android/android_sdk_path = \"$SDK\"" "export/android/java_sdk_path = \"$JAVA_HOME\"" \
+              "export/android/debug_keystore = \"$KEY\"" 'export/android/debug_keystore_user = "androiddebugkey"' \
+              'export/android/debug_keystore_pass = "android"' > ~/.config/godot/$f
+          done
+
+      - name: Import the project and load every script
+        run: |
+          set -o pipefail
+          ~/godot-reimagined-bin/godot --headless --path . --editor --import 2>&1 | tee import.log | tail -3
+          ! grep -E "SCRIPT ERROR|Parse Error" import.log
+          ~/godot-reimagined-bin/godot --headless --path . res://tools/check_scripts.tscn 2>&1 | tee scripts.log
+          grep -q ", 0 bad" scripts.log
+
+      - name: Tests (rules, saves, simulation, every mission, whole campaigns, window layout)
+        run: |
+          G=~/godot-reimagined-bin/godot
+          mkdir -p logs
+          cat > jobs.txt <<'J'
+          unit|--script res://tests/unit.gd
+          missions_a|--script res://tests/playtest.gd -- --kinds=normal,rescue,repair,race --runs=2
+          missions_b|--script res://tests/playtest.gd -- --kinds=courier,blackhole,scan,duel --runs=2
+          missions_c|--script res://tests/playtest.gd -- --kinds=defrag,boss,endless --runs=2
+          campaign_a|--script res://tests/campaign_run.gd -- --drive=SYSTEM --team=Menders --seed=5
+          campaign_b|--script res://tests/campaign_run.gd -- --drive=GAMES --team=Pulpkin --seed=8 --diff=relaxed
+          smoke_wide|--fixed-fps 60 --resolution 1600x720 -- --smoke
+          smoke_hd|--fixed-fps 60 --resolution 1280x720 -- --smoke
+          J
+          status=0
+          sed 's/^ *//' jobs.txt | xargs -P "$(nproc)" -d '\n' -I{} bash -c '
+            line="$1"; name="${line%%|*}"; args="${line#*|}"
+            timeout 420 '"$G"' --headless --path . $args > "logs/$name.log" 2>&1; echo "$? $name" >> logs/exit.txt' _ {}
+          for f in logs/*.log; do echo "::group::$f"; grep -vE "^\s*$" "$f" | tail -40; echo "::endgroup::"; done
+          cat logs/exit.txt
+          grep -vE "^0 " logs/exit.txt && status=1
+          grep -l "SCRIPT ERROR" logs/*.log && status=1
+          exit $status
+
+      - name: Export Android (arm64), Windows and Linux
+        run: |
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/reimagined-debug-key/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
+          mkdir -p build/android build/windows build/linux
+          CODE=$((GITHUB_RUN_NUMBER + 1))
+          sed -i "s/^version\/code=.*/version\/code=${CODE}/" export_presets.cfg
+          for p in "Android" "Windows Desktop" "Linux x86_64"; do
+            echo "::group::$p"
+            ~/godot-reimagined-bin/godot --headless --path . --export-debug "$p" 2>&1 | tee "logs/export_${p%% *}.log" | grep -E "ERROR|WARNING" | head -20 || true
+            echo "::endgroup::"
+          done
+          ls -la build/*
+          for f in build/android/SystemFrontierReimagined.apk build/windows/SystemFrontierReimagined.exe build/linux/SystemFrontierReimagined.x86_64; do
+            [ -s "$f" ] || { echo "::error::missing $f"; exit 1; }
+          done
+
+      - name: Check the APK (signature, package name, architecture)
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
+          APK=build/android/SystemFrontierReimagined.apk
+          "$BT/apksigner" verify --print-certs "$APK" | head -3
+          "$BT/aapt2" dump badging "$APK" | tee badging.txt | grep -E "^package|sdkVersion|targetSdk|native-code|uses-permission|application-label:" || true
+          grep -q "name='io.github.narmanb.systemfrontier.reimagined'" badging.txt
+          grep -q "arm64-v8a" badging.txt
+          unzip -l "$APK" > listing.txt
+          grep -q "assets/src/game/main.gd" listing.txt
+          ! grep -E "inner_core|assets/scripts/|assets/legacy/" listing.txt
+
+      - name: Play through the finished build
+        run: |
+          chmod +x build/linux/SystemFrontierReimagined.x86_64
+          set -o pipefail
+          timeout 240 build/linux/SystemFrontierReimagined.x86_64 --headless --fixed-fps 60 -- --smoke 2>&1 | tee smoke.log | grep -vE "^\s*$" | tail -15
+          grep -q "SMOKE OK" smoke.log
+          ! grep "SCRIPT ERROR" smoke.log
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: SystemFrontierReimagined-builds
+          path: |
+            godot-reimagined/build/android/*.apk
+            godot-reimagined/build/windows/*.exe
+          retention-days: 14
+
+      - name: Publish to this project's own pre-release
+        if: github.ref == 'refs/heads/opus-56-godot-reimagined'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHORT=${GITHUB_SHA::7}
+          VER=$(grep -oP 'config/version="\K[^"]+' project.godot)
+          {
+            echo "System Frontier: Reimagined, a separate Godot project (folder godot-reimagined). Version ${VER}, commit ${SHORT}, built $(date -u +'%Y-%m-%d %H:%M UTC')."
+            echo
+            echo "- SystemFrontierReimagined.apk: Android debug build, arm64-v8a. It installs next to the original game, not over it."
+            echo "- SystemFrontierReimagined.exe: Windows x86_64, one file, no installer."
+            echo
+            echo "Every check of the workflow passed for this commit. It has not been tried on a real phone by the workflow."
+          } > notes.md
+          gh release delete "$RELEASE_TAG" --cleanup-tag --yes 2>/dev/null || true
+          gh release create "$RELEASE_TAG" build/android/SystemFrontierReimagined.apk build/windows/SystemFrontierReimagined.exe \
+            --prerelease --target "$GITHUB_SHA" --title "System Frontier: Reimagined (${VER}-${SHORT})" --notes-file notes.md
+          echo "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/SystemFrontierReimagined.apk" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the logs of a failed run
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: reimagined-logs
+          path: |
+            godot-reimagined/logs
+            godot-reimagined/*.log
+          retention-days: 5

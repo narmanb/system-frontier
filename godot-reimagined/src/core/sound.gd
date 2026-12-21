@@ -198,3 +198,11 @@ func volumes(master: float, music_: float, effects: float) -> void:
 		var i := AudioServer.get_bus_index(q[0])
 		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.0001, q[1])))
 		AudioServer.set_bus_mute(i, q[1] <= 0.001)
+
+
+## Playing streams would otherwise be reported as leaks when the program closes.
+func _exit_tree() -> void:
+	for p in get_children():
+		if p.has_method("stop"):
+			p.call("stop")
+			p.set("stream", null)

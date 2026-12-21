@@ -428,7 +428,7 @@ static func validate(raw: Variant) -> Dictionary:
 			d["grade"] = clampi(int(_num(s.get("grade"), -1)), -1, 3) if d["cleared"] else -1
 			d["best"] = maxf(0.0, _num(s.get("best"), 0.0))
 			d["runs"] = clampi(int(_num(s.get("runs"), 0)), 0, 9999)
-			if d["disk"] != "" and s.get("disk") == "taken": d["disk"] = "taken"
+			if d["disk"] != "" and str(s.get("disk")) == "taken": d["disk"] = "taken"
 	c["finished"] = raw.get("finished") is bool and raw["finished"]
 	for k in ["created", "played"]: c[k] = _num(raw.get(k), c[k])
 	return c

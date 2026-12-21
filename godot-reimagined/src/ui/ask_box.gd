@@ -114,6 +114,6 @@ static func shop(sim: SectorSim, close: Callable) -> Win:
 		(cells[1] as Label).text = "Warrant level %d" % int(sim.wallet["warrant"]) if int(sim.wallet["warrant"]) > 0 else "No warrant"
 		if focus >= 0 and Controls.device != Controls.TOUCH:
 			var b: Button = stock[focus]
-			(undock if b.disabled else b).grab_focus.call_deferred()
+			Win.take_focus(undock if b.disabled else b)
 	fill.call(fill, -1)
 	return w

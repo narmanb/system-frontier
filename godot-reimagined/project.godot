@@ -11,14 +11,15 @@ config_version=5
 [application]
 
 config/name="System Frontier: Reimagined"
-config/description="A folded-paper world inside the machine."
+config/description="Outer space, folded out of paper. Fly it, clean it, keep the crews on your side."
 config/version="1.0.0"
 run/main_scene="res://scenes/boot.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="SystemFrontierReimagined"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
-boot_splash/bg_color=Color(0.957, 0.914, 0.831, 1)
+config/icon="res://art/ui/app_icon.png"
+boot_splash/bg_color=Color(0.027, 0.055, 0.149, 1)
 boot_splash/show_image=false
 
 [autoload]
@@ -171,4 +172,4 @@ textures/vram_compression/import_etc2_astc=true
 lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
 anti_aliasing/quality/msaa_3d=2
-environment/defaults/default_clear_color=Color(0.957, 0.914, 0.831, 1)
+environment/defaults/default_clear_color=Color(0.027, 0.055, 0.149, 1)
