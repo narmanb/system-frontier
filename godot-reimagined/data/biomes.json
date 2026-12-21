@@ -1,0 +1,1980 @@
+{
+ "foundry": {
+  "title": "Cobalt Foundry",
+  "paper": "blueprint stock",
+  "levels": [
+   "#0e2745",
+   "#14355c",
+   "#1b4877",
+   "#245f93",
+   "#3b7eac",
+   "#74a9c6",
+   "#b9d5dd",
+   "#f1eedd"
+  ],
+  "coverage": [
+   0.1,
+   0.15,
+   0.19,
+   0.19,
+   0.15,
+   0.11,
+   0.07,
+   0.04
+  ],
+  "edge": "#dcebea",
+  "print": "#cfe6ee",
+  "print_kind": 1,
+  "haze": "#17406b",
+  "haze_amount": 0.3,
+  "sun": "#ffe9c4",
+  "sun_energy": 1.34,
+  "sun_dir": [
+   -0.52,
+   -0.95,
+   0.34
+  ],
+  "ambient": "#6d93c4",
+  "ambient_energy": 0.78,
+  "accent": "#e2a23c",
+  "accent2": "#e4573d",
+  "leaf": [
+   "#e2a23c",
+   "#d9843a",
+   "#f3dfae"
+  ],
+  "frequency": 0.00125,
+  "octaves": 3,
+  "warp": 150.0,
+  "ridge": 0.35,
+  "water": 0,
+  "props": [
+   {
+    "kit": "dome",
+    "n": 22,
+    "lv": [
+     2,
+     6
+    ],
+    "s": [
+     1.0,
+     1.5
+    ],
+    "tint": [
+     "#e4573d",
+     "#5f93b8"
+    ],
+    "big": true
+   },
+   {
+    "kit": "dish",
+    "n": 16,
+    "lv": [
+     3,
+     7
+    ],
+    "s": [
+     1.0,
+     1.5
+    ],
+    "tint": [
+     "#e2a23c"
+    ],
+    "big": true
+   },
+   {
+    "kit": "rocket",
+    "n": 9,
+    "lv": [
+     2,
+     5
+    ],
+    "s": [
+     1.2,
+     1.6
+    ],
+    "tint": [
+     "#e4573d"
+    ],
+    "big": true
+   },
+   {
+    "kit": "crystal",
+    "n": 60,
+    "lv": [
+     4,
+     7
+    ],
+    "s": [
+     0.7,
+     1.3
+    ],
+    "tint": [
+     "#c8f0ff",
+     "#8fd3f0"
+    ],
+    "cluster": 0.5
+   },
+   {
+    "kit": "gear_stack",
+    "n": 26,
+    "lv": [
+     1,
+     4
+    ],
+    "s": [
+     1.2,
+     2.0
+    ],
+    "tint": [
+     "#e2a23c",
+     "#d98f33",
+     "#c9d8de"
+    ],
+    "big": true
+   },
+   {
+    "kit": "chimney",
+    "n": 34,
+    "lv": [
+     2,
+     6
+    ],
+    "s": [
+     1.1,
+     1.6
+    ],
+    "tint": [
+     "#e4573d",
+     "#e2a23c",
+     "#8fb7cf"
+    ],
+    "cluster": 0.45
+   },
+   {
+    "kit": "punch_tower",
+    "n": 26,
+    "lv": [
+     2,
+     5
+    ],
+    "s": [
+     1.0,
+     1.5
+    ],
+    "tint": [
+     "#a9cbd8",
+     "#e8e2cc"
+    ],
+    "cluster": 0.35
+   },
+   {
+    "kit": "gear",
+    "n": 34,
+    "lv": [
+     0,
+     3
+    ],
+    "s": [
+     0.7,
+     1.5
+    ],
+    "tint": [
+     "#5f93b8",
+     "#e2a23c",
+     "#86b3cc"
+    ]
+   },
+   {
+    "kit": "fir",
+    "n": 210,
+    "lv": [
+     3,
+     7
+    ],
+    "s": [
+     0.7,
+     1.15
+    ],
+    "tint": [
+     "#e6efef",
+     "#bcd6dc",
+     "#8fb9cd"
+    ],
+    "cluster": 0.62
+   }
+  ],
+  "kind": "planet",
+  "clouds": 12,
+  "cloud": "#ffffff"
+ },
+ "playroom": {
+  "title": "Dicefall",
+  "paper": "sugar paper",
+  "levels": [
+   "#32204a",
+   "#52285c",
+   "#80376a",
+   "#b34b6c",
+   "#de6f6a",
+   "#f29d6d",
+   "#f8cc88",
+   "#fdf0cb"
+  ],
+  "coverage": [
+   0.08,
+   0.13,
+   0.17,
+   0.2,
+   0.18,
+   0.13,
+   0.07,
+   0.04
+  ],
+  "edge": "#fff1da",
+  "print": "#fff0d6",
+  "print_kind": 2,
+  "haze": "#5a2f6b",
+  "haze_amount": 0.26,
+  "sun": "#ffd9a8",
+  "sun_energy": 1.38,
+  "sun_dir": [
+   -0.75,
+   -0.8,
+   0.2
+  ],
+  "ambient": "#a27fd0",
+  "ambient_energy": 0.74,
+  "accent": "#2fb1a4",
+  "accent2": "#f7c948",
+  "leaf": [
+   "#2fb1a4",
+   "#57c4a0",
+   "#f7c948"
+  ],
+  "frequency": 0.0014,
+  "octaves": 2,
+  "warp": 90.0,
+  "ridge": 0.0,
+  "water": 0,
+  "props": [
+   {
+    "kit": "quill",
+    "n": 110,
+    "lv": [
+     2,
+     6
+    ],
+    "s": [
+     0.9,
+     1.5
+    ],
+    "tint": [
+     "#2fd1b4",
+     "#ffd84f",
+     "#ff7d5e"
+    ],
+    "cluster": 0.5
+   },
+   {
+    "kit": "rocket",
+    "n": 10,
+    "lv": [
+     2,
+     5
+    ],
+    "s": [
+     1.2,
+     1.7
+    ],
+    "tint": [
+     "#2fb1a4",
+     "#f7c948"
+    ],
+    "big": true
+   },
+   {
+    "kit": "crater",
+    "n": 26,
+    "lv": [
+     0,
+     4
+    ],
+    "s": [
+     0.9,
+     1.9
+    ],
+    "tint": [
+     "#d0476c",
+     "#8d3a86"
+    ],
+    "big": true
+   },
+   {
+    "kit": "die",
+    "n": 26,
+    "lv": [
+     1,
+     5
+    ],
+    "s": [
+     1.0,
+     2.1
+    ],
+    "tint": [
+     "#ffffff",
+     "#fbd9d2"
+    ],
+    "big": true
+   },
+   {
+    "kit": "card_house",
+    "n": 24,
+    "lv": [
+     2,
+     5
+    ],
+    "s": [
+     1.2,
+     1.8
+    ],
+    "tint": [
+     "#e4573d",
+     "#2fb1a4",
+     "#f7c948"
+    ],
+    "big": true
+   },
+   {
+    "kit": "pawn",
+    "n": 80,
+    "lv": [
+     1,
+     6
+    ],
+    "s": [
+     0.9,
+     1.5
+    ],
+    "tint": [
+     "#2fb1a4",
+     "#f7c948",
+     "#e4573d",
+     "#fff1da"
+    ],
+    "cluster": 0.5
+   },
+   {
+    "kit": "round_tree",
+    "n": 190,
+    "lv": [
+     3,
+     7
+    ],
+    "s": [
+     0.75,
+     1.2
+    ],
+    "tint": [
+     "#2fb1a4",
+     "#57c4a0",
+     "#f7c948",
+     "#ef8a5f"
+    ],
+    "cluster": 0.58
+   }
+  ],
+  "kind": "planet",
+  "clouds": 10,
+  "cloud": "#fff0e0"
+ },
+ "gallery": {
+  "title": "Chorale",
+  "paper": "score paper",
+  "levels": [
+   "#1d1a38",
+   "#2e2a5a",
+   "#463f80",
+   "#6857a2",
+   "#9276b8",
+   "#bd98cb",
+   "#e4c0d4",
+   "#fbece6"
+  ],
+  "coverage": [
+   0.09,
+   0.14,
+   0.18,
+   0.19,
+   0.16,
+   0.12,
+   0.08,
+   0.04
+  ],
+  "edge": "#f8ebf2",
+  "print": "#f0dcf0",
+  "print_kind": 3,
+  "haze": "#332c66",
+  "haze_amount": 0.3,
+  "sun": "#ffe3c9",
+  "sun_energy": 1.3,
+  "sun_dir": [
+   -0.45,
+   -0.95,
+   0.5
+  ],
+  "ambient": "#8f86d8",
+  "ambient_energy": 0.8,
+  "accent": "#f2b134",
+  "accent2": "#ef6f6c",
+  "leaf": [
+   "#f2b134",
+   "#ee8e5a",
+   "#f7d98a"
+  ],
+  "frequency": 0.0011,
+  "octaves": 2,
+  "warp": 220.0,
+  "ridge": 0.55,
+  "water": 0,
+  "props": [
+   {
+    "kit": "quill",
+    "n": 120,
+    "lv": [
+     2,
+     7
+    ],
+    "s": [
+     0.9,
+     1.6
+    ],
+    "tint": [
+     "#f2b134",
+     "#ef6f9c",
+     "#b98af0"
+    ],
+    "cluster": 0.5
+   },
+   {
+    "kit": "dish",
+    "n": 18,
+    "lv": [
+     2,
+     6
+    ],
+    "s": [
+     1.0,
+     1.7
+    ],
+    "tint": [
+     "#ef6f6c",
+     "#f2b134"
+    ],
+    "big": true
+   },
+   {
+    "kit": "dome",
+    "n": 14,
+    "lv": [
+     2,
+     6
+    ],
+    "s": [
+     1.0,
+     1.5
+    ],
+    "tint": [
+     "#d873a0"
+    ],
+    "big": true
+   },
+   {
+    "kit": "horn",
+    "n": 28,
+    "lv": [
+     1,
+     5
+    ],
+    "s": [
+     1.3,
+     2.2
+    ],
+    "tint": [
+     "#f2b134",
+     "#ef6f6c",
+     "#f7d98a"
+    ],
+    "big": true
+   },
+   {
+    "kit": "metronome",
+    "n": 30,
+    "lv": [
+     1,
+     6
+    ],
+    "s": [
+     1.0,
+     1.5
+    ],
+    "tint": [
+     "#d98b5a",
+     "#b98ac9",
+     "#f2b134"
+    ],
+    "cluster": 0.3
+   },
+   {
+    "kit": "note_standee",
+    "n": 60,
+    "lv": [
+     2,
+     6
+    ],
+    "s": [
+     0.9,
+     1.5
+    ],
+    "tint": [
+     "#2a2438",
+     "#463f80",
+     "#ef6f6c"
+    ],
+    "cluster": 0.35
+   },
+   {
+    "kit": "round_tree",
+    "n": 170,
+    "lv": [
+     3,
+     7
+    ],
+    "s": [
+     0.7,
+     1.2
+    ],
+    "tint": [
+     "#f2b134",
+     "#ee8e5a",
+     "#d873a0",
+     "#f7d98a"
+    ],
+    "cluster": 0.6
+   }
+  ],
+  "kind": "planet",
+  "clouds": 10,
+  "cloud": "#ffe6ff"
+ },
+ "stacks": {
+  "title": "Index Prime",
+  "paper": "kraft and parchment",
+  "levels": [
+   "#33201a",
+   "#553522",
+   "#7c4f2c",
+   "#a36c3a",
+   "#c38f55",
+   "#dcb47c",
+   "#efd6a8",
+   "#fbf1d8"
+  ],
+  "coverage": [
+   0.09,
+   0.13,
+   0.17,
+   0.19,
+   0.17,
+   0.13,
+   0.08,
+   0.04
+  ],
+  "edge": "#fff3d8",
+  "print": "#5b3a20",
+  "print_kind": 4,
+  "haze": "#5a3a2a",
+  "haze_amount": 0.22,
+  "sun": "#ffe2ab",
+  "sun_energy": 1.42,
+  "sun_dir": [
+   -0.8,
+   -0.8,
+   0.3
+  ],
+  "ambient": "#9a93b8",
+  "ambient_energy": 0.72,
+  "accent": "#2c8c88",
+  "accent2": "#c2402f",
+  "leaf": [
+   "#2c8c88",
+   "#5fa08a",
+   "#c2402f"
+  ],
+  "frequency": 0.0012,
+  "octaves": 3,
+  "warp": 60.0,
+  "ridge": 0.15,
+  "water": 0,
+  "props": [
+   {
+    "kit": "dome",
+    "n": 18,
+    "lv": [
+     2,
+     6
+    ],
+    "s": [
+     1.0,
+     1.6
+    ],
+    "tint": [
+     "#2c8c88",
+     "#c2402f"
+    ],
+    "big": true
+   },
+   {
+    "kit": "crater",
+    "n": 22,
+    "lv": [
+     0,
+     4
+    ],
+    "s": [
+     0.9,
+     2.0
+    ],
+    "tint": [
+     "#b07a45",
+     "#8a5a34"
+    ],
+    "big": true
+   },
+   {
+    "kit": "rocket",
+    "n": 7,
+    "lv": [
+     3,
+     6
+    ],
+    "s": [
+     1.2,
+     1.6
+    ],
+    "tint": [
+     "#2c8c88"
+    ],
+    "big": true
+   },
+   {
+    "kit": "crystal",
+    "n": 40,
+    "lv": [
+     3,
+     7
+    ],
+    "s": [
+     0.7,
+     1.3
+    ],
+    "tint": [
+     "#ffd98a",
+     "#7fd0c8"
+    ],
+    "cluster": 0.5
+   },
+   {
+    "kit": "book_stack",
+    "n": 44,
+    "lv": [
+     1,
+     6
+    ],
+    "s": [
+     1.1,
+     1.9
+    ],
+    "tint": [
+     "#c2402f",
+     "#2c8c88",
+     "#8a5a34",
+     "#d9a441"
+    ],
+    "big": true
+   },
+   {
+    "kit": "standing_books",
+    "n": 36,
+    "lv": [
+     2,
+     5
+    ],
+    "s": [
+     1.1,
+     1.7
+    ],
+    "tint": [
+     "#c2402f",
+     "#2c8c88",
+     "#4d6a8a"
+    ],
+    "big": true
+   },
+   {
+    "kit": "parcel",
+    "n": 56,
+    "lv": [
+     1,
+     6
+    ],
+    "s": [
+     0.8,
+     1.3
+    ],
+    "tint": [
+     "#ffffff",
+     "#f0dcc0"
+    ],
+    "cluster": 0.3
+   },
+   {
+    "kit": "fir",
+    "n": 170,
+    "lv": [
+     3,
+     7
+    ],
+    "s": [
+     0.7,
+     1.1
+    ],
+    "tint": [
+     "#2c8c88",
+     "#5fa08a",
+     "#8fb08a"
+    ],
+    "cluster": 0.62
+   }
+  ],
+  "kind": "planet",
+  "clouds": 9,
+  "cloud": "#fff4dc"
+ },
+ "heaps": {
+  "title": "Scraphaven",
+  "paper": "recycled newsprint",
+  "levels": [
+   "#1c2925",
+   "#2b3d36",
+   "#41564b",
+   "#5f7462",
+   "#83977a",
+   "#a9b897",
+   "#ccd2b6",
+   "#f0eede"
+  ],
+  "coverage": [
+   0.1,
+   0.14,
+   0.17,
+   0.18,
+   0.16,
+   0.13,
+   0.08,
+   0.04
+  ],
+  "edge": "#f6f4e6",
+  "print": "#2a352c",
+  "print_kind": 5,
+  "haze": "#34473d",
+  "haze_amount": 0.28,
+  "sun": "#fff0cf",
+  "sun_energy": 1.24,
+  "sun_dir": [
+   -0.4,
+   -0.98,
+   0.42
+  ],
+  "ambient": "#8fa9b0",
+  "ambient_energy": 0.8,
+  "accent": "#e67d3c",
+  "accent2": "#e8c04a",
+  "leaf": [
+   "#7da544",
+   "#a5bf56",
+   "#e67d3c"
+  ],
+  "frequency": 0.0017,
+  "octaves": 4,
+  "warp": 120.0,
+  "ridge": 0.0,
+  "water": 0,
+  "props": [
+   {
+    "kit": "wreck_prop",
+    "n": 14,
+    "lv": [
+     0,
+     5
+    ],
+    "s": [
+     0.9,
+     1.4
+    ],
+    "tint": [
+     "#ffffff",
+     "#e0c0a0"
+    ],
+    "big": true
+   },
+   {
+    "kit": "quill",
+    "n": 60,
+    "lv": [
+     3,
+     7
+    ],
+    "s": [
+     0.8,
+     1.3
+    ],
+    "tint": [
+     "#e8a24a",
+     "#c6ee6a"
+    ],
+    "cluster": 0.5
+   },
+   {
+    "kit": "dish",
+    "n": 10,
+    "lv": [
+     3,
+     6
+    ],
+    "s": [
+     1.0,
+     1.4
+    ],
+    "tint": [
+     "#e67d3c"
+    ],
+    "big": true
+   },
+   {
+    "kit": "crumple",
+    "n": 120,
+    "lv": [
+     0,
+     6
+    ],
+    "s": [
+     0.8,
+     2.6
+    ],
+    "tint": [
+     "#f0eede",
+     "#ccd2b6",
+     "#e6c9a4",
+     "#b9c6c0"
+    ]
+   },
+   {
+    "kit": "torn_sheets",
+    "n": 90,
+    "lv": [
+     1,
+     6
+    ],
+    "s": [
+     0.9,
+     1.9
+    ],
+    "tint": [
+     "#e9e6d2",
+     "#d2a582",
+     "#c9d3bb"
+    ]
+   },
+   {
+    "kit": "bottle",
+    "n": 26,
+    "lv": [
+     1,
+     5
+    ],
+    "s": [
+     1.0,
+     1.6
+    ],
+    "tint": [
+     "#ffffff",
+     "#bfe3c8"
+    ],
+    "big": true
+   },
+   {
+    "kit": "tuft",
+    "n": 330,
+    "lv": [
+     2,
+     7
+    ],
+    "s": [
+     0.9,
+     1.7
+    ],
+    "tint": [
+     "#7da544",
+     "#a5bf56",
+     "#e67d3c",
+     "#5f8f45"
+    ],
+    "cluster": 0.55
+   },
+   {
+    "kit": "round_tree",
+    "n": 70,
+    "lv": [
+     4,
+     7
+    ],
+    "s": [
+     0.8,
+     1.2
+    ],
+    "tint": [
+     "#7da544",
+     "#a5bf56",
+     "#e8a24a"
+    ],
+    "cluster": 0.6
+   }
+  ],
+  "kind": "planet",
+  "clouds": 9,
+  "cloud": "#e6ecd2"
+ },
+ "tidewater": {
+  "title": "Tidewater",
+  "paper": "tissue and card",
+  "levels": [
+   "#0c3f55",
+   "#125f74",
+   "#1d8590",
+   "#4db3ae",
+   "#f0dcaa",
+   "#b7cd7d",
+   "#86b26a",
+   "#fbf6e2"
+  ],
+  "coverage": [
+   0.17,
+   0.18,
+   0.17,
+   0.13,
+   0.12,
+   0.11,
+   0.08,
+   0.04
+  ],
+  "edge": "#fdfbef",
+  "print": "#e6fbf4",
+  "print_kind": 6,
+  "haze": "#17687c",
+  "haze_amount": 0.18,
+  "sun": "#fff3d2",
+  "sun_energy": 1.36,
+  "sun_dir": [
+   -0.48,
+   -0.95,
+   0.38
+  ],
+  "ambient": "#86c3d6",
+  "ambient_energy": 0.8,
+  "accent": "#f2705c",
+  "accent2": "#f7d25c",
+  "leaf": [
+   "#4f9b58",
+   "#7db85f",
+   "#f2705c"
+  ],
+  "frequency": 0.00115,
+  "octaves": 3,
+  "warp": 130.0,
+  "ridge": 0.0,
+  "water": 4,
+  "props": [
+   {
+    "kit": "bowl_flower",
+    "n": 120,
+    "lv": [
+     4,
+     6
+    ],
+    "s": [
+     0.8,
+     1.4
+    ],
+    "tint": [
+     "#ff9a86",
+     "#ffd84f",
+     "#ffffff"
+    ],
+    "cluster": 0.4
+   },
+   {
+    "kit": "dome",
+    "n": 16,
+    "lv": [
+     4,
+     6
+    ],
+    "s": [
+     0.9,
+     1.3
+    ],
+    "tint": [
+     "#f2705c",
+     "#ffffff"
+    ],
+    "big": true
+   },
+   {
+    "kit": "quill",
+    "n": 50,
+    "lv": [
+     4,
+     6
+    ],
+    "s": [
+     0.8,
+     1.3
+    ],
+    "tint": [
+     "#ff8a66",
+     "#7ff0d0"
+    ],
+    "cluster": 0.45
+   },
+   {
+    "kit": "boat",
+    "n": 44,
+    "lv": [
+     0,
+     3
+    ],
+    "s": [
+     0.8,
+     1.3
+    ],
+    "tint": [
+     "#ffffff",
+     "#f2705c",
+     "#f7d25c"
+    ]
+   },
+   {
+    "kit": "palm",
+    "n": 150,
+    "lv": [
+     4,
+     6
+    ],
+    "s": [
+     0.9,
+     1.4
+    ],
+    "tint": [
+     "#4f9b58",
+     "#7db85f",
+     "#5fae78"
+    ],
+    "cluster": 0.42
+   },
+   {
+    "kit": "lighthouse",
+    "n": 7,
+    "lv": [
+     4,
+     6
+    ],
+    "s": [
+     1.0,
+     1.25
+    ],
+    "tint": [
+     "#ffffff"
+    ],
+    "big": true
+   },
+   {
+    "kit": "round_tree",
+    "n": 90,
+    "lv": [
+     5,
+     7
+    ],
+    "s": [
+     0.6,
+     1.0
+    ],
+    "tint": [
+     "#4f9b58",
+     "#7db85f",
+     "#f2705c"
+    ],
+    "cluster": 0.55
+   },
+   {
+    "kit": "tuft",
+    "n": 120,
+    "lv": [
+     4,
+     6
+    ],
+    "s": [
+     0.7,
+     1.2
+    ],
+    "tint": [
+     "#7db85f",
+     "#e8d9a0"
+    ],
+    "cluster": 0.4
+   }
+  ],
+  "kind": "planet",
+  "clouds": 16,
+  "cloud": "#ffffff"
+ },
+ "inkwell": {
+  "kind": "space",
+  "title": "The Inkwell",
+  "levels": [
+   "#ffe3b4",
+   "#ff8040",
+   "#d93a31",
+   "#931f2e",
+   "#501528",
+   "#2c0f20",
+   "#190a17",
+   "#0d070f"
+  ],
+  "coverage": [
+   0.03,
+   0.05,
+   0.07,
+   0.09,
+   0.12,
+   0.16,
+   0.2,
+   0.28
+  ],
+  "edge": "#fff6e0",
+  "print": "#c98a86",
+  "print_kind": 0,
+  "haze": "#0d070f",
+  "haze_amount": 0.0,
+  "sun": "#ffd9c0",
+  "sun_energy": 2.3,
+  "sun_dir": [
+   -0.55,
+   -1.0,
+   -0.42
+  ],
+  "ambient": "#9a6a86",
+  "ambient_energy": 1.1,
+  "accent": "#ff8040",
+  "accent2": "#d93a31",
+  "leaf": [
+   "#ff8040",
+   "#d93a31",
+   "#931f2e"
+  ],
+  "frequency": 0.001,
+  "octaves": 3,
+  "warp": 60,
+  "ridge": 0.0,
+  "props": [],
+  "swirl": 1.0,
+  "cosmos": {
+   "globes": [
+    "crater",
+    "bands"
+   ],
+   "belt": 1.3,
+   "sun": 0.0,
+   "comet": 0.0,
+   "places": [
+    "wreck",
+    "wreck",
+    "nib",
+    "nib",
+    "wreck"
+   ],
+   "rock": [
+    "#5a4654",
+    "#3a2e3c",
+    "#8a5a58"
+   ],
+   "palettes": [
+    [
+     "#1a0a14",
+     "#3a1424",
+     "#7a1f2c",
+     "#c83a32",
+     "#ff7a44",
+     "#ffd090"
+    ],
+    [
+     "#120a10",
+     "#2a1422",
+     "#4a1c30",
+     "#8a2a38",
+     "#d85040",
+     "#ffb070"
+    ]
+   ]
+  }
+ },
+ "blackmoon": {
+  "title": "The Blotted Moon",
+  "paper": "scorched black stock",
+  "levels": [
+   "#0b0910",
+   "#15111d",
+   "#221a2c",
+   "#35263a",
+   "#503546",
+   "#75474f",
+   "#a7655a",
+   "#e2ab8c"
+  ],
+  "coverage": [
+   0.18,
+   0.17,
+   0.17,
+   0.16,
+   0.13,
+   0.1,
+   0.06,
+   0.03
+  ],
+  "edge": "#e9b99a",
+  "print": "#e8563c",
+  "print_kind": 7,
+  "haze": "#1a1022",
+  "haze_amount": 0.3,
+  "sun": "#ffc49a",
+  "sun_energy": 1.3,
+  "sun_dir": [
+   -0.7,
+   -0.75,
+   0.1
+  ],
+  "ambient": "#7a5b94",
+  "ambient_energy": 0.8,
+  "accent": "#ee3b2c",
+  "accent2": "#f4dcc0",
+  "leaf": [
+   "#5a4052",
+   "#8a4a4c",
+   "#ee3b2c"
+  ],
+  "frequency": 0.0015,
+  "octaves": 4,
+  "warp": 200.0,
+  "ridge": 0.5,
+  "water": 3,
+  "props": [
+   {
+    "kit": "crater",
+    "n": 30,
+    "lv": [
+     1,
+     6
+    ],
+    "s": [
+     1.0,
+     2.2
+    ],
+    "tint": [
+     "#8a4a4c",
+     "#5a3448"
+    ],
+    "big": true
+   },
+   {
+    "kit": "crystal",
+    "n": 60,
+    "lv": [
+     3,
+     7
+    ],
+    "s": [
+     0.8,
+     1.6
+    ],
+    "tint": [
+     "#ff8a5a",
+     "#c04050"
+    ],
+    "cluster": 0.5
+   },
+   {
+    "kit": "nib",
+    "n": 26,
+    "lv": [
+     1,
+     6
+    ],
+    "s": [
+     1.1,
+     2.0
+    ],
+    "tint": [
+     "#d9b27a",
+     "#b9a3a0",
+     "#e2ab8c"
+    ],
+    "big": true
+   },
+   {
+    "kit": "drip",
+    "n": 46,
+    "lv": [
+     0,
+     4
+    ],
+    "s": [
+     0.9,
+     1.7
+    ],
+    "tint": [
+     "#ffffff"
+    ]
+   },
+   {
+    "kit": "thorn",
+    "n": 200,
+    "lv": [
+     2,
+     7
+    ],
+    "s": [
+     0.9,
+     1.8
+    ],
+    "tint": [
+     "#5a4052",
+     "#8a4a4c",
+     "#3a2a3e"
+    ],
+    "cluster": 0.45
+   },
+   {
+    "kit": "torn_sheets",
+    "n": 60,
+    "lv": [
+     3,
+     7
+    ],
+    "s": [
+     1.0,
+     1.6
+    ],
+    "tint": [
+     "#a7655a",
+     "#e2ab8c",
+     "#75474f"
+    ]
+   }
+  ],
+  "kind": "planet",
+  "clouds": 8,
+  "cloud": "#7a5560"
+ },
+ "cobalt_deep": {
+  "kind": "space",
+  "title": "Cobalt Deep",
+  "levels": [
+   "#fff4cf",
+   "#9ff2ea",
+   "#45c6e2",
+   "#2388cb",
+   "#1b58a4",
+   "#163b7a",
+   "#0f2650",
+   "#0a1734"
+  ],
+  "coverage": [
+   0.025,
+   0.04,
+   0.055,
+   0.075,
+   0.105,
+   0.15,
+   0.21,
+   0.34
+  ],
+  "edge": "#fff6e0",
+  "print": "#9fd0f5",
+  "print_kind": 0,
+  "haze": "#0a1734",
+  "haze_amount": 0.0,
+  "sun": "#fff0d8",
+  "sun_energy": 2.3,
+  "sun_dir": [
+   -0.55,
+   -1.0,
+   -0.42
+  ],
+  "ambient": "#6d93d8",
+  "ambient_energy": 1.1,
+  "accent": "#f2a63a",
+  "accent2": "#45c6e2",
+  "leaf": [
+   "#9ff2ea",
+   "#45c6e2",
+   "#2388cb"
+  ],
+  "frequency": 0.0011,
+  "octaves": 3,
+  "warp": 60,
+  "ridge": 0.0,
+  "props": [],
+  "cosmos": {
+   "globes": [
+    "land",
+    "bands"
+   ],
+   "belt": 0.9,
+   "sun": 0.55,
+   "comet": 0.5,
+   "places": [
+    "station_hub",
+    "station_yard",
+    "satellite",
+    "satellite",
+    "wreck"
+   ],
+   "rock": [
+    "#a9b6c9",
+    "#7f8cab",
+    "#cfd3d6"
+   ],
+   "palettes": [
+    [
+     "#173f86",
+     "#1f6fc0",
+     "#46b4e0",
+     "#a8e6ee",
+     "#f2fbff",
+     "#ffffff"
+    ],
+    [
+     "#7a3b20",
+     "#b05a2a",
+     "#e08a3c",
+     "#f4b860",
+     "#ffe0a0",
+     "#fff6dc"
+    ],
+    [
+     "#2a3560",
+     "#46589a",
+     "#7d92d0",
+     "#b9c8ee",
+     "#e6edff",
+     "#ffffff"
+    ]
+   ]
+  }
+ },
+ "rosefire": {
+  "kind": "space",
+  "title": "Rosefire Nebula",
+  "levels": [
+   "#fff3bf",
+   "#ffc763",
+   "#ff8d50",
+   "#f0565e",
+   "#b73371",
+   "#702571",
+   "#3b1952",
+   "#1f0f36"
+  ],
+  "coverage": [
+   0.025,
+   0.04,
+   0.055,
+   0.075,
+   0.105,
+   0.15,
+   0.21,
+   0.34
+  ],
+  "edge": "#fff6e0",
+  "print": "#f3a6d2",
+  "print_kind": 0,
+  "haze": "#1f0f36",
+  "haze_amount": 0.0,
+  "sun": "#ffe9d2",
+  "sun_energy": 2.3,
+  "sun_dir": [
+   -0.55,
+   -1.0,
+   -0.42
+  ],
+  "ambient": "#a870c8",
+  "ambient_energy": 1.05,
+  "accent": "#ffc763",
+  "accent2": "#f0565e",
+  "leaf": [
+   "#ffc763",
+   "#ff8d50",
+   "#f0565e"
+  ],
+  "frequency": 0.0011,
+  "octaves": 3,
+  "warp": 60,
+  "ridge": 0.0,
+  "props": [],
+  "cosmos": {
+   "globes": [
+    "bands",
+    "land"
+   ],
+   "belt": 0.7,
+   "sun": 0.8,
+   "comet": 0.4,
+   "places": [
+    "station_hub",
+    "die",
+    "die",
+    "satellite",
+    "pawn"
+   ],
+   "rock": [
+    "#d99aa0",
+    "#a86a92",
+    "#f0c0a4"
+   ],
+   "palettes": [
+    [
+     "#a82a62",
+     "#e0485c",
+     "#ff8450",
+     "#ffc05a",
+     "#ffe49a",
+     "#fff6da"
+    ],
+    [
+     "#1f6f74",
+     "#2fae9c",
+     "#7fdcb8",
+     "#d6f5c8",
+     "#fff4c0",
+     "#ffffff"
+    ],
+    [
+     "#5a2a86",
+     "#8a46b8",
+     "#c97ae0",
+     "#f5b8ee",
+     "#ffe0f4",
+     "#ffffff"
+    ]
+   ]
+  }
+ },
+ "chorus_veil": {
+  "kind": "space",
+  "title": "Chorus Veil",
+  "levels": [
+   "#ffecc6",
+   "#ffb9ac",
+   "#ea7fb8",
+   "#a95fcb",
+   "#6b48ba",
+   "#40328c",
+   "#261f5a",
+   "#141037"
+  ],
+  "coverage": [
+   0.025,
+   0.04,
+   0.055,
+   0.075,
+   0.105,
+   0.15,
+   0.21,
+   0.34
+  ],
+  "edge": "#fff6e0",
+  "print": "#c5b2ff",
+  "print_kind": 0,
+  "haze": "#141037",
+  "haze_amount": 0.0,
+  "sun": "#fff0e6",
+  "sun_energy": 2.3,
+  "sun_dir": [
+   -0.55,
+   -1.0,
+   -0.42
+  ],
+  "ambient": "#8f86e0",
+  "ambient_energy": 1.05,
+  "accent": "#f7d06a",
+  "accent2": "#ea7fb8",
+  "leaf": [
+   "#ffb9ac",
+   "#ea7fb8",
+   "#a95fcb"
+  ],
+  "frequency": 0.0011,
+  "octaves": 3,
+  "warp": 60,
+  "ridge": 0.0,
+  "props": [],
+  "cosmos": {
+   "globes": [
+    "bands",
+    "bands",
+    "land"
+   ],
+   "belt": 0.6,
+   "sun": 0.5,
+   "comet": 0.7,
+   "places": [
+    "station_hub",
+    "satellite",
+    "station_depot",
+    "satellite"
+   ],
+   "rock": [
+    "#b8a6d8",
+    "#8f7ec0",
+    "#e0c8e0"
+   ],
+   "palettes": [
+    [
+     "#c9486e",
+     "#ee7f86",
+     "#ffb48a",
+     "#ffd9a0",
+     "#fff0c8",
+     "#ffffff"
+    ],
+    [
+     "#2a5aa0",
+     "#3f8fd0",
+     "#7fcbe8",
+     "#c8f0f0",
+     "#ffffff",
+     "#ffffff"
+    ],
+    [
+     "#4a2f8a",
+     "#7a4fc0",
+     "#b98af0",
+     "#e6c8ff",
+     "#fff0ff",
+     "#ffffff"
+    ]
+   ]
+  }
+ },
+ "amber_index": {
+  "kind": "space",
+  "title": "Amber Index",
+  "levels": [
+   "#fff7d4",
+   "#ffdc90",
+   "#f1ac52",
+   "#c87c38",
+   "#8a5130",
+   "#58352a",
+   "#352323",
+   "#1e151c"
+  ],
+  "coverage": [
+   0.025,
+   0.04,
+   0.055,
+   0.075,
+   0.105,
+   0.15,
+   0.21,
+   0.34
+  ],
+  "edge": "#fff6e0",
+  "print": "#f0cfa0",
+  "print_kind": 0,
+  "haze": "#1e151c",
+  "haze_amount": 0.0,
+  "sun": "#fff0d0",
+  "sun_energy": 2.3,
+  "sun_dir": [
+   -0.55,
+   -1.0,
+   -0.42
+  ],
+  "ambient": "#b59a86",
+  "ambient_energy": 1.0,
+  "accent": "#ffdc90",
+  "accent2": "#58b0a6",
+  "leaf": [
+   "#ffdc90",
+   "#f1ac52",
+   "#c87c38"
+  ],
+  "frequency": 0.0011,
+  "octaves": 3,
+  "warp": 60,
+  "ridge": 0.0,
+  "props": [],
+  "cosmos": {
+   "globes": [
+    "land",
+    "bands"
+   ],
+   "belt": 0.8,
+   "sun": 0.6,
+   "comet": 0.4,
+   "places": [
+    "station_depot",
+    "station_hub",
+    "satellite",
+    "wreck",
+    "book_stack"
+   ],
+   "rock": [
+    "#c7a57c",
+    "#9a7a5c",
+    "#e2cfa4"
+   ],
+   "palettes": [
+    [
+     "#8a4a26",
+     "#c07a3a",
+     "#e8b060",
+     "#f8dc98",
+     "#fff4d0",
+     "#ffffff"
+    ],
+    [
+     "#1f6a66",
+     "#2f9a8a",
+     "#7acdb0",
+     "#c8eccc",
+     "#fff4d8",
+     "#ffffff"
+    ],
+    [
+     "#6a2f2a",
+     "#a84a38",
+     "#dc7a50",
+     "#f6b484",
+     "#ffe4c0",
+     "#fff8e8"
+    ]
+   ]
+  }
+ },
+ "verdigris": {
+  "kind": "space",
+  "title": "Verdigris Drift",
+  "levels": [
+   "#f7ffcf",
+   "#c9ef90",
+   "#82d280",
+   "#3ea780",
+   "#23776d",
+   "#195253",
+   "#11383c",
+   "#0b2329"
+  ],
+  "coverage": [
+   0.025,
+   0.04,
+   0.055,
+   0.075,
+   0.105,
+   0.15,
+   0.21,
+   0.34
+  ],
+  "edge": "#fff6e0",
+  "print": "#a8e6c4",
+  "print_kind": 0,
+  "haze": "#0b2329",
+  "haze_amount": 0.0,
+  "sun": "#fbf6da",
+  "sun_energy": 2.3,
+  "sun_dir": [
+   -0.55,
+   -1.0,
+   -0.42
+  ],
+  "ambient": "#7fb8a6",
+  "ambient_energy": 1.0,
+  "accent": "#e8a24a",
+  "accent2": "#82d280",
+  "leaf": [
+   "#c9ef90",
+   "#82d280",
+   "#3ea780"
+  ],
+  "frequency": 0.0011,
+  "octaves": 3,
+  "warp": 60,
+  "ridge": 0.0,
+  "props": [],
+  "cosmos": {
+   "globes": [
+    "land",
+    "crater"
+   ],
+   "belt": 1.5,
+   "sun": 0.35,
+   "comet": 0.5,
+   "places": [
+    "wreck",
+    "wreck",
+    "station_yard",
+    "wreck",
+    "satellite"
+   ],
+   "rock": [
+    "#a9b89a",
+    "#7f9484",
+    "#d8d6b0"
+   ],
+   "palettes": [
+    [
+     "#1f5a4a",
+     "#3a8a5a",
+     "#7fbf5a",
+     "#c8e07a",
+     "#f6f4b0",
+     "#ffffff"
+    ],
+    [
+     "#7a4a2a",
+     "#b8763a",
+     "#e6a850",
+     "#f6d888",
+     "#fff2c8",
+     "#ffffff"
+    ],
+    [
+     "#4a4f5a",
+     "#727a80",
+     "#a3aca6",
+     "#cfd6c4",
+     "#eef0dc",
+     "#ffffff"
+    ]
+   ]
+  }
+ },
+ "tidal_reach": {
+  "kind": "space",
+  "title": "Tidal Reach",
+  "levels": [
+   "#ffffff",
+   "#ccfff1",
+   "#82f1da",
+   "#38c9c9",
+   "#1f91aa",
+   "#165f82",
+   "#103958",
+   "#0a2038"
+  ],
+  "coverage": [
+   0.025,
+   0.04,
+   0.055,
+   0.075,
+   0.105,
+   0.15,
+   0.21,
+   0.34
+  ],
+  "edge": "#fff6e0",
+  "print": "#a9e8f0",
+  "print_kind": 0,
+  "haze": "#0a2038",
+  "haze_amount": 0.0,
+  "sun": "#ffffff",
+  "sun_energy": 2.3,
+  "sun_dir": [
+   -0.55,
+   -1.0,
+   -0.42
+  ],
+  "ambient": "#78b8d0",
+  "ambient_energy": 1.05,
+  "accent": "#ff8a66",
+  "accent2": "#82f1da",
+  "leaf": [
+   "#ccfff1",
+   "#82f1da",
+   "#38c9c9"
+  ],
+  "frequency": 0.0011,
+  "octaves": 3,
+  "warp": 60,
+  "ridge": 0.0,
+  "props": [],
+  "cosmos": {
+   "globes": [
+    "land",
+    "bands"
+   ],
+   "belt": 0.4,
+   "sun": 0.5,
+   "comet": 0.8,
+   "places": [
+    "station_hub",
+    "satellite",
+    "satellite",
+    "satellite",
+    "station_depot"
+   ],
+   "rock": [
+    "#a8ccd4",
+    "#7aa4b8",
+    "#e0ecec"
+   ],
+   "palettes": [
+    [
+     "#0f5a86",
+     "#1a8ab0",
+     "#4ac8cc",
+     "#e8dca8",
+     "#7fc070",
+     "#ffffff"
+    ],
+    [
+     "#d85a48",
+     "#f58a62",
+     "#ffc090",
+     "#ffe6c0",
+     "#ffffff",
+     "#ffffff"
+    ],
+    [
+     "#2f4f9a",
+     "#4f82d0",
+     "#8fc0f0",
+     "#d0ecff",
+     "#ffffff",
+     "#ffffff"
+    ]
+   ]
+  }
+ }
+}
