@@ -85,7 +85,11 @@ func apply() -> void:
 	root.scaling_3d_scale = SCALES[q] * _view
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 3072][q], true)
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW][q])
-	if not OS.has_feature("mobile") and DisplayServer.get_name() != "headless" and not OS.get_cmdline_args().has("--resolution"):
+	if OS.has_feature("android"):
+		# Off brings back the status and navigation bars; the engine fits the picture between them.
+		if (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN) != bool(data["fullscreen"]):
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if data["fullscreen"] else DisplayServer.WINDOW_MODE_MAXIMIZED)
+	elif not OS.has_feature("mobile") and DisplayServer.get_name() != "headless" and not OS.get_cmdline_args().has("--resolution"):
 		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if data["fullscreen"] else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != want and (data["fullscreen"] or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN):
 			DisplayServer.window_set_mode(want)

@@ -1,0 +1,111 @@
+# Test record
+
+What was tested, how to repeat it, and what nobody has checked yet. Last full run: 21 December 2026.
+
+**Test machine:** a cloud Linux container with 4 virtual cores (Intel Xeon, 2.1 GHz), Godot 4.7.2-stable. It has no graphics chip: pictures are drawn by the processor (Mesa llvmpipe, OpenGL 4.5, Compatibility renderer). GitHub's build machine repeats the automated tests for every push.
+
+## Not verified
+
+- **No real device.** The Android and Windows builds have been made and inspected, but never installed on a phone, handheld or Windows PC.
+- **No real frame rate.** The times below are processor times on the test machine. How fast a phone's graphics chip draws the picture is unknown.
+- **No ears, no hands.** Nobody has listened to the sounds and music in play, felt the vibration, or held a real gamepad. Touch and buttons were tested with simulated events.
+- **No human player.** Difficulty was tuned with bots. They know the rules and react quickly.
+
+The checklist at the end covers these points.
+
+## Automated tests
+
+Run them inside `godot-reimagined/`. The first line is needed once after cloning.
+
+```sh
+godot --headless --path . --editor --import
+godot --headless --path . res://tools/check_scripts.tscn
+godot --headless --path . --script res://tests/unit.gd
+godot --headless --fixed-fps 60 --path . -- --smoke
+godot --headless --path . --script res://tests/playtest.gd -- --runs=2
+godot --headless --path . --script res://tests/campaign_run.gd -- --drive=SYSTEM --team=Menders --seed=5
+python3 tools/originality.py
+```
+
+| Test | What it proves | Last result |
+|---|---|---|
+| `check_scripts` | Every script loads | 98 scripts, 0 bad |
+| `unit.gd` | Ship formula against 31 reference ships of the original, prices, rewards, saves, the law, every number called "preserved" in the parity report | 2,702 checks, 0 failed |
+| Self-test (`--smoke`) | Starts the real program, opens every window at four screen shapes from 960 × 720 to 1760 × 720 and checks that it fits, creates a campaign, launches all twelve sectors, loses one, abandons one, saves, reloads, plays the Recycle Bin and a test flight, and uses three fingers at once | 167 checks, 0 failed |
+| `playtest.gd` | A bot flies every mission type through the real rules | 20 of 20 missions won; endless mode reached wave 10 in seven minutes, twice |
+| `campaign_run.gd` | A bot plays whole campaigns, spending what it earns | 4 of 4 finished (table below) |
+| `originality.py` | Every asset is registered, nothing is shared with the original | 102 assets, 0 problems |
+
+| Campaign | Difficulty | Result |
+|---|---|---|
+| SYSTEM, Menders, Red Falcon | Standard | Finished: 12 flights, none lost, 9 minutes of flying |
+| GAMES, Pulpkin, Red Falcon | Relaxed | Finished: 13 flights, 1 lost, 9 minutes |
+| ARCHIVE, Vellum, Ivory Lance | Standard | Finished: 12 flights, none lost, 11 minutes |
+| CUSTOM, Unbound, Amber Kite | Veteran | Finished: 13 flights, 1 lost, 15 minutes |
+
+A person needs longer: a bot never looks around, reads or chooses.
+
+**Saves** get special attention. The unit tests cut files short, fill them with junk, and load 1,600 randomly damaged copies. The game must repair or refuse each one without failing.
+
+**Edge cases found and fixed along the way:** a wounded duelist could run for ever and leave the gate locked; shots, aim and AI lost their target at the edge of the world; a second finger could not press the taskbar while the first was steering.
+
+## Balance, measured with a weaker bot
+
+The bots above fly well. A second set used an average pilot (skill 0.7) without any upgrades, at threat 4.
+
+- Eight of the twelve ships beat the Blot four times out of four. Amber Kite won 3 of 5. The three lightest ships (Wisp Needle, Night Moult, Mint Dart) lost all five.
+- With upgrades bought along the way, all twelve full campaigns were finished with the six ships tried, on Relaxed and Standard. Only Mint Dart lost flights: three.
+
+So the light racers are the hard mode. The ship picker calls them Scout, Hunter and Racer.
+
+## Speed
+
+`tools/measure.tscn` flies the real game, with interface and effects, on autopilot at 1600 × 720. "Processor time" is all work of the main thread for one frame except drawing. A 60 Hz frame lasts 16.7 ms.
+
+| Scene | Preset | Average | 99% below | Worst | Most ships and shots | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|
+| Open space, threat 2 | High | 1.31 ms | 2.35 ms | 4.0 ms | 11 | 168 | 340,000 |
+| Recycle Bin, wave 12 | High | 2.71 ms | 4.24 ms | 7.4 ms | 36 | 247 | 385,000 |
+| The Blot | High | 1.16 ms | 2.43 ms | 7.9 ms | 13 | 243 | 390,000 |
+| Planet, courier under attack | High | 1.36 ms | 2.89 ms | 4.1 ms | 21 | 264 | 230,000 |
+| The same planet | Medium | 1.34 ms | 3.23 ms | 4.6 ms | 21 | 253 | 202,000 |
+| The same planet | Low | 1.24 ms | 2.91 ms | 3.8 ms | 21 | 198 | 125,000 |
+
+- **Stress test:** 77 ships and shots at once, twice the busiest scene above, cost about 2.1 ms per step of the simulation.
+- **Presets:** Low draws 46% fewer triangles than High, at 49% of the pixels.
+- **Loading** a sector took 1.5 to 1.7 seconds here, about 0.4 to 0.6 of them for computing the place itself.
+
+```sh
+godot --path . --resolution 1600x720 --fixed-fps 60 res://tools/measure.tscn -- --kind=endless --biome=silver_line --threat=6 --wave=12
+```
+
+## Builds
+
+The workflow `.github/workflows/reimagined.yml` runs all of the above, then exports and checks the results.
+
+| Build | Checked | Not checked |
+|---|---|---|
+| Android APK, arm64-v8a, Android 7 (API 24) or newer | Signature (debug key), package name, only one architecture, vibration as the only permission, contents come from the new project | Installing, starting, playing |
+| Windows x86_64 | The file exists | Starting, playing |
+| Linux x86_64 | The exported game runs the whole self-test | It is not published |
+
+## Pictures
+
+Every kind of place, mission, boss and window was looked at in pictures of the running game at 1280 × 720 to 1760 × 720, and visible faults were fixed. `docs/screenshots` holds fifteen of them. To take new ones:
+
+```sh
+godot --path . --resolution 1600x720 --fixed-fps 30 res://tools/ui_shot.tscn -- --kind=rescue --biome=chorus_veil --skip=8 --device=touch --shots=2 --out=/tmp/shot
+```
+
+## Checklist for a real device
+
+1. Install the APK. The icon shows a red paper ship. The original game is still there and unchanged.
+2. Start it. The desktop fills the screen in landscape, and nothing hides under the camera hole or the rounded corners.
+3. New campaign, SYSTEM, first sector. Steer with the left thumb while firing with the right one. All three buttons are easy to reach.
+4. Press Home during a flight, then come back. The Launch menu is open and the game is paused.
+5. Android's Back closes windows one by one and never ends the game without asking.
+6. Finish the sector, close the game from the recent apps list, start it again. *Continue* shows one clean sector.
+7. In Options, compare Low, Medium and High in a planet sector. Note which one stays smooth for five minutes, and how warm the device gets.
+8. Listen: music, engine, guns, windows. Nothing should crackle or be much too loud.
+9. Retroid Pocket 5: use only the buttons and sticks, menus included. The touch buttons disappear.
+10. Windows: start the exe, press F11 twice, unplug the mouse and use the keyboard alone.

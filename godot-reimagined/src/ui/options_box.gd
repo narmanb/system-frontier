@@ -143,8 +143,7 @@ static func _display() -> Control:
 	col.add_child(row("Screen shake", slider("shake", 0.0, 1.0)))
 	var line := Look.hbox(20)
 	line.add_child(check("Damage flash", "flash"))
-	if not OS.has_feature("mobile"):
-		line.add_child(check("Full screen (F11)", "fullscreen"))
+	line.add_child(check("Full screen" if OS.has_feature("mobile") else "Full screen (F11)", "fullscreen"))
 	col.add_child(line)
 	return p[0]
 

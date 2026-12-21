@@ -511,3 +511,222 @@ func test_crowd() -> void:
 	print("  crowd: %d ships and shots at most, %.2f ms a step on average, %.1f ms at worst" % [most, sum / 3600.0, worst])
 	check(sum / 3600.0 < 6.0, "a step stays well under a frame")
 	s.dispose()
+
+
+# ------------------------------------------------------------------ numbers kept from the original
+# docs/PARITY.md calls these "preserved". Each test sets up one situation in an empty sector.
+
+func _empty(threat := 2, hull := "red_falcon") -> SectorSim:
+	var s := SectorSim.new()
+	s.setup(Playtest.config("normal", 5, threat, 1.0, hull))
+	for list in [s.ships, s.files, s.hazards, s.pickups, s.markers]: list.clear()
+	s.player.invuln = 0.0
+	s.player.vel = Vector2.ZERO
+	s.events.clear()
+	return s
+
+
+func _run_sim(s: SectorSim, seconds := SectorSim.TICK, inp := PilotInput.new()) -> void:
+	for i in ceili(seconds / SectorSim.TICK - 0.01):
+		s.step(inp)
+		s.events.clear()
+
+
+func _hit(s: SectorSim, at: Vector2, damage: float) -> void:
+	s.add_shot(s.player, "staple", at, Vector2.RIGHT, damage, 1.0, 4.0).from_player = true
+	_run_sim(s)
+
+
+func test_kept_files_and_crime() -> void:
+	var s := _empty(2)
+	var f := s.add_file(Vector2(500, 500))
+	near(f.value, 18.0, "a file is worth 10 + 4 x threat")
+	s.ships.clear()
+	_hit(s, f.pos, 24.0)
+	check(f in s.files and int(s.wallet["warrant"]) == 0, "one scratch is a warning")
+	_hit(s, f.pos, 24.0)
+	check(not f in s.files and int(s.wallet["warrant"]) == 20, "destroying a clean file is worth a warrant of 20")
+	s.wallet["warrant"] = 0
+	f = s.add_file(Vector2(900, 500), true)
+	_hit(s, f.pos, 40.0)
+	check(f in s.files and not f.blotted and int(s.wallet["warrant"]) == 0, "shooting an infected file cleans it and is no crime")
+	var thief := s.spawn_npc("grunt", "Vellum", Vector2(1500, 900), false)
+	f = s.add_file(thief.pos)
+	thief.cargo = f
+	f.carrier = thief
+	s.wreck(thief, s.player)
+	check(f in s.files and f.carrier == null, "a wreck drops the file it carried")
+	_hit(s, f.pos, 99.0)
+	check(f in s.files, "a dropped file cannot be hit at first")
+	_run_sim(s, 2.6)
+	s.wallet["warrant"] = 0
+	_hit(s, f.pos, 99.0)
+	check(not f in s.files, "after 2.5 s it can")
+	s.dispose()
+
+
+func test_kept_relations_and_bounty() -> void:
+	var s := _empty(3)
+	var v := s.spawn_npc("grunt", "Vellum", Vector2(1500, 900), false)
+	var r0 := s.relation("Vellum")
+	var t0 := s.relation("Tatterjacks")
+	s.hurt_ship(v, 1.0, s.player, v.pos)
+	s.hurt_ship(v, 1.0, s.player, v.pos)
+	near(s.relation("Vellum"), r0 - 6.0, "the first hit costs 6, once")
+	check(v.angry and v.grudge == s.player and v.mind == "hostile", "a shot ship fights back")
+	s.hurt_ship(v, 999.0, s.player, v.pos)
+	near(s.relation("Vellum"), r0 - 16.0, "a kill costs 10 more")
+	near(s.relation("Tatterjacks"), t0 + 2.0, "and pleases their enemies")
+	var stars := 0.0
+	for c in s.pickups: stars += c.amount if c.kind == "star" else 0.0
+	near(stars, 17.0, "a kill pays 8 + 3 x threat")
+	s.dispose()
+
+
+func test_kept_damage() -> void:
+	var s := _empty()
+	var p := s.player
+	p.shield = p.max_shield
+	var hull := p.hull
+	s.hurt_player(20.0)
+	near(hull - p.hull, 3.0, "a shield takes 85% of a hit")
+	near(p.max_shield - p.shield, 17.0, "and pays for it")
+	p.invuln = 1.0
+	s.hurt_player(500.0)
+	near(hull - p.hull, 3.0, "no damage while protected")
+	p.fuel = 10.0
+	s.add_pickup("fuel", p.pos, 30.0)
+	_run_sim(s, 0.1)
+	near(p.fuel, 40.0, "a canister holds 30 fuel", 0.01)
+	s.dispose()
+
+
+func test_kept_start() -> void:
+	var s := _sim("normal", 12, 3)
+	near(s.player.invuln, 4.0, "four safe seconds at the start")
+	check(s.pickups.filter(func(c): return c.kind == "fuel").size() == 6, "3 + threat canisters")
+	for arch in ["skirmisher", "beam"]:
+		check(s.ships.any(func(q): return q.archetype == arch and PilotAI.is_fighter(q)), "threat 3 has a " + arch)
+	s.dispose()
+
+
+func test_kept_guns() -> void:
+	for level in [1, 2, 4]:
+		var s := _empty()
+		s.wallet["laser"] = level
+		var inp := PilotInput.new()
+		inp.fire = true
+		s.step(inp)
+		var sum := 0.0
+		for b in s.shots: sum += b.damage
+		var n: int = {1: 1, 2: 2, 4: 3}[level]
+		check(s.shots.size() == n, "gun level %d fires %d" % [level, n])
+		near(sum, (s.player.damage + level * 2.0) * (1.0 if n == 1 else 1.12), "gun level %d: weapon + 2 per level" % level)
+		near(s.shots[n / 2].vel.length(), 480.0 + (level - 1) * 60.0, "gun level %d: speed" % level, 0.001)
+		near(s.player.cd, s.player.fire_interval, "gun level %d: interval" % level)
+		s.dispose()
+	var a := _empty()
+	var darts := int(a.wallet["missiles"])
+	var go := PilotInput.new()
+	go.dart = true
+	_run_sim(a, 0.5, go)
+	check(a.shots.size() == 1 and int(a.wallet["missiles"]) == darts - 1, "one dart in half a second")
+	near(a.shots[0].damage, 45.0, "a dart does 45")
+	_run_sim(a, 0.5, go)
+	check(int(a.wallet["missiles"]) == darts - 2, "the next one after 0.8 s")
+	a.dispose()
+
+
+func test_kept_beams() -> void:
+	var s := _empty(3)
+	var b := s.spawn_npc("beam", "Silverfish", Vector2(1500, 900), true)
+	for i in 30: s.fire_beam(b, s.player)
+	for q in s.beams:
+		check(q.life >= 1.75 and q.life <= 2.05 and q.length == 980.0 and q.width == 10.0, "a beam lasts 1.75 to 2.05 s and is 980 long")
+		near(q.damage, b.damage * 3.25, "beam damage per second")
+	s.dispose()
+
+
+func test_static_pulse() -> void:
+	var s := _empty(2, "amber_kite")
+	var near_ := s.spawn_npc("grunt", "Silverfish", s.player.pos + Vector2(150, 0), true)
+	var far := s.spawn_npc("grunt", "Silverfish", s.player.pos + Vector2(500, 0), true)
+	s.add_shot(near_, "needle", s.player.pos + Vector2(120, 0), Vector2.ZERO, 5.0, 2.0)
+	var inp := PilotInput.new()
+	inp.dart = true
+	_run_sim(s, SectorSim.TICK, inp)
+	check(near_.stun > 2.0 and far.stun <= 0.0, "the pulse stuns ships within reach")
+	check(s.shots.is_empty(), "and wipes their shots")
+	s.dispose()
+
+
+func test_kept_discoveries() -> void:
+	var s := _empty(3)
+	var w := s.wallet
+	w["credits"] = 100
+	s.player.hull = 20.0
+	for kind in ["cache", "lost", "vendor", "vendor", "quarantine"]:
+		s.add_marker(kind, s.player.pos)
+		_run_sim(s)
+		if kind == "cache":
+			check(int(w["credits"]) == 133 and int(w["salvage"]["alloy"]) + int(w["salvage"]["circuits"]) == 1, "a cache pays 18 + 5 x threat and one salvage")
+		elif kind == "lost":
+			check(int(w["credits"]) == 145 and int(w["salvage"]["data"]) == 1, "a lost archive pays 12 and one data")
+			w["salvage"] = {"alloy": 0, "circuits": 0, "data": 1}
+		elif kind == "vendor" and int(w["credits"]) == 145:
+			check(s.answer("repair") and int(w["credits"]) == 120, "a patch costs 25")
+			near(s.player.hull, 75.0, "and mends 55", 0.02)
+		elif kind == "vendor":
+			check(s.answer("trade") and int(w["salvage"]["data"]) == 0 and int(w["salvage"]["circuits"]) == 2, "one data buys two circuits")
+		else:
+			var fuel := s.player.fuel
+			check(s.answer("purge") and int(w["credits"]) == 130 and int(w["salvage"]["data"]) == 1 and int(w["salvage"]["circuits"]) == 3, "a purge yields 10 credits, a data and a circuit")
+			near(fuel - s.player.fuel, 18.0, "for 18 fuel")
+	s.dispose()
+
+
+func test_kept_tinker_prices() -> void:
+	var s := _empty()
+	s.wallet["laser"] = 3
+	s.wallet["armor"] = 2
+	s.wallet["warrant"] = 15
+	s.player.fuel = s.player.max_fuel - 50.0
+	s.player.hull = s.player.max_hull - 20.0
+	var cost := {}
+	for o in s.shop(): cost[o["id"]] = o["cost"]
+	check(cost == {"fuel": 9, "hull": 7, "darts": 30, "laser": 240, "armor": 180, "warrant": 30}, "the Tinker's prices: %s" % cost)
+	s.dispose()
+
+
+func test_kept_endless_score() -> void:
+	var s := _sim("endless", 5, 1)
+	_run_sim(s, 4.1)
+	var m := s.mission
+	check(m.wave == 1 and m.left() == 2, "the first wave comes after 4 s with two ships")
+	s.stats["kills"] += 1
+	_run_sim(s)
+	check(m.score == 25, "a kill pays 25 x wave")
+	s.stats["files"] += 1
+	_run_sim(s)
+	check(m.score == 55, "a file pays 20 + 10 x wave")
+	for q in s.ships.duplicate(): if PilotAI.is_hostile(s, q): s.ships.erase(q)
+	s.player.hull = 10.0
+	var darts := int(s.wallet["missiles"])
+	_run_sim(s)
+	check(m.score == 155 and int(s.wallet["missiles"]) == darts + 2, "a cleared wave pays 100 x wave and two darts")
+	near(s.player.hull, 10.0 + s.player.max_hull * 0.25, "and mends a quarter of the hull", 0.01)
+	s.dispose()
+
+
+func test_kept_campaign_plan() -> void:
+	for drive in ["SYSTEM", "GAMES", "ARCHIVE", "CUSTOM"]:
+		var c := _camp(drive)
+		check(c["dirs"].size() == 12 and Campaign.disks(c) == 0, "%s: twelve sectors" % drive)
+		for i in 12:
+			var d: Dictionary = c["dirs"][i]
+			var files := 0 if d["kind"] in Book.campaign()["no_files"] else 4 + i / 2
+			check(int(d["threat"]) == 1 + i / 3 and int(d["files"]) == files, "%s %d: threat and files rise as before" % [drive, i])
+		check(Campaign.locked(c, 11) and not Campaign.locked(c, 10), "%s: only the last sector is locked" % drive)
+		check(c["dirs"].filter(func(d): return d["disk"] != "").size() == 4, "%s: four disks to find" % drive)
+	var base: Dictionary = _camp()["wallet"]["relations"]
+	check(base["Menders"] == 100.0 and base["Vellum"] == 35.0 and base["Tatterjacks"] == -45.0 and base["Silverfish"] == -35.0, "crews start with the original feelings: %s" % base)

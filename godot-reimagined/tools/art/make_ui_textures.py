@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Small interface textures: a tiling card grain, a soft drop shadow, the dither used to dim
-the desktop, and the padlock-free emblem banner. All generated from numbers."""
+"""Small interface textures: a tiling card grain, a soft drop shadow and the dither used to dim
+the desktop. All generated from numbers.   python3 tools/art/make_ui_textures.py"""
 import os
 import numpy as np
 from PIL import Image
