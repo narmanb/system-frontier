@@ -35,6 +35,7 @@ func _init() -> void:
 		"aim_left": [_axis(JOY_AXIS_LEFT_X, -1.0)], "aim_right": [_axis(JOY_AXIS_LEFT_X, 1.0)],
 		"aim_up": [_axis(JOY_AXIS_LEFT_Y, -1.0)], "aim_down": [_axis(JOY_AXIS_LEFT_Y, 1.0)],
 		"tab_prev": [_btn(JOY_BUTTON_LEFT_SHOULDER), _key(KEY_PAGEUP)], "tab_next": [_btn(JOY_BUTTON_RIGHT_SHOULDER), _key(KEY_PAGEDOWN)],
+		"tinker": [_key(KEY_T), _btn(JOY_BUTTON_RIGHT_STICK)],
 		"mute": [_key(KEY_M)], "fullscreen": [_key(KEY_F11)]}
 	for a in map:
 		ProjectSettings.set_setting("input/" + a, {"deadzone": 0.12 if a.begins_with("aim") else 0.4, "events": map[a]})

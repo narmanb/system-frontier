@@ -51,6 +51,52 @@ static func icon(name: String) -> AtlasTexture:
 	return _icons[name]
 
 
+static var _faces: Texture2D
+static var _face_map := {}
+
+## Comms portrait of a crew ("Menders", "Tinker", "Blot"...).
+static func face(who: String) -> AtlasTexture:
+	if _faces == null:
+		_faces = load("res://art/ui/faces.png")
+		var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/ui/faces.json"))
+		for i in j["names"].size():
+			var t := AtlasTexture.new()
+			t.atlas = _faces
+			t.region = Rect2((i % int(j["cols"])) * j["cell"], (i / int(j["cols"])) * j["cell"], j["cell"], j["cell"])
+			_face_map[j["names"][i]] = t
+	return _face_map.get(who, _face_map["Nib"])
+
+
+static func portrait(who: String, size := 96.0) -> PanelContainer:
+	var r := TextureRect.new()
+	r.texture = face(who)
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	r.custom_minimum_size = Vector2(size, size)
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var f := field(r, INK, Vector4(4, 4, 4, 4))
+	f.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	f.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	return f
+
+
+## Part of the canvas clear of camera holes and rounded corners. `test_inset` fakes one.
+static var test_inset := Vector4.ZERO
+
+static func safe_rect(vp: Viewport) -> Rect2:
+	var full := vp.get_visible_rect()
+	var pad := test_inset
+	if OS.has_feature("mobile"):
+		var win := Vector2(DisplayServer.window_get_size())
+		var area := Rect2(DisplayServer.get_display_safe_area())
+		if win.x > 0.0 and area.size.x > 0.0:
+			var k := full.size / win
+			pad = Vector4(area.position.x * k.x, area.position.y * k.y, (win.x - area.end.x) * k.x, (win.y - area.end.y) * k.y)
+			pad = Vector4(clampf(pad.x, 0, 140), clampf(pad.y, 0, 60), clampf(pad.z, 0, 140), clampf(pad.w, 0, 60))
+	return Rect2(full.position + Vector2(pad.x, pad.y), full.size - Vector2(pad.x + pad.z, pad.y + pad.w))
+
+
 static func box(kind: int, face := FACE, pad := Vector4(10, 8, 10, 8)) -> BevelBox:
 	return BevelBox.make(kind, face, pad)
 
@@ -251,6 +297,49 @@ static func button(text: String, act: Callable, icon_name := "", min_size := Vec
 		if act.is_valid(): act.call())
 	b.focus_entered.connect(func(): Sound.play("ui_move", 0.35))
 	return b
+
+
+## A wide button with an icon, a bold line, a smaller line and an optional price.
+static func offer(icon_name: String, title: String, detail: String, cost: int, act: Callable, min_size := Vector2(420, 84), able := true) -> Button:
+	var b := button("", act, "", min_size)
+	b.disabled = not able
+	var row := hbox(12)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if icon_name != "":
+		var p := pic(icon_name, 52)
+		p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(p)
+	var col := vbox(-2)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var a := label(title, BODY, INK, true)
+	a.clip_text = true
+	col.add_child(a)
+	if detail != "":
+		var d := label(detail, SMALL, DIM)
+		d.clip_text = true
+		col.add_child(d)
+	row.add_child(col)
+	if cost > 0:
+		row.add_child(price(cost))
+	if not able:
+		row.modulate = Color(1, 1, 1, 0.45)
+	b.add_child(row)
+	return b
+
+
+static func price(cost: int, size := BODY) -> HBoxContainer:
+	var h := hbox(4)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var p := pic("star", size + 8.0)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(p)
+	var l := label(money(cost), size, INK, true)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(l)
+	return h
 
 
 static func hbox(sep := 10) -> HBoxContainer:

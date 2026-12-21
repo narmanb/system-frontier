@@ -17,7 +17,7 @@ var _boxes := {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	for k in ["up", "down"]:
 		_boxes[k] = BevelBox.make(BevelBox.RAISED if k == "up" else BevelBox.PRESSED)

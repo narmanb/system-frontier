@@ -26,11 +26,11 @@ def grain(n=192, seed=5):
             a += rng.normal(0, 0.12)
             fibre[int(y) % n, int(x) % n] += s * 0.8
             x += np.cos(a); y += np.sin(a)
-    v = fine / fine.std() * 0.55 + soft / soft.std() * 0.5 + blur(fibre, 1) * 3.0
+    v = fine / fine.std() * 0.60 + soft / soft.std() * 0.10 + blur(fibre, 1) * 2.6
     v = np.clip(v / 3.0, -1, 1)
     out = np.zeros((n, n, 4), np.uint8)
     out[..., :3] = np.where(v[..., None] > 0, 255, 20)
-    out[..., 3] = (np.abs(v) * 46).astype(np.uint8)
+    out[..., 3] = (np.abs(v) * 30).astype(np.uint8)
     Image.fromarray(out, "RGBA").save(os.path.join(OUT, "grain.png"))
 
 

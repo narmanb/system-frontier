@@ -43,11 +43,19 @@ static func _flame() -> PaperKit:
 	return k
 
 
+static var _shot_mesh := {}
+
+static func warm(kind: String) -> Mesh:
+	if not _shot_mesh.has(kind):
+		_shot_mesh[kind] = (ThingKit.paper_missile() if kind == "dart" else GearKit.shot(kind)).mesh(Skins.paper())
+	return _shot_mesh[kind]
+
+
 func _of(kind: String) -> MultiMesh:
 	if not _kinds.has(kind):
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = (ThingKit.paper_missile() if kind == "dart" else GearKit.shot(kind)).mesh(Skins.paper())
+		mm.mesh = warm(kind)
 		mm.instance_count = CAP
 		mm.visible_instance_count = 0
 		mm.custom_aabb = AABB(Vector3(-90000, -60, -90000), Vector3(180000, 120, 180000))
