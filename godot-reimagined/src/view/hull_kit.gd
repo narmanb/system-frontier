@@ -11,7 +11,7 @@ const BRASS := Color("#eaa93a")
 const GLASS := Color("#8fd8ea")
 const EDGE := Color("#fff8e8")
 const FIRE := Color("#ffb347")
-const ION := Color("#7fe9ff")
+const ION := Color("#6fe8f6")
 
 
 # ---------------------------------------------------------------- folding moves

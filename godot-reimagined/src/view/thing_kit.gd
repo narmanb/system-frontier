@@ -207,7 +207,7 @@ static func gate() -> PaperKit:
 		var d := Vector3(cos(am), 0, sin(am))
 		var s := Vector3(-d.z, 0, d.x)
 		k.tri(d * 2.18 + s * 0.52 + Vector3(0, 0.02, 0), d * 2.18 - s * 0.52 + Vector3(0, 0.02, 0), d * 3.05 + Vector3(0, 0.42, 0), BRASS if i % 2 == 0 else RED)
-		H._lamp(k, d * 1.90 + Vector3(0, 0.225, 0), 0.075, Color("#7fe9ff") if i % 2 == 0 else Color("#ffe19c"))
+		H._lamp(k, d * 1.90 + Vector3(0, 0.225, 0), 0.075, Color("#6fe8f6") if i % 2 == 0 else Color("#ffe19c"))
 	return k
 
 

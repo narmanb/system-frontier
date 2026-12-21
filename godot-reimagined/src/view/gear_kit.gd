@@ -92,7 +92,7 @@ static func circuits() -> PaperKit:
 			k.box(Vector3(0.40 * s, 0.02, x), Vector3(0.18, 0.06, 0.075), BRASS)
 	k.stock = PaperKit.PAPER
 	k.box(Vector3(0, 0.09, 0), Vector3(0.36, 0.12, 0.36), INKY)
-	H._lamp(k, Vector3(0, 0.155, 0), 0.09, Color("#7fe9ff"))
+	H._lamp(k, Vector3(0, 0.155, 0), 0.09, Color("#6fe8f6"))
 	return k
 
 
@@ -366,7 +366,7 @@ static func shot(kind: String) -> PaperKit:
 		"kite":
 			_sticker(k, [Vector2(0, -0.28), Vector2(0.17, -0.04), Vector2(0, 0.30), Vector2(-0.17, -0.04)], Color("#ffb02e"), Color("#3a1a10"), 0.055, true, Color("#fff0b0"))
 		"lantern":
-			_sticker(k, _round(0.25, 10), Color("#ff8a2c"), Color("#4a1610"), 0.07, true, Color("#fff0a0"))
+			_sticker(k, _round(0.25, 10), Color("#ff8a2c"), Color("#4a1610"), 0.07, true, Color("#fff1a6"))
 		"lance":
 			_sticker(k, [Vector2(-0.07, -0.34), Vector2(0, -0.66), Vector2(0.07, -0.34), Vector2(0.05, 0.42), Vector2(-0.05, 0.42)], Color("#ffd978"), Color("#3a1450"), 0.06, true, Color("#ffffff"))
 		"stamp":

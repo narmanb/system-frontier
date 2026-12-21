@@ -132,7 +132,7 @@ static func _strip() -> PaperKit:
 		var z0 := -0.9 + i * 0.36
 		var y0 := 0.14 * sin(i * 1.4)
 		var y1 := 0.14 * sin((i + 1) * 1.4)
-		k.quad(Vector3(-0.09, y0, z0), Vector3(0.09, y0, z0), Vector3(0.09, y1, z0 + 0.36), Vector3(-0.09, y1, z0 + 0.36), Color.WHITE if i % 2 == 0 else Color("#dcdcdc"))
+		k.quad(Vector3(-0.09, y0, z0), Vector3(0.09, y0, z0), Vector3(0.09, y1, z0 + 0.36), Vector3(-0.09, y1, z0 + 0.36), Color.WHITE if i % 2 == 0 else Color("#dedbd4"))
 	return k
 
 

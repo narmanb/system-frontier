@@ -98,6 +98,9 @@ jobs:
               'export/android/debug_keystore_pass = "android"' > ~/.config/godot/$f
           done
 
+      - name: Asset register, and nothing shared with the original game
+        run: python3 tools/originality.py
+
       - name: Import the project and load every script
         run: |
           set -o pipefail

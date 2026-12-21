@@ -3,7 +3,7 @@ extends Node
 ## Design a ship: frame, fifty engineering points, five module slots and three paints.
 ## Designs live in the hangar and can fly in campaigns, test flights and the Recycle Bin.
 
-const PAINTS := ["#dc3b2c", "#ff7a3c", "#f7bb2c", "#8fcf4f", "#2f9a55", "#1fa6a0", "#19cfe0", "#2f86d8", "#3f4fc4", "#8a4fd0", "#ff4fb0", "#ffb9c4", "#fbf0d8", "#c9d6e4", "#8c94a4", "#5a4a3c", "#2b2836", "#c98d4d"]
+const PAINTS := ["#dc3b2c", "#ff7a3c", "#f7bb2c", "#8fcf4f", "#2f9a55", "#1fa6a0", "#19cfe0", "#2f86d8", "#3f4fc4", "#8a4fd0", "#ff4fb0", "#ffb9c4", "#fbf0d8", "#d3dde6", "#8c94a4", "#5a4a3c", "#2b2836", "#c98d4d"]
 
 var ships: Array = []
 var at := 0

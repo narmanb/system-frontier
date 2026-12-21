@@ -1255,7 +1255,7 @@ func _move_hazards(dt: float) -> void:
 					h.a = rotate_toward(h.a, d.angle(), dt * 2.2)
 					if h.cd <= 0.0 and far < 500.0 and absf(angle_difference(h.a, d.angle())) < 0.25:
 						h.cd = 1.2
-						add_shot(null, "sentry", h.pos + Vector2.from_angle(h.a) * 26.0, Vector2.from_angle(h.a + rnd(-0.05, 0.05)) * 310.0, 4.0 + threat * 0.7, 2.0, 4.0, Color("#ff6a5c"))
+						add_shot(null, "sentry", h.pos + Vector2.from_angle(h.a) * 26.0, Vector2.from_angle(h.a + rnd(-0.05, 0.05)) * 310.0, 4.0 + threat * 0.7, 2.0, 4.0, Color("#ff6b57"))
 						tell("shot", {"pos": h.pos, "a": h.a, "by": "sentry", "kind": "sentry", "n": 1, "id": h.id})
 				else:
 					h.a += dt * 0.5
