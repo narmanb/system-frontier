@@ -18,7 +18,35 @@
     "RECYCLED",
     "INKWELL"
    ],
-   "blurb": "The core worlds. Orderly, industrial, badly infected."
+   "blurb": "The core worlds. Orderly, industrial, badly infected.",
+   "biomes": [
+    "foundry",
+    "tidewater",
+    "cobalt_deep",
+    "tidal_reach",
+    "stacks",
+    "chorus_veil",
+    "heaps",
+    "amber_index",
+    "verdigris",
+    "rosefire",
+    "blackmoon",
+    "inkwell"
+   ],
+   "notes": [
+    "The oldest world on the drive. Its furnaces have been lit since the very first start-up.",
+    "A thousand islands of pipes and permissions. Three pilots went down here on Tuesday.",
+    "Unfinished software in a decaying orbit. Three relays stop it falling on anyone.",
+    "Busy, bright and cluttered. The Comet Post races here because there is always a crowd.",
+    "Every letter was once cut by hand on this world. The good ones still travel by courier.",
+    "Something heavy sits at the bottom of this sky and hums to itself.",
+    "Nothing was ever meant to stay here. A great deal of it did.",
+    "Every escort crew passes through. Few leave without a scar and a story.",
+    "An orbital workshop, shaken to pieces. The pieces still remember the order.",
+    "The oldest player in the drive waits at the far end of this table. It has never lost.",
+    "Everything thrown away lands here first. Some of it would like a lift back.",
+    "No light leaves and no file returns. The ink is rising."
+   ]
   },
   "GAMES": {
    "letter": "D:",
@@ -38,7 +66,35 @@
     "INDIE",
     "INKWELL"
    ],
-   "blurb": "Bright worlds and brighter tempers. Everyone here is competing."
+   "blurb": "Bright worlds and brighter tempers. Everyone here is competing.",
+   "biomes": [
+    "playroom",
+    "stacks",
+    "cobalt_deep",
+    "rosefire",
+    "blackmoon",
+    "verdigris",
+    "gallery",
+    "tidal_reach",
+    "chorus_veil",
+    "amber_index",
+    "foundry",
+    "inkwell"
+   ],
+   "notes": [
+    "Dice the size of houses, and every one of them is loaded.",
+    "A world of storybooks. Three heroes are stuck between chapters and would like to go home.",
+    "Tiny lives, carefully simulated. Their relays are failing and nobody told them.",
+    "Rose-coloured clouds and razor corners. The Comet Post calls this one 'the fast one'.",
+    "The dark side of a moon where every journey can be picked up again. The mail must get through.",
+    "Somebody changed the rules here so often that space gave up and folded in.",
+    "Every picture ever taken in a hurry. Four of them show something that should not be there.",
+    "The first level is always free. The duel at the end of it is not.",
+    "Loose fixes, badly labelled. Put them back in order before something else breaks.",
+    "Old machines, old music, and an old bird that knows every trick you have.",
+    "Small workshops, big ideas, terrible parking. Watch out for the Tatterjacks.",
+    "The credits never roll down here."
+   ]
   },
   "ARCHIVE": {
    "letter": "E:",
@@ -58,7 +114,35 @@
     "VAULT",
     "INKWELL"
    ],
-   "blurb": "Ancient, quiet, and full of things that would rather not be found."
+   "blurb": "Ancient, quiet, and full of things that would rather not be found.",
+   "biomes": [
+    "gallery",
+    "tidewater",
+    "chorus_veil",
+    "amber_index",
+    "stacks",
+    "cobalt_deep",
+    "playroom",
+    "verdigris",
+    "tidal_reach",
+    "rosefire",
+    "blackmoon",
+    "inkwell"
+   ],
+   "notes": [
+    "The hills are scored like sheet music. In a good wind the whole world hums.",
+    "Beaches from a hundred holidays, slightly over-exposed. Three pilots are still on them.",
+    "The projector never stopped. The relays behind the screen are wearing thin.",
+    "Shelves of light, a thousand years deep. The Comet Post swears it knows a short cut.",
+    "One copy of everything, just in case. The courier carries the only key.",
+    "Things have been folded so small here that they fell through.",
+    "Little pieces of bigger things. Four of them do not match anything.",
+    "Half-built, half-claimed. Two crews say it is theirs and both came armed.",
+    "It still starts, if you put the parts back in the right order.",
+    "Nobody knows what this is, so it was filed here. The Crane approves of the quiet.",
+    "The doors were welded shut from the inside. Then somebody left a window open.",
+    "Even the archive tried to forget this place."
+   ]
   },
   "CUSTOM": {
    "letter": "X:",
@@ -78,7 +162,35 @@
     "SECRET",
     "INKWELL"
    ],
-   "blurb": "Your own star system. Name its twelve sectors yourself."
+   "blurb": "Your own star system. Name its sectors yourself.",
+   "biomes": [
+    "tidewater",
+    "foundry",
+    "tidal_reach",
+    "cobalt_deep",
+    "stacks",
+    "rosefire",
+    "playroom",
+    "verdigris",
+    "amber_index",
+    "chorus_veil",
+    "heaps",
+    "inkwell"
+   ],
+   "notes": [
+    "Home. It looks smaller from up here.",
+    "You remember this place. It seems to remember you.",
+    "Somebody has been taking the relays apart to see how they work. It was probably you.",
+    "The Comet Post runs a race here every year. You always meant to enter.",
+    "There is mail for you. There is always mail for you.",
+    "You stopped looking in here a long time ago. It did not stop growing.",
+    "Four things you put somewhere safe are still exactly where you left them.",
+    "An old argument, still going round in circles.",
+    "It was all in order once. It can be again.",
+    "Something in here knows your name, and it is very patient.",
+    "Keep, bin, or decide later. Mostly later.",
+    "Every spill has to start somewhere."
+   ]
   }
  },
  "plan": [

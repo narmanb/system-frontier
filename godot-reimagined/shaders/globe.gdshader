@@ -12,6 +12,7 @@ uniform vec4 night_color : source_color = vec4(0.05, 0.06, 0.14, 1.0);
 uniform float gores = 12.0;           // meridian seams of the paper globe
 uniform float cities = 0.0;           // lamplight on the night side
 uniform float top_sheet = 5.0;
+uniform float stain = 0.0;            // spilled ink creeping over the surface, 0 = clean
 
 varying vec3 opos;
 varying vec2 hl;
@@ -25,6 +26,20 @@ void vertex() {
 
 float hash1(vec2 p) {
 	return fract(sin(dot(p, vec2(41.7, 289.3))) * 43758.5);
+}
+
+float hash3(vec3 p) {
+	p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+	p *= 17.0;
+	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float lump(vec3 x) {
+	vec3 i = floor(x);
+	vec3 f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 
 void fragment() {
@@ -62,10 +77,22 @@ void fragment() {
 	float saa = fwidth(w) + 0.004;
 	col *= 1.0 - 0.13 * (1.0 - smoothstep(0.02, 0.02 + saa, w));
 	col *= 1.0 + (g1.r - 0.5) * 0.24 + (g2.r - 0.5) * 0.12;
+	float wet = 0.0;
+	if (stain > 0.001) {
+		float s = lump(n * 2.6 + 3.0) * 0.72 + lump(n * 6.3 + 9.0) * 0.28;
+		float edge = 1.0 - stain * 0.60;
+		float saa2 = fwidth(s) * 1.2;
+		wet = smoothstep(edge, edge + saa2, s);
+		float rim = wet * (1.0 - smoothstep(edge + 0.028, edge + 0.030 + saa2, s));
+		float core = smoothstep(edge + 0.13, edge + 0.13 + saa2, s);
+		vec3 ink = mix(vec3(0.035, 0.008, 0.055), vec3(0.32, 0.012, 0.13), core);
+		ink = mix(ink, vec3(0.95, 0.10, 0.36), rim);
+		col = mix(col, ink, wet);
+	}
 	float mn = min(col.r, min(col.g, col.b));
 	ALBEDO = col * mix(1.0, 0.74, smoothstep(0.30, 0.95, mn));
 	vec2 cell = fract(q * 3.4) - 0.5;
-	float lampdot = (1.0 - smoothstep(0.10, 0.18, length(cell))) * step(0.72, night) * cities * step(1.5, hl.y);
+	float lampdot = (1.0 - smoothstep(0.10, 0.18, length(cell))) * step(0.72, night) * cities * step(1.5, hl.y) * (1.0 - wet);
 	float rim_air = pow(1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0), 2.6);
 	EMISSION = air_color.rgb * rim_air * air;
 	ROUGHNESS = lampdot;

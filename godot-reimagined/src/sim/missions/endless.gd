@@ -45,7 +45,7 @@ func status() -> String:
 
 func steps() -> Array:
 	return [{"text": "Wave %d" % wave if wave > 0 else "Get ready", "done": false},
-		{"text": "%d hostile ships left" % left() if fighting else "Next wave in %d s" % ceili(rest), "done": false},
+		{"text": ("1 hostile ship left" if left() == 1 else "%d hostile ships left" % left()) if fighting else "Next wave in %d s" % ceili(rest), "done": false},
 		{"text": "Score %d" % score, "done": false}]
 
 

@@ -44,7 +44,7 @@ var mission: Mission
 
 ## What the pilot carries. The campaign copies it back when the sector ends well.
 var wallet := {}
-var tally := {"files": 0, "bounty": 0, "found": 0, "salvage": {"alloy": 0, "circuits": 0, "data": 0}, "spent": 0}
+var tally := {"files": 0, "bounty": 0, "found": 0, "bonus": 0, "salvage": {"alloy": 0, "circuits": 0, "data": 0}, "spent": 0}
 var stats := {"kills": 0, "shots": 0, "hits": 0, "files": 0, "lost": 0, "burned": 0, "damage": 0.0, "crimes": 0, "folds": 0, "helped": 0, "top_speed": 0.0}
 var files_total := 0
 

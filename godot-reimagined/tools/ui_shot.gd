@@ -105,6 +105,7 @@ func _process(_d: float) -> void:
 	if not _go:
 		return
 	_n += 1
+	RenderingServer.render_loop_enabled = (_n - int(opt["warm"])) % int(opt["every"]) >= int(opt["every"]) - 3 or _n >= int(opt["warm"]) - 3 and _n <= int(opt["warm"])
 	if _n == 6 and opt["say"] not in ["", "tips"]:
 		flight.hud.say(opt["say"], str(Book.factions().get(opt["say"], {"pilots": [opt["say"]]})["pilots"][0]), opt["say"], "Seams holding? Good. Fly safe out there, and call it in if you see a rip.", 9.0)
 	var start := int(opt["warm"])

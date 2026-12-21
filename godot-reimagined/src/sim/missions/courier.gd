@@ -90,7 +90,7 @@ func step(dt: float) -> void:
 			return
 		delivered = true
 		bonus = roundi(ship.health() * 20.0)
-		sim.earn(bonus)
+		sim.earn(bonus, "bonus")
 		sim.stats["helped"] += 1
 		sim.shift_relation("Comet Post", 10.0)
 		terminal.done = true

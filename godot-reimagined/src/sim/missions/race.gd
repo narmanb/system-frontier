@@ -165,14 +165,14 @@ func _finish_line() -> void:
 	running = false
 	over = true
 	if placed == 1:
-		sim.earn(PRIZE)
+		sim.earn(PRIZE, "bonus")
 		sim.shift_relation("Comet Post", 6.0)
 		if sim.cfg.get("disk", false):
 			var d := sim.add_pickup("disk", sim.wrapped(sim.player.pos + sim.player.vel.normalized() * 260.0))
 			d.vel = Vector2.ZERO
 		sim.open_gate("First place in %.1f s! +%d credits." % [clock, PRIZE])
 	else:
-		sim.earn(20)
+		sim.earn(20, "bonus")
 		sim.ask("rematch", {"place": placed, "time": clock, "disk": sim.cfg.get("disk", false), "options": [
 			{"id": "again", "label": "Race again", "detail": "Same course, fresh tank.", "cost": 0},
 			{"id": "leave", "label": "Accept %s place" % _ordinal(placed), "detail": "The gate opens. The Master Disk stays with the winner." if sim.cfg.get("disk", false) else "The gate opens.", "cost": 0}]})
