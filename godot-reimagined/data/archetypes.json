@@ -1,0 +1,97 @@
+{
+ "archetypes": {
+  "grunt": {
+   "name": "Picket",
+   "mind": "hostile",
+   "radius": 18,
+   "hull": 52,
+   "accel": 135,
+   "speed": 155,
+   "turn": 2.6,
+   "damage": 4.5,
+   "cycle": 0.95,
+   "heavy": false,
+   "scale": 0.86
+  },
+  "skirmisher": {
+   "name": "Skirmisher",
+   "mind": "skirmisher",
+   "radius": 17,
+   "hull": 42,
+   "accel": 165,
+   "speed": 215,
+   "turn": 3.45,
+   "damage": 3.7,
+   "cycle": 1.22,
+   "heavy": false,
+   "scale": 0.78
+  },
+  "beam": {
+   "name": "Burning Glass",
+   "mind": "beam",
+   "radius": 21,
+   "hull": 60,
+   "accel": 118,
+   "speed": 145,
+   "turn": 2.1,
+   "damage": 6.5,
+   "cycle": 0.72,
+   "heavy": false,
+   "scale": 0.98,
+   "kit": "burnglass"
+  },
+  "hunter": {
+   "name": "Hunter",
+   "mind": "hostile",
+   "radius": 20,
+   "hull": 55,
+   "accel": 148,
+   "speed": 178,
+   "turn": 2.8,
+   "damage": 5.1,
+   "cycle": 0.92,
+   "heavy": true,
+   "scale": 0.92
+  },
+  "raider": {
+   "name": "Raider",
+   "mind": "hostile",
+   "radius": 20,
+   "hull": 50,
+   "accel": 142,
+   "speed": 170,
+   "turn": 2.9,
+   "damage": 4.9,
+   "cycle": 1.0,
+   "heavy": true,
+   "scale": 0.88
+  },
+  "police": {
+   "name": "Interceptor",
+   "mind": "enforcer",
+   "radius": 22,
+   "hull": 120,
+   "accel": 160,
+   "speed": 182,
+   "turn": 3.0,
+   "damage": 5.4,
+   "cycle": 1.0,
+   "heavy": true,
+   "scale": 1.0,
+   "kit": "registry"
+  }
+ },
+ "hostile_weights": {
+  "grunt": 42,
+  "skirmisher": 24,
+  "beam": 16,
+  "hunter": 11,
+  "raider": 7
+ },
+ "collector_weights": {
+  "grunt": 58,
+  "skirmisher": 18,
+  "raider": 14,
+  "beam": 10
+ }
+}

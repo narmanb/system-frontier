@@ -1,0 +1,374 @@
+{
+ "order": [
+  "red_falcon",
+  "nova_sting",
+  "wisp_needle",
+  "blockade_ram",
+  "cargo_warden",
+  "ragged_marauder",
+  "night_moult",
+  "amber_kite",
+  "moon_lantern",
+  "ivory_lance",
+  "mint_dart",
+  "suture"
+ ],
+ "hulls": {
+  "red_falcon": {
+   "name": "Red Falcon",
+   "role": "Balanced",
+   "kit": "hull:red_falcon",
+   "radius": 18,
+   "side": 2,
+   "livery": [
+    "#dc3b2c",
+    "#fbf0d8",
+    "#eaa93a"
+   ],
+   "desc": "Responsive hero fighter with reactor to spare for its standard systems.",
+   "stats": {
+    "acceleration": 6,
+    "speed": 6,
+    "inertia": 6,
+    "turn": 7,
+    "hull": 4,
+    "tank": 4,
+    "economy": 4,
+    "power": 4,
+    "cooling": 4,
+    "reactor": 5
+   },
+   "modules": {
+    "primary": "pulse",
+    "secondary": "missile",
+    "defense": "shield",
+    "utility": "repair",
+    "scanner": "standard"
+   }
+  },
+  "nova_sting": {
+   "name": "Nova Sting",
+   "role": "Sport Fighter",
+   "kit": "hull:nova_sting",
+   "radius": 18,
+   "side": 2,
+   "livery": [
+    "#f7bb2c",
+    "#2b2836",
+    "#ff6b3d"
+   ],
+   "desc": "Lively hornet tuned for speed, turning and aggressive flight.",
+   "stats": {
+    "acceleration": 6,
+    "speed": 6,
+    "inertia": 5,
+    "turn": 7,
+    "hull": 4,
+    "tank": 4,
+    "economy": 4,
+    "power": 5,
+    "cooling": 4,
+    "reactor": 5
+   },
+   "modules": {
+    "primary": "rapid",
+    "secondary": "missile",
+    "defense": "shield",
+    "utility": "repair",
+    "scanner": "standard"
+   }
+  },
+  "wisp_needle": {
+   "name": "Wisp Needle",
+   "role": "Scout",
+   "kit": "hull:wisp_needle",
+   "radius": 15,
+   "side": 0,
+   "livery": [
+    "#eef7f4",
+    "#1fa6a0",
+    "#ff7d8e"
+   ],
+   "desc": "Precision scout with extreme turning and very little armour.",
+   "stats": {
+    "acceleration": 6,
+    "speed": 7,
+    "inertia": 5,
+    "turn": 8,
+    "hull": 3,
+    "tank": 4,
+    "economy": 5,
+    "power": 4,
+    "cooling": 4,
+    "reactor": 4
+   },
+   "modules": {
+    "primary": "pulse",
+    "secondary": "missile",
+    "defense": "cloak",
+    "utility": "repair",
+    "scanner": "long"
+   }
+  },
+  "blockade_ram": {
+   "name": "Blockade Ram",
+   "role": "Heavy",
+   "kit": "hull:blockade_ram",
+   "radius": 23,
+   "side": 2,
+   "livery": [
+    "#c98d4d",
+    "#3a3f5c",
+    "#ff7a2e"
+   ],
+   "desc": "Corrugated bruiser. Deliberate handling, enormous presence.",
+   "stats": {
+    "acceleration": 4,
+    "speed": 4,
+    "inertia": 7,
+    "turn": 4,
+    "hull": 7,
+    "tank": 5,
+    "economy": 4,
+    "power": 6,
+    "cooling": 4,
+    "reactor": 5
+   },
+   "modules": {
+    "primary": "heavy",
+    "secondary": "missile",
+    "defense": "ram",
+    "utility": "repair",
+    "scanner": "standard"
+   }
+  },
+  "cargo_warden": {
+   "name": "Cargo Warden",
+   "role": "Utility",
+   "kit": "hull:cargo_warden",
+   "radius": 21,
+   "side": 2,
+   "livery": [
+    "#f4efe2",
+    "#2f8f6b",
+    "#f08a3c"
+   ],
+   "desc": "Steady freighter with endurance and a very good magnet.",
+   "stats": {
+    "acceleration": 4,
+    "speed": 4,
+    "inertia": 7,
+    "turn": 5,
+    "hull": 5,
+    "tank": 6,
+    "economy": 6,
+    "power": 4,
+    "cooling": 4,
+    "reactor": 5
+   },
+   "modules": {
+    "primary": "pulse",
+    "secondary": "missile",
+    "defense": "shield",
+    "utility": "tractor",
+    "scanner": "long"
+   }
+  },
+  "suture": {
+   "name": "Suture",
+   "role": "Medic",
+   "team": "Menders",
+   "kit": "fleet:mender",
+   "radius": 19,
+   "side": 2,
+   "desc": "Mender field tug: tough, forgiving, repairs itself.",
+   "stats": {
+    "acceleration": 5,
+    "speed": 5,
+    "inertia": 6,
+    "turn": 6,
+    "hull": 6,
+    "tank": 5,
+    "economy": 5,
+    "power": 4,
+    "cooling": 4,
+    "reactor": 4
+   },
+   "modules": {
+    "primary": "pulse",
+    "secondary": "missile",
+    "defense": "shield",
+    "utility": "repair",
+    "scanner": "standard"
+   }
+  },
+  "ragged_marauder": {
+   "name": "Ragged Marauder",
+   "role": "Raider",
+   "team": "Tatterjacks",
+   "kit": "fleet:tatterjack",
+   "radius": 19,
+   "side": 0,
+   "desc": "Hard-hitting raider: strong push, heavy guns, thirsty engines.",
+   "stats": {
+    "acceleration": 6,
+    "speed": 5,
+    "inertia": 3,
+    "turn": 4,
+    "hull": 6,
+    "tank": 4,
+    "economy": 3,
+    "power": 8,
+    "cooling": 6,
+    "reactor": 5
+   },
+   "modules": {
+    "primary": "heavy",
+    "secondary": "missile",
+    "defense": "plating",
+    "utility": "none",
+    "scanner": "salvage"
+   }
+  },
+  "night_moult": {
+   "name": "Night Moult",
+   "role": "Hunter",
+   "team": "Silverfish",
+   "kit": "fleet:silverfish",
+   "radius": 17,
+   "side": 0,
+   "desc": "Fast hunter with sharp handling, weak stabilisers and a veil.",
+   "stats": {
+    "acceleration": 7,
+    "speed": 7,
+    "inertia": 2,
+    "turn": 8,
+    "hull": 3,
+    "tank": 4,
+    "economy": 5,
+    "power": 6,
+    "cooling": 4,
+    "reactor": 4
+   },
+   "modules": {
+    "primary": "rapid",
+    "secondary": "missile",
+    "defense": "cloak",
+    "utility": "none",
+    "scanner": "long"
+   }
+  },
+  "amber_kite": {
+   "name": "Amber Kite",
+   "role": "Drifter",
+   "team": "Unbound",
+   "kit": "fleet:unbound",
+   "radius": 20,
+   "side": 0,
+   "desc": "Adaptable solar kite with thrifty fuel and salvage gear.",
+   "stats": {
+    "acceleration": 5,
+    "speed": 5,
+    "inertia": 6,
+    "turn": 5,
+    "hull": 5,
+    "tank": 6,
+    "economy": 7,
+    "power": 4,
+    "cooling": 3,
+    "reactor": 4
+   },
+   "modules": {
+    "primary": "pulse",
+    "secondary": "emp",
+    "defense": "shield",
+    "utility": "recycler",
+    "scanner": "salvage"
+   }
+  },
+  "moon_lantern": {
+   "name": "Moon Lantern",
+   "role": "Cruiser",
+   "team": "Pulpkin",
+   "kit": "fleet:pulpkin",
+   "radius": 22,
+   "side": 0,
+   "desc": "Slow, armoured, unflappable. Deep tanks and a warm glow.",
+   "stats": {
+    "acceleration": 4,
+    "speed": 3,
+    "inertia": 8,
+    "turn": 5,
+    "hull": 8,
+    "tank": 7,
+    "economy": 6,
+    "power": 3,
+    "cooling": 3,
+    "reactor": 3
+   },
+   "modules": {
+    "primary": "pulse",
+    "secondary": "missile",
+    "defense": "shield",
+    "utility": "repair",
+    "scanner": "standard"
+   }
+  },
+  "ivory_lance": {
+   "name": "Ivory Lance",
+   "role": "Escort",
+   "team": "Vellum",
+   "kit": "fleet:vellum",
+   "radius": 19,
+   "side": 0,
+   "desc": "Armoured escort with reinforced plating and steady weapons.",
+   "stats": {
+    "acceleration": 4,
+    "speed": 4,
+    "inertia": 7,
+    "turn": 4,
+    "hull": 8,
+    "tank": 5,
+    "economy": 5,
+    "power": 6,
+    "cooling": 4,
+    "reactor": 3
+   },
+   "modules": {
+    "primary": "heavy",
+    "secondary": "missile",
+    "defense": "plating",
+    "utility": "repair",
+    "scanner": "standard"
+   }
+  },
+  "mint_dart": {
+   "name": "Mint Dart",
+   "role": "Racer",
+   "team": "Comet Post",
+   "kit": "fleet:comet_post",
+   "radius": 16,
+   "side": 2,
+   "desc": "Racing dart with outrageous speed and almost no armour.",
+   "stats": {
+    "acceleration": 8,
+    "speed": 8,
+    "inertia": 3,
+    "turn": 8,
+    "hull": 2,
+    "tank": 4,
+    "economy": 5,
+    "power": 4,
+    "cooling": 4,
+    "reactor": 4
+   },
+   "modules": {
+    "primary": "rapid",
+    "secondary": "none",
+    "defense": "cloak",
+    "utility": "recycler",
+    "scanner": "standard"
+   }
+  }
+ }
+}

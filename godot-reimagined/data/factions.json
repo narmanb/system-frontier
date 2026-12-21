@@ -1,0 +1,516 @@
+{
+	"Menders": {
+		"kit": "mender",
+		"color": "#ef5d62",
+		"dark": "#7d2740",
+		"home": "system",
+		"playable": true,
+		"bias": {
+			"Vellum": 35,
+			"Tatterjacks": -45,
+			"Silverfish": -35
+		},
+		"desc": "Field medics who sew damaged sectors back together. Balanced, sociable, slow to anger.",
+		"pilots": [
+			"Suture",
+			"Nan Gauze",
+			"Doc Hem",
+			"Bobbin",
+			"Splint",
+			"Sister Tack"
+		],
+		"lines": {
+			"hail": [
+				"Seams holding? Good. Fly safe.",
+				"If you see a rip, call it in.",
+				"Free stitches for friends."
+			],
+			"warn": [
+				"You pulled a thread you shouldn't have.",
+				"We mend. We can also cut."
+			],
+			"hurt": [
+				"That was a clean seam!",
+				"Stop poking holes in people!"
+			],
+			"grab": [
+				"Got a loose one. Taking it home.",
+				"This file needs a doctor."
+			],
+			"flee": [
+				"Patient is me. Falling back!",
+				"Losing thread, breaking off."
+			],
+			"thanks": [
+				"Good hands, pilot. Thank you.",
+				"We'll remember that kindness."
+			],
+			"down": [
+				"Coming apart at the... seams..."
+			],
+			"gossip": [
+				"The Blot leaks wherever the fold is weak.",
+				"Rest the guns, pilot. Heat ruins good card."
+			],
+			"help": [
+				"Hold on, pilot! Mender inbound!",
+				"Emergency stitching on the way!"
+			],
+			"give": [
+				"Here, this one's yours. Mind the edges."
+			]
+		},
+		"fire": {
+			"n": 1,
+			"spread": 0,
+			"speed": 1.0,
+			"dmg": 1.0,
+			"shot": "stitch"
+		}
+	},
+	"Tatterjacks": {
+		"kit": "tatterjack",
+		"color": "#e0662f",
+		"dark": "#4a2436",
+		"home": "recycle",
+		"playable": true,
+		"bias": {
+			"Menders": -40,
+			"Vellum": -55,
+			"Unbound": 15
+		},
+		"desc": "Salvage pirates under ragged solar sails. They attack anyone carrying something worth keeping.",
+		"pilots": [
+			"Ragged Moll",
+			"Captain Scrap",
+			"One-Staple Jim",
+			"Fishhook",
+			"Mags Tatter",
+			"Old Burlap"
+		],
+		"lines": {
+			"hail": [
+				"Nice ship. Shame about it.",
+				"Finders keepers, losers sleepers."
+			],
+			"warn": [
+				"Heave to! That cargo's ours!",
+				"Strip it to the ribs, lads!",
+				"Oho! A tidy one!"
+			],
+			"hurt": [
+				"Ye've holed me best sail!",
+				"That'll cost you an ear!"
+			],
+			"grab": [
+				"Mine! Mine, mine, mine!",
+				"Loot aboard. Scarper!"
+			],
+			"flee": [
+				"Live to loot another day!",
+				"Cut the lines! Run!"
+			],
+			"thanks": [
+				"Hah! You'd make a fair pirate."
+			],
+			"down": [
+				"Me sails! Me lovely sails!"
+			],
+			"gossip": [
+				"Registry paper burns just like any other."
+			],
+			"help": [
+				"Oi! That's OUR friend yer shootin'!"
+			],
+			"give": [
+				"Fine. Take it. Don't tell the crew."
+			]
+		},
+		"fire": {
+			"n": 2,
+			"spread": 5,
+			"speed": 0.98,
+			"dmg": 0.62,
+			"shot": "scrap"
+		}
+	},
+	"Silverfish": {
+		"kit": "silverfish",
+		"color": "#8f7ff0",
+		"dark": "#332a66",
+		"home": "archive",
+		"playable": true,
+		"bias": {
+			"Pulpkin": -40,
+			"Comet Post": 10
+		},
+		"desc": "Hunters that graze on wounded ships. They strike the weakest target in range, then slip away.",
+		"pilots": [
+			"Nymph",
+			"Moult Seven",
+			"Quiet Feeler",
+			"Third Instar",
+			"Gnaw",
+			"Ssilk"
+		],
+		"lines": {
+			"hail": [
+				"We smell glue.",
+				"You are nearly ripe."
+			],
+			"warn": [
+				"Soft edges. We begin.",
+				"Hungry. Hungry. Hungry.",
+				"Hold still. It tears neater."
+			],
+			"hurt": [
+				"It bites back!",
+				"Carapace split. Angry now."
+			],
+			"grab": [
+				"Paper. Old paper. Ours."
+			],
+			"flee": [
+				"We scatter. We return."
+			],
+			"thanks": [
+				"You feed us well."
+			],
+			"down": [
+				"Mouldering..."
+			],
+			"gossip": [
+				"Damaged ships taste of smoke."
+			],
+			"help": [
+				"This one is ours. Leave it."
+			],
+			"give": [
+				"We are full. Take the page."
+			]
+		},
+		"fire": {
+			"n": 2,
+			"spread": 2,
+			"speed": 1.12,
+			"dmg": 0.55,
+			"shot": "needle"
+		}
+	},
+	"Unbound": {
+		"kit": "unbound",
+		"color": "#ffb02e",
+		"dark": "#23305c",
+		"home": "internet",
+		"playable": true,
+		"bias": {
+			"Tatterjacks": 10,
+			"Registry": -30
+		},
+		"desc": "Solar-kite drifters who answer to nobody. Flexible, unpredictable, good with fuel.",
+		"pilots": [
+			"Kestrel Jo",
+			"Slipknot",
+			"Wildcard",
+			"Tumble",
+			"Ada Loft",
+			"No-Address"
+		],
+		"lines": {
+			"hail": [
+				"No strings on us.",
+				"Wind's good. Where to?",
+				"Registry behind you? Thought not."
+			],
+			"warn": [
+				"Cut the string. Dive!",
+				"Wrong kite to tangle with."
+			],
+			"hurt": [
+				"Hey! That's hand-painted!",
+				"Now I'm awake."
+			],
+			"grab": [
+				"Loose page, loose rules.",
+				"Catch of the day!"
+			],
+			"flee": [
+				"Updraft! I'm gone!"
+			],
+			"thanks": [
+				"You fly free. I like it."
+			],
+			"down": [
+				"Well. That's a long way down."
+			],
+			"gossip": [
+				"Coast more. The dark is free to ride.",
+				"A dash through fire beats a wall of armour."
+			],
+			"help": [
+				"Saw your smoke. Diving in!"
+			],
+			"give": [
+				"Nobody owns a loose page. Catch!"
+			]
+		},
+		"fire": {
+			"n": 3,
+			"spread": 9,
+			"speed": 0.92,
+			"dmg": 0.42,
+			"shot": "kite"
+		}
+	},
+	"Pulpkin": {
+		"kit": "pulpkin",
+		"color": "#ffc53d",
+		"dark": "#8a4a1c",
+		"home": "media",
+		"playable": true,
+		"bias": {
+			"Vellum": 30,
+			"Silverfish": -40
+		},
+		"desc": "Round, glowing and easily delighted. Deep fuel, thick shields, many friends.",
+		"pilots": [
+			"Bumble",
+			"Big Wick",
+			"Marrow",
+			"Tealight",
+			"Auntie Gourd",
+			"Pip"
+		],
+		"lines": {
+			"hail": [
+				"Hello hello hello!",
+				"Ooh! A pointy friend!",
+				"Would you like to see my glow?"
+			],
+			"warn": [
+				"Not friend? Not friend!",
+				"Pip is CROSS now."
+			],
+			"hurt": [
+				"Ow! Rude! Ow!",
+				"My glow! You dimmed it!"
+			],
+			"grab": [
+				"Shiny flat thing! Hug!",
+				"I shall keep it warm."
+			],
+			"flee": [
+				"Too scary! Rolling away!"
+			],
+			"thanks": [
+				"Best day! Best pilot!"
+			],
+			"down": [
+				"Lights... out..."
+			],
+			"gossip": [
+				"Stars are holes. Someone left a lamp on.",
+				"The big bird only guards. It is lonely."
+			],
+			"help": [
+				"FRIEND! I am coming, friend!"
+			],
+			"give": [
+				"A present! For you!"
+			]
+		},
+		"fire": {
+			"n": 1,
+			"spread": 0,
+			"speed": 0.72,
+			"dmg": 1.3,
+			"shot": "lantern"
+		}
+	},
+	"Vellum": {
+		"kit": "vellum",
+		"color": "#f2d79a",
+		"dark": "#5a2f86",
+		"home": "games",
+		"playable": true,
+		"bias": {
+			"Menders": 35,
+			"Pulpkin": 30,
+			"Tatterjacks": -55
+		},
+		"desc": "Star knights sworn to protect helpless files. Armoured, courteous, relentless with vandals.",
+		"pilots": [
+			"Sir Quire",
+			"Dame Folio",
+			"Ser Deckle",
+			"Lady Margin",
+			"Sir Octavo",
+			"Dame Serif"
+		],
+		"lines": {
+			"hail": [
+				"Well met, traveller.",
+				"Honour to your hull.",
+				"The Order keeps this lane."
+			],
+			"warn": [
+				"Defend yourself, vandal!",
+				"By quill and lance!"
+			],
+			"hurt": [
+				"A fair strike!",
+				"My shield! Have at you!"
+			],
+			"grab": [
+				"This page is under our protection."
+			],
+			"flee": [
+				"I yield the field, not the war."
+			],
+			"thanks": [
+				"The Order names you friend."
+			],
+			"down": [
+				"Remember... my crest..."
+			],
+			"gossip": [
+				"Four Master Disks seal the Inkwell. Seek them.",
+				"Never strike a clean file. The Registry sees all."
+			],
+			"help": [
+				"Your cause is just. To arms!"
+			],
+			"give": [
+				"Carry it with honour, friend."
+			]
+		},
+		"fire": {
+			"n": 1,
+			"spread": 0,
+			"speed": 1.2,
+			"dmg": 1.1,
+			"shot": "lance"
+		}
+	},
+	"Comet Post": {
+		"kit": "comet_post",
+		"color": "#6fdcc0",
+		"dark": "#1f4f9a",
+		"home": "games",
+		"playable": true,
+		"bias": {
+			"Silverfish": 10
+		},
+		"desc": "Couriers who race everything, including each other. Thin paper, enormous engines.",
+		"pilots": [
+			"Zip",
+			"Nell Express",
+			"Priority Paul",
+			"Dash",
+			"Overnight",
+			"Stampede"
+		],
+		"lines": {
+			"hail": [
+				"Can't stop! Deliveries!",
+				"Race you to the gate!",
+				"Signature required. Kidding."
+			],
+			"warn": [
+				"Return to sender!",
+				"You're on my route!"
+			],
+			"hurt": [
+				"Fragile! It says FRAGILE!",
+				"That's going in the report!"
+			],
+			"grab": [
+				"Undelivered mail! On it!"
+			],
+			"flee": [
+				"Rerouting! Rerouting!"
+			],
+			"thanks": [
+				"Five stars. Would fly with again."
+			],
+			"down": [
+				"Lost... in transit..."
+			],
+			"gossip": [
+				"Fold just before the ring. Trust me.",
+				"The Post never sleeps. The Post naps."
+			],
+			"help": [
+				"Express delivery: one rescue!"
+			],
+			"give": [
+				"Sign here. And here. Done!"
+			]
+		},
+		"fire": {
+			"n": 1,
+			"spread": 2,
+			"speed": 1.3,
+			"dmg": 0.8,
+			"shot": "needle"
+		}
+	},
+	"Registry": {
+		"kit": "registry",
+		"color": "#4f8ee8",
+		"dark": "#1c2748",
+		"home": "system",
+		"playable": false,
+		"bias": {},
+		"desc": "The law. Investigates vandalism and serves warrants. Cannot be recruited.",
+		"pilots": [
+			"Clerk 12",
+			"Clerk 40",
+			"Magistrate Seal",
+			"Bailiff Nine",
+			"Notary Vance"
+		],
+		"lines": {
+			"hail": [
+				"Papers in order. Move along.",
+				"Observe all posted folds."
+			],
+			"warn": [
+				"REGISTRY. Cut thrust and hold for inspection.",
+				"You have an outstanding warrant."
+			],
+			"hurt": [
+				"Assault on an officer. Noted.",
+				"That is a second offence."
+			],
+			"grab": [
+				"Evidence secured."
+			],
+			"flee": [
+				"Requesting countersignature!"
+			],
+			"thanks": [
+				"Your cooperation is filed."
+			],
+			"down": [
+				"This will be... in writing..."
+			],
+			"gossip": [
+				"Fines are cheaper than funerals."
+			],
+			"help": [
+				"Backup dispatched."
+			],
+			"give": [
+				"Released into your custody."
+			]
+		},
+		"fire": {
+			"n": 3,
+			"spread": 3,
+			"speed": 1.1,
+			"dmg": 0.5,
+			"shot": "stamp"
+		}
+	}
+}

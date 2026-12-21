@@ -1,0 +1,391 @@
+{
+ "stats": [
+  [
+   "acceleration",
+   "Acceleration",
+   "Thrust from the main drive."
+  ],
+  [
+   "speed",
+   "Top Speed",
+   "Highest cruising speed."
+  ],
+  [
+   "inertia",
+   "Stabiliser",
+   "How quickly drift fades while coasting."
+  ],
+  [
+   "turn",
+   "Turn Rate",
+   "How fast the nose comes round."
+  ],
+  [
+   "hull",
+   "Hull",
+   "Sheets of card between you and the void."
+  ],
+  [
+   "tank",
+   "Fuel Tank",
+   "How much fuel you can carry."
+  ],
+  [
+   "economy",
+   "Fuel Economy",
+   "Less fuel burned per second of thrust."
+  ],
+  [
+   "power",
+   "Weapon Power",
+   "Damage of every shot."
+  ],
+  [
+   "cooling",
+   "Weapon Cooling",
+   "Faster fire and quicker heat loss."
+  ],
+  [
+   "reactor",
+   "Reactor",
+   "Feeds modules. Too little and everything sags."
+  ]
+ ],
+ "budget": 50,
+ "cap": 8,
+ "mount_budget": 4,
+ "modules": {
+  "primary": {
+   "pulse": {
+    "name": "Pulse Stapler",
+    "mass": 4,
+    "power": 12,
+    "desc": "Balanced damage, heat and firing speed.",
+    "damage": 1,
+    "cooldown": 1,
+    "heat": 1
+   },
+   "rapid": {
+    "name": "Rapid Punch",
+    "mass": 5,
+    "power": 18,
+    "desc": "Fast fire, lower damage per shot.",
+    "damage": 0.72,
+    "cooldown": 0.62,
+    "heat": 1.08
+   },
+   "heavy": {
+    "name": "Stamp Cannon",
+    "mass": 8,
+    "power": 22,
+    "desc": "Heavy impact, slow to cool, slow to fire.",
+    "damage": 1.72,
+    "cooldown": 1.65,
+    "heat": 1.5
+   }
+  },
+  "secondary": {
+   "none": {
+    "name": "Empty Bay",
+    "mass": 0,
+    "power": 0,
+    "desc": "Nothing installed. Saves mass."
+   },
+   "missile": {
+    "name": "Dart Rack",
+    "mass": 5,
+    "power": 4,
+    "desc": "Homing paper darts. Carries 4 extra.",
+    "missiles": 4
+   },
+   "emp": {
+    "name": "Static Pulse",
+    "mass": 6,
+    "power": 11,
+    "desc": "Spends a dart to stun nearby ships and erase their shots.",
+    "missiles": 2,
+    "missile_damage": 1.3
+   }
+  },
+  "defense": {
+   "shield": {
+    "name": "Recharging Shield",
+    "mass": 6,
+    "power": 18,
+    "desc": "Soaks 85% of damage until it breaks.",
+    "shield": 42
+   },
+   "cloak": {
+    "name": "Tracing Veil",
+    "mass": 4,
+    "power": 22,
+    "desc": "Coast quietly to fade. Shots may pass through.",
+    "cloak": 0.35
+   },
+   "plating": {
+    "name": "Board Plating",
+    "mass": 9,
+    "power": 4,
+    "desc": "+36 hull for almost no reactor load.",
+    "hull": 36
+   },
+   "ram": {
+    "name": "Letterpress Ram",
+    "mass": 8,
+    "power": 6,
+    "desc": "+24 hull. Collisions and folds crush what you hit.",
+    "hull": 24
+   }
+  },
+  "utility": {
+   "repair": {
+    "name": "Mending Tape",
+    "mass": 5,
+    "power": 14,
+    "desc": "Slowly repairs hull after 5 quiet seconds.",
+    "repair": 0.8
+   },
+   "recycler": {
+    "name": "Fuel Recycler",
+    "mass": 4,
+    "power": 12,
+    "desc": "Burns 18% less fuel under thrust.",
+    "fuel": 0.82
+   },
+   "tractor": {
+    "name": "Tractor Magnet",
+    "mass": 3,
+    "power": 10,
+    "desc": "Pulls in files, stars and fuel from much further.",
+    "pickup": 34
+   },
+   "none": {
+    "name": "Empty Bay",
+    "mass": 0,
+    "power": 0,
+    "desc": "Nothing installed. Saves mass."
+   }
+  },
+  "scanner": {
+   "standard": {
+    "name": "Standard Scanner",
+    "mass": 2,
+    "power": 4,
+    "desc": "Normal radar."
+   },
+   "long": {
+    "name": "Long-Range Scanner",
+    "mass": 4,
+    "power": 10,
+    "desc": "Radar reaches further and marks files off screen.",
+    "range": 1.35
+   },
+   "salvage": {
+    "name": "Salvage Analyser",
+    "mass": 3,
+    "power": 8,
+    "desc": "+22% credits from recovered files.",
+    "salvage": 1.22
+   }
+  }
+ },
+ "components": {
+  "engine_core": {
+   "name": "High-Flow Engine Core",
+   "cost": 180,
+   "desc": "+0.8 Acceleration",
+   "stat": "acceleration",
+   "amount": 0.8
+  },
+  "governor": {
+   "name": "Unlocked Governor",
+   "cost": 210,
+   "desc": "+0.8 Top Speed",
+   "stat": "speed",
+   "amount": 0.8
+  },
+  "lightweight": {
+   "name": "Honeycomb Frame",
+   "cost": 240,
+   "desc": "Total mass reduced by 8%",
+   "mass": 0.92
+  },
+  "coupler": {
+   "name": "Reactor Coupler",
+   "cost": 250,
+   "desc": "+1 Reactor",
+   "stat": "reactor",
+   "amount": 1
+  },
+  "jacket": {
+   "name": "Cooling Jacket",
+   "cost": 220,
+   "desc": "+1 Weapon Cooling",
+   "stat": "cooling",
+   "amount": 1
+  },
+  "recycler": {
+   "name": "Tank Baffles",
+   "cost": 230,
+   "desc": "12% less fuel under thrust",
+   "fuel": 0.88
+  }
+ },
+ "rare": {
+  "overdrive": {
+   "name": "Master Overdrive",
+   "cost": 420,
+   "disks": 1,
+   "desc": "+10% top speed",
+   "speed": 1.1
+  },
+  "lattice": {
+   "name": "Crane-Fold Lattice",
+   "cost": 520,
+   "disks": 2,
+   "desc": "+35 shield capacity",
+   "shield": 35
+  },
+  "heatsink": {
+   "name": "Inkwell Heat Sink",
+   "cost": 650,
+   "disks": 4,
+   "desc": "+30% cooling",
+   "cooling": 1.3
+  }
+ },
+ "presets": {
+  "balanced": {
+   "name": "Balanced Interceptor",
+   "stats": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "modules": [
+    "pulse",
+    "missile",
+    "shield",
+    "repair",
+    "standard"
+   ]
+  },
+  "racer": {
+   "name": "High-Speed Racer",
+   "stats": [
+    8,
+    8,
+    3,
+    8,
+    3,
+    4,
+    5,
+    4,
+    3,
+    4
+   ],
+   "modules": [
+    "rapid",
+    "none",
+    "cloak",
+    "recycler",
+    "long"
+   ]
+  },
+  "gunship": {
+   "name": "Heavy Gunship",
+   "stats": [
+    5,
+    4,
+    4,
+    4,
+    7,
+    5,
+    4,
+    8,
+    6,
+    3
+   ],
+   "modules": [
+    "heavy",
+    "missile",
+    "plating",
+    "repair",
+    "standard"
+   ]
+  },
+  "collector": {
+   "name": "Armoured Collector",
+   "stats": [
+    4,
+    4,
+    6,
+    5,
+    7,
+    7,
+    7,
+    3,
+    3,
+    4
+   ],
+   "modules": [
+    "pulse",
+    "missile",
+    "shield",
+    "tractor",
+    "salvage"
+   ]
+  },
+  "explorer": {
+   "name": "Efficient Explorer",
+   "stats": [
+    5,
+    6,
+    5,
+    6,
+    4,
+    7,
+    8,
+    3,
+    3,
+    3
+   ],
+   "modules": [
+    "pulse",
+    "none",
+    "cloak",
+    "recycler",
+    "long"
+   ]
+  },
+  "reactor": {
+   "name": "Reactor Vessel",
+   "stats": [
+    4,
+    4,
+    5,
+    5,
+    4,
+    4,
+    5,
+    5,
+    6,
+    8
+   ],
+   "modules": [
+    "rapid",
+    "emp",
+    "shield",
+    "repair",
+    "salvage"
+   ]
+  }
+ }
+}

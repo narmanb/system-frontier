@@ -1,0 +1,380 @@
+{
+ "drives": {
+  "SYSTEM": {
+   "letter": "C:",
+   "star": "Cobalt",
+   "sky": "cobalt_deep",
+   "names": [
+    "KERNEL",
+    "SYSTEM",
+    "PROGRAMS",
+    "DESKTOP",
+    "FONTS",
+    "MEDIA",
+    "TEMP",
+    "DRIVERS",
+    "TOOLS",
+    "GAMES",
+    "RECYCLED",
+    "INKWELL"
+   ],
+   "blurb": "The core worlds. Orderly, industrial, badly infected."
+  },
+  "GAMES": {
+   "letter": "D:",
+   "star": "Rosefire",
+   "sky": "rosefire",
+   "names": [
+    "ARCADE",
+    "RPG",
+    "SIMS",
+    "STRATEGY",
+    "SAVES",
+    "MODS",
+    "SCREENSHOTS",
+    "DEMOS",
+    "PATCHES",
+    "CLASSICS",
+    "INDIE",
+    "INKWELL"
+   ],
+   "blurb": "Bright worlds and brighter tempers. Everyone here is competing."
+  },
+  "ARCHIVE": {
+   "letter": "E:",
+   "star": "Old Amber",
+   "sky": "amber_index",
+   "names": [
+    "MUSIC",
+    "PHOTOS",
+    "MOVIES",
+    "BOOKS",
+    "BACKUP",
+    "ZIPFILES",
+    "SAMPLES",
+    "PROJECTS",
+    "OLD_PC",
+    "MISC",
+    "VAULT",
+    "INKWELL"
+   ],
+   "blurb": "Ancient, quiet, and full of things that would rather not be found."
+  },
+  "CUSTOM": {
+   "letter": "X:",
+   "star": "Home",
+   "sky": "tidal_reach",
+   "names": [
+    "DOCUMENTS",
+    "PICTURES",
+    "DOWNLOADS",
+    "NOTES",
+    "RECIPES",
+    "HOLIDAY",
+    "PROJECTS",
+    "MUSIC",
+    "OLD_STUFF",
+    "WORK",
+    "SECRET",
+    "INKWELL"
+   ],
+   "blurb": "Your own star system. Name its twelve sectors yourself."
+  }
+ },
+ "plan": [
+  "normal",
+  "rescue",
+  "repair",
+  "race",
+  "courier",
+  "blackhole",
+  "scan",
+  "duel",
+  "defrag",
+  "blackhole",
+  "normal",
+  "boss"
+ ],
+ "place": [
+  "planet",
+  "planet",
+  "space",
+  "space",
+  "planet",
+  "space",
+  "planet",
+  "space",
+  "space",
+  "space",
+  "planet",
+  "space"
+ ],
+ "disk": {
+  "3": "race",
+  "5": "blackhole",
+  "7": "duel",
+  "9": "blackhole"
+ },
+ "no_files": [
+  "rescue",
+  "repair",
+  "courier",
+  "scan",
+  "defrag",
+  "race",
+  "boss"
+ ],
+ "themes": {
+  "system": {
+   "name": "System Core",
+   "space": "cobalt_deep",
+   "planet": "foundry",
+   "bonus": "circuits"
+  },
+  "games": {
+   "name": "Game Library",
+   "space": "rosefire",
+   "planet": "playroom",
+   "bonus": ""
+  },
+  "media": {
+   "name": "Media Cache",
+   "space": "chorus_veil",
+   "planet": "gallery",
+   "bonus": ""
+  },
+  "archive": {
+   "name": "Compressed Archive",
+   "space": "amber_index",
+   "planet": "stacks",
+   "bonus": "data"
+  },
+  "recycle": {
+   "name": "Recycle Sector",
+   "space": "verdigris",
+   "planet": "heaps",
+   "bonus": "alloy"
+  },
+  "internet": {
+   "name": "Network Reach",
+   "space": "tidal_reach",
+   "planet": "tidewater",
+   "bonus": ""
+  }
+ },
+ "missions": {
+  "normal": {
+   "name": "File Recovery",
+   "icon": "file",
+   "text": "Loose files are drifting through this sector. Collect every one, then leave through the fold gate.",
+   "reward": {
+    "credits": 18,
+    "alloy": 1
+   }
+  },
+  "rescue": {
+   "name": "Pilot Rescue",
+   "icon": "person",
+   "text": "Three pilots are stranded in escape pods. Tow them all to the fold gate.",
+   "reward": {
+    "credits": 45,
+    "circuits": 1,
+    "data": 1
+   }
+  },
+  "repair": {
+   "name": "Relay Repair",
+   "icon": "wrench",
+   "text": "Three relays are torn open. Hold close to each one while your ship stitches it shut.",
+   "reward": {
+    "credits": 40,
+    "alloy": 2,
+    "circuits": 1
+   }
+  },
+  "race": {
+   "name": "Comet Post Race",
+   "icon": "flag",
+   "text": "Two laps, five rings, real rivals. Finish first and the Master Disk is yours.",
+   "reward": {
+    "credits": 20,
+    "circuits": 1
+   }
+  },
+  "courier": {
+   "name": "Courier Escort",
+   "icon": "mail",
+   "text": "Link up with the courier and keep it alive all the way to the terminal.",
+   "reward": {
+    "credits": 42,
+    "alloy": 1,
+    "data": 1
+   }
+  },
+  "blackhole": {
+   "name": "Black Hole",
+   "icon": "hole",
+   "text": "Recover the files to expose a black hole. Something very old is guarding the Master Disk inside.",
+   "reward": {
+    "credits": 28,
+    "data": 1
+   }
+  },
+  "scan": {
+   "name": "Deep Survey",
+   "icon": "lens",
+   "text": "Four signatures are hidden in this sector. Fly close and hold until each resolves.",
+   "reward": {
+    "credits": 38,
+    "data": 2
+   }
+  },
+  "duel": {
+   "name": "Locked Duel",
+   "icon": "swords",
+   "text": "The gate stays locked until every duelist is beaten. Their champion carries a Master Disk.",
+   "reward": {
+    "credits": 36,
+    "alloy": 2
+   }
+  },
+  "defrag": {
+   "name": "Defragment",
+   "icon": "blocks",
+   "text": "Memory blocks have drifted out of order. Touch them in sequence to rebuild the path.",
+   "reward": {
+    "credits": 40,
+    "alloy": 1,
+    "circuits": 1,
+    "data": 1
+   }
+  },
+  "boss": {
+   "name": "The Blot",
+   "icon": "blot",
+   "text": "The source of the infection. All four Master Disks are needed to open the way in.",
+   "reward": {
+    "credits": 100,
+    "alloy": 2,
+    "circuits": 2,
+    "data": 2
+   }
+  },
+  "endless": {
+   "name": "Recycle Bin",
+   "icon": "bin",
+   "text": "Hostile ships are coming to empty the bin. Hold out as long as you can.",
+   "reward": {}
+  }
+ },
+ "difficulties": [
+  {
+   "id": "relaxed",
+   "name": "Relaxed",
+   "value": 0.78
+  },
+  {
+   "id": "standard",
+   "name": "Standard",
+   "value": 1.0
+  },
+  {
+   "id": "veteran",
+   "name": "Veteran",
+   "value": 1.28
+  }
+ ],
+ "upgrades": {
+  "acceleration": 55,
+  "speed": 60,
+  "inertia": 48,
+  "turn": 52,
+  "hull": 70,
+  "tank": 55,
+  "economy": 60,
+  "power": 75,
+  "cooling": 68,
+  "reactor": 80
+ },
+ "upgrade_max": 5,
+ "upgrade_growth": 1.55,
+ "upgrade_step": 0.8,
+ "liveries": {
+  "stock": {
+   "name": "Factory Stock",
+   "cost": {}
+  },
+  "chrome": {
+   "name": "Chrome Alloy",
+   "cost": {
+    "alloy": 3,
+    "circuits": 1
+   },
+   "colors": [
+    "#c9d6e4",
+    "#70849b",
+    "#ffb347"
+   ]
+  },
+  "neon": {
+   "name": "Circuit Neon",
+   "cost": {
+    "circuits": 2,
+    "data": 1
+   },
+   "colors": [
+    "#19cfe0",
+    "#2a1f5c",
+    "#ff4fb0"
+   ]
+  },
+  "void": {
+   "name": "Void Data",
+   "cost": {
+    "data": 3
+   },
+   "colors": [
+    "#5a36b0",
+    "#1c1438",
+    "#c8a8ff"
+   ]
+  },
+  "mint": {
+   "name": "Mint Express",
+   "cost": {
+    "alloy": 2,
+    "data": 1
+   },
+   "colors": [
+    "#8fe3cf",
+    "#fcfbf4",
+    "#e8443f"
+   ]
+  },
+  "ember": {
+   "name": "Ember Card",
+   "cost": {
+    "alloy": 2,
+    "circuits": 2
+   },
+   "colors": [
+    "#ff7a3c",
+    "#3a1424",
+    "#ffd977"
+   ]
+  },
+  "royal": {
+   "name": "Royal Vellum",
+   "cost": {
+    "alloy": 2,
+    "circuits": 2,
+    "data": 2
+   },
+   "colors": [
+    "#6b3fa8",
+    "#f7ecd0",
+    "#e0a526"
+   ]
+  }
+ }
+}
