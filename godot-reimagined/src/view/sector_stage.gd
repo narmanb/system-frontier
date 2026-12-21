@@ -68,6 +68,7 @@ func raise() -> void:
 		_prop_mat = Scenery.material(biome)
 		Scenery.plant(_data["groups"], ground, _prop_mat, detail > 0)
 		_clouds()
+	ground.add_twins()
 	_dust()
 	_data.clear()
 

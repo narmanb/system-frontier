@@ -91,6 +91,7 @@ func raise() -> void:
 	_sky.material.set_shader_parameter("chart_amount", 0.10)
 	for c in _sky.chunks:
 		(c.get_child(0) as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_sky.add_twins()
 	_lit = Stage.light(self, _biome)
 	(_lit["sun"] as DirectionalLight3D).directional_shadow_max_distance = 130.0
 	cam = Camera3D.new()

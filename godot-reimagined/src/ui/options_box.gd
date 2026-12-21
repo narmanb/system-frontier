@@ -138,6 +138,7 @@ static func _display() -> Control:
 		tell.call(v)), "New sectors use it fully"))
 	col.add_child(about)
 	col.add_child(row("Frame rate", pick([["Display", 0], ["60", 60], ["30", 30]], int(Options.get_v("fps")), func(v): Options.set_v("fps", v))))
+	col.add_child(check("Lower the 3D resolution when frames arrive late", "steady"))
 	col.add_child(row("Screen shake", slider("shake", 0.0, 1.0)))
 	var line := Look.hbox(20)
 	line.add_child(check("Damage flash", "flash"))
@@ -168,6 +169,7 @@ static func _controls() -> Control:
 	var line := Look.hbox(20)
 	line.add_child(check("Left-handed layout", "lefty"))
 	line.add_child(check("Fire when lined up", "autofire"))
+	line.add_child(check("Vibration", "rumble"))
 	col.add_child(line)
 	return p[0]
 

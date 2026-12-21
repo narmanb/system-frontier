@@ -2,10 +2,13 @@ class_name Terrain
 extends Node3D
 ## Cuts a LandField into stacked paper sheets. Each chunk is one mesh; every frame chunks
 ## hop to whichever wrapped copy is closest to the camera, so the sector never shows a seam.
+## Deep sheets are seen from so far away that the view can be wider than the sector itself:
+## twins then draw the next copies as well.
 
 var field: LandField
 var material: ShaderMaterial
 var chunks: Array[Node3D] = []
+var _twins: Array = []                 # per chunk: the copies one sector over in x, in y and in both
 var _centres: PackedVector2Array = []
 var _extent := Vector2.ONE
 
@@ -156,6 +159,17 @@ func build(f: LandField, cut_chunks: Array, mat: ShaderMaterial) -> void:
 		holder.position = Vector3(c["centre"].x, 0, c["centre"].y)
 
 
+## Draws the second-nearest copies too. Call it once everything has been planted on the chunks.
+func add_twins() -> void:
+	for n in chunks:
+		var set_ := []
+		for i in 3:
+			var twin := n.duplicate() as Node3D
+			add_child(twin)
+			set_.append(twin)
+		_twins.append(set_)
+
+
 ## Moves every chunk to the wrapped copy nearest `focus` (view units on the ground plane).
 func recentre(focus: Vector3) -> void:
 	for i in chunks.size():
@@ -165,3 +179,12 @@ func recentre(focus: Vector3) -> void:
 		var n := chunks[i]
 		if absf(n.position.x - x) > 0.01 or absf(n.position.z - z) > 0.01:
 			n.position = Vector3(x, 0, z)
+		if i >= _twins.size():
+			continue
+		var x2 := x + (_extent.x if focus.x > x else -_extent.x)
+		var z2 := z + (_extent.y if focus.z > z else -_extent.y)
+		for k in 3:
+			var twin: Node3D = _twins[i][k]
+			var to := Vector3(x if k == 1 else x2, 0, z if k == 0 else z2)
+			if not twin.position.is_equal_approx(to):
+				twin.position = to

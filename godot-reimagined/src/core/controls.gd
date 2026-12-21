@@ -20,6 +20,8 @@ var _dart := false
 var _fold := false
 var _held_aim := NAN
 var _mouse_moved := 0.0
+var _felt := 0.0
+var _felt_until := 0
 
 
 func _ready() -> void:
@@ -72,10 +74,20 @@ func hint(action: String) -> String:
 	return str(table[device].get(action, ""))
 
 
+## Shakes the gamepad, and the device itself on phones and handhelds. Strengths run 0..1.
 func rumble(weak: float, strong: float, time: float) -> void:
+	if not Options.get_v("rumble"):
+		return
+	var ms := Time.get_ticks_msec()
+	if ms < _felt_until and strong <= _felt * 1.25:    # a blow never cuts off a harder one
+		return
+	_felt_until = ms + int(time * 1000.0)
+	_felt = strong
 	if device == PAD:
 		for id in Input.get_connected_joypads():
 			Input.start_joy_vibration(id, weak, strong, time)
+	if OS.has_feature("mobile"):
+		Input.vibrate_handheld(clampi(int(time * 320.0), 14, 160), clampf(maxf(weak, strong), 0.12, 1.0))
 
 
 func fill(inp: PilotInput, sim: SectorSim) -> void:

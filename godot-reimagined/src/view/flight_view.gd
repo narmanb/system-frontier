@@ -200,6 +200,8 @@ func _camera(dt: float) -> void:
 
 func jolt(amount: float) -> void:
 	shake = minf(1.0, maxf(shake, amount))
+	if amount >= 0.3:
+		Controls.rumble(amount * 0.5, amount, 0.06 + amount * 0.26)
 
 
 # ------------------------------------------------------------------ gate and threads

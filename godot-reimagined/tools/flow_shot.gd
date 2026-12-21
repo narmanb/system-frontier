@@ -2,7 +2,7 @@ extends Node
 ## Drives the whole program and captures what a player would see.
 ##   godot --path . --resolution 1600x720 --fixed-fps 15 res://tools/flow_shot.tscn -- --out=/tmp/f_ --do="wait:12;shot:desktop;open_slots;wait:6;shot:slots"
 ## Steps: wait:frames, shot:name, tab:index, step:wizard page, camp:cleared/credits, clear:index, end:win|lose|quit,
-## run:seconds (flies the sector with the navigator), device:touch|pad|keys, press:action, or any method of Main with arguments.
+## run:seconds (flies the sector with the navigator), home, bin (starts the Recycle Bin), device:touch|pad|keys, press:action, or any method of Main with arguments.
 
 var opt := {"out": "/tmp/flow_", "do": "", "q": "2", "drive": "SYSTEM", "team": "Menders", "hull": "red_falcon", "device": "touch", "inset": ""}
 var main: Main
@@ -93,6 +93,8 @@ func _run() -> void:
 				while main.state != Main.FLIGHT: await get_tree().process_frame
 				await _frames(int(s[1]) if s.size() > 1 else 14)
 			"run": _fast(float(s[1]))
+			"home": main.home(main.last_report)
+			"bin": main.empty_bin(Campaign.ship_spec(opt["hull"]), "standard")
 			"end":
 				match str(s[1]):
 					"win":

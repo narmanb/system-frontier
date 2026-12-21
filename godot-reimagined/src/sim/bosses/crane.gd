@@ -3,6 +3,8 @@ extends RefCounted
 ## The Thousandth Crane, guardian of a black hole. Wheels around the pilot, looses fans of
 ## paper feathers, dives, and unfolds small cranes from its wings.
 
+const BROOD := ["#ff8f7a", "#8fd6ff", "#ffd46b"]       ## paper colours of the small cranes
+
 
 static func spawn(sim: SectorSim, at: Vector2) -> Craft:
 	var s := Craft.new()
@@ -88,7 +90,7 @@ static func _chick(sim: SectorSim, s: Craft, i: int) -> void:
 	c.team = "Crane"
 	c.name = "Paper crane"
 	c.kit = "boss:chick"
-	c.color = [Color("#ff8f7a"), Color("#8fd6ff"), Color("#ffd46b")][i % 3]
+	c.color = Color(BROOD[i % 3])
 	c.r = 13.0
 	c.scale = 0.4
 	c.max_hull = 9.0

@@ -63,9 +63,35 @@ func _window(what: String) -> void:
 	await _frames(2)
 
 
+## The frame-rate guard: shrinks the picture only while that helps, and forgets on request.
+func _pace() -> void:
+	var kept: Variant = Options.get_v("steady")
+	Options.data["steady"] = true
+	var p := Pace.new()
+	add_child(p)
+	p.judge(59.0)
+	_need(p.scale == 1.0, "a smooth picture was shrunk")
+	p.judge(40.0)
+	_need(p.scale < 1.0, "a slow picture was not shrunk")
+	p.judge(47.0)
+	_need(p.scale < 0.8, "a picture that is still slow should shrink again")
+	p.judge(47.5)
+	_need(absf(p.scale - Pace.STEP) < 0.001, "a step that bought nothing was kept: %.2f" % p.scale)
+	p.judge(20.0)
+	_need(absf(p.scale - Pace.STEP) < 0.001, "the guard should have settled")
+	p.reset()
+	for i in 12: p.judge(12.0 + i)
+	_need(p.scale >= Pace.FLOOR, "the picture became too small")
+	p.reset()
+	_need(p.scale == 1.0 and is_equal_approx(get_tree().root.scaling_3d_scale, Options.SCALES[Options.quality()]), "reset did not restore the resolution")
+	p.queue_free()
+	Options.data["steady"] = kept
+
+
 func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	await _until(Main.DESKTOP, "the desktop")
+	_pace()
 	for shape in SHAPES:
 		_shape(shape)
 		for q in ["slots", "bin", "workshop", "options", "help", "new", "exit"]:

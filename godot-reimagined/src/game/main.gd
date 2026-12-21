@@ -20,6 +20,7 @@ var sector := -1
 var mode := "campaign"                  ## what the current flight is: campaign, bin, test
 var quick := false                      ## tests skip waits
 var last_report := {}
+var pace := Pace.new()                  ## guards the frame rate while flying
 
 var _task := -1
 var _next: StarMap
@@ -42,6 +43,7 @@ func _ready() -> void:
 	bar.theme = Look.theme()
 	bar.visible = false
 	Controls.device_changed.connect(_device)
+	add_child(pace)
 	if "--smoke" in OS.get_cmdline_user_args():
 		quick = true
 		var s := Smoke.new()
@@ -331,6 +333,7 @@ func fly(cfg: Dictionary, livery: Array, title: String, m: Dictionary, from: Str
 	state = FLIGHT
 	curtain.draw_open(0.7)
 	flight.fly()
+	pace.watching = true
 
 
 func _drop_flight() -> void:
@@ -342,6 +345,7 @@ func _drop_flight() -> void:
 
 func _landed(res: Dictionary) -> void:
 	state = REPORT
+	pace.watching = false
 	desk.foot = 0.0
 	match mode:
 		"campaign": _landed_campaign(res)

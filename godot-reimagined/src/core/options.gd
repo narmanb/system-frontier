@@ -6,14 +6,16 @@ signal changed
 const PATH := "user://options.json"
 const DEFAULTS := {
 	"quality": -1,              # 0 low, 1 medium, 2 high, -1 not chosen yet
-	"fullscreen": true, "fps": 0, "shake": 1.0, "flash": true,
+	"fullscreen": true, "fps": 0, "steady": true, "shake": 1.0, "flash": true, "rumble": true,
 	"master": 0.9, "music": 0.65, "effects": 0.85, "mute": false,
 	"touch_scale": 1.0, "touch_alpha": 0.80, "lefty": false, "stick": "float", "steer": "point",
 	"assist": 1.0, "autofire": false, "names": true, "hints": true, "difficulty": "standard",
 	"last_slot": -1, "tips_seen": {}}
 
+const SCALES := [0.70, 0.90, 1.0]        ## 3D resolution of each preset
 var data := DEFAULTS.duplicate(true)
 var _save_t := -1.0
+var _view := 1.0                       ## see Pace
 
 
 func _ready() -> void:
@@ -80,10 +82,16 @@ func apply() -> void:
 	var q := quality()
 	var root := get_tree().root
 	root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
-	root.scaling_3d_scale = [0.70, 0.90, 1.0][q]
+	root.scaling_3d_scale = SCALES[q] * _view
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 3072][q], true)
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW][q])
 	if not OS.has_feature("mobile") and DisplayServer.get_name() != "headless" and not OS.get_cmdline_args().has("--resolution"):
 		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if data["fullscreen"] else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != want and (data["fullscreen"] or DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN):
 			DisplayServer.window_set_mode(want)
+
+
+## Set by Pace: draws the 3D picture smaller than the preset asks for.
+func view_scale(k: float) -> void:
+	_view = k
+	get_tree().root.scaling_3d_scale = SCALES[quality()] * k

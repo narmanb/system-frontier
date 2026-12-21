@@ -96,11 +96,15 @@ static func shopping_list(cfg: Dictionary, livery: Array, biome_id: String) -> A
 			m.kind = "signal"
 			m.label = marks[i]
 		out.append([str(marks[i]) + ".fold", _try.bind(func(v: ThingView): v.make_marker(m))])
-	var bosses: Array = {"boss": ["blot", "splotch"], "blackhole": ["crane", "chick"], "endless": ["shredder"]}.get(kind, [])
-	for b in bosses:
+	var bosses: Array = {"boss": ["blot", "splotch"], "endless": ["shredder"]}.get(kind, [])
+	if kind == "blackhole":
+		bosses = ["crane"]
+		for i in Crane.BROOD.size(): bosses.append("chick")
+	for i in bosses.size():
+		var b: String = bosses[i]
 		var c := Craft.new()
 		c.kit = "boss:" + b
-		c.color = Color("#ffffff")
+		c.color = Color(str(Crane.BROOD[i - 1])) if b == "chick" else Color.WHITE
 		out.append([b + ".fold", func():
 			var v := CraftView.new()
 			v.setup(c, livery)

@@ -199,6 +199,9 @@ func _fill_sheet() -> void:
 	elif d["cleared"]: state = "Clean. Grade %s, best %d:%02d" % [Campaign.GRADES[maxi(0, int(d["grade"]))], int(d["best"]) / 60, int(d["best"]) % 60]
 	var cells := sheet.add_status([state, "%s" % Book.campaign()["themes"][d["theme"]]["name"], ""])
 	_hint = cells[2]
+	cells[1].clip_text = false                           # the theme is short: give its room to the hint
+	(cells[1].get_parent() as Control).size_flags_horizontal = Control.SIZE_FILL
+	(cells[2].get_parent() as Control).size_flags_stretch_ratio = 1.5
 	_device(Controls.device)
 	add_child(sheet)
 	_layout()
@@ -211,7 +214,7 @@ func _sheet_width() -> float:
 
 func _device(kind: String) -> void:
 	if _hint == null or not is_instance_valid(_hint): return
-	_hint.text = {Controls.PAD: "A launch, LB RB change sector", Controls.KEYS: "Enter launch, arrows change sector"}.get(kind, "Tap a planet to choose it")
+	_hint.text = {Controls.PAD: "A launches, LB and RB browse", Controls.KEYS: "Enter launches, arrows browse"}.get(kind, "Tap a planet to choose")
 
 
 func _layout() -> void:
