@@ -1,7 +1,7 @@
 extends Node
 ## Captures the real flight scene with its interface. Run with --fixed-fps 30.
 ##   godot --path . --resolution 1600x720 --fixed-fps 30 res://tools/ui_shot.tscn -- --kind=normal --biome=cobalt_deep --skip=8 --device=touch --shots=2 --out=/tmp/u
-## --open=menu|shop|options|help|vendor|quarantine|crane|rematch|perk opens a window first.
+## --open=menu|shop|chart|options|help|vendor|quarantine|crane|rematch|perk opens a window first.
 
 var opt := {"kind": "normal", "biome": "cobalt_deep", "seed": "5", "threat": "2", "skip": "4", "shots": "2", "every": "20", "out": "", "hull": "red_falcon", "until": "", "warm": "40", "device": "touch",
 	"open": "", "inset": "", "hurt": "0", "credits": "", "tab": "0", "say": "", "q": "2"}
@@ -66,6 +66,9 @@ func _open(what: String) -> void:
 	match what:
 		"menu": flight.open_menu()
 		"shop": flight.open_shop()
+		"chart":
+			flight.autopilot = true
+			flight.hud.toggle_chart()
 		"options":
 			flight.open_menu()
 			var w := OptionsBox.make(flight.desk.shut)

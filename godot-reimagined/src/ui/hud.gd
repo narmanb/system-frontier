@@ -20,6 +20,7 @@ var radar: Radar
 var _strip: PanelContainer
 var _strip_box: BevelBox
 var _corner: Control
+var _menu: Button
 var _task: Label
 var _gauges := {}
 var _counts := {}
@@ -35,6 +36,11 @@ var _orders_t := 9.0
 var _orders_open := true
 var _orders_pin := false
 var _radar_win: PanelContainer
+var _radar_bar: Control
+var _radar_name: Label
+var _radar_field: Control
+var _radar_size := 0                    ## 0 small, 1 the large sector chart, 2 only its title bar
+var _taps: Array = []                   ## [control, action] for fingers after the first
 var _note: PanelContainer
 var _note_text: Label
 var _note_icon: TextureRect
@@ -100,6 +106,8 @@ func begin(v: FlightView, name_ := "", with_hints := false) -> void:
 	root.add_child(pad)
 	_build_strip()
 	pad.blocked = [_strip, _corner, _orders, _radar_win]
+	_taps = [[_menu, func(): menu_asked.emit()], [_tinker, func(): tinker_asked.emit()], [_nav, _toggle_nav], [_mute, _toggle_mute],
+		[_orders, toggle_orders], [_radar_bar, _radar_tapped.bind(true)], [_radar_win, _radar_tapped.bind(false)], [_corner, func(): menu_asked.emit()]]
 	view.told.connect(_told)
 	Controls.device_changed.connect(_device)
 	Options.changed.connect(_apply_options)
@@ -149,9 +157,9 @@ func _build_strip() -> void:
 	root.add_child(_strip)
 	var row := Look.hbox(8)
 	_strip.add_child(row)
-	var menu := Look.tool("Launch", "menu", func(): menu_asked.emit())
-	menu.custom_minimum_size = Vector2(136, 46)
-	row.add_child(menu)
+	_menu = Look.tool("Launch", "menu", func(): menu_asked.emit())
+	_menu.custom_minimum_size = Vector2(136, 46)
+	row.add_child(_menu)
 	# the running task
 	var tb := PanelContainer.new()
 	var tbox := Look.box(BevelBox.PRESSED, Color("#dcd8cd"), Vector4(8, 3, 10, 3))
@@ -200,7 +208,7 @@ func _build_strip() -> void:
 	tray.add_child(tr)
 	_nav = Look.tray_button("compass", func(): _toggle_nav())
 	tr.add_child(_nav)
-	_mute = Look.tray_button("sound", func(): Options.set_v("mute", not Options.get_v("mute")))
+	_mute = Look.tray_button("sound", _toggle_mute)
 	tr.add_child(_mute)
 	_clock = Look.label("0:00", 20, Look.INK, true)
 	_clock.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -240,13 +248,53 @@ func _build_orders() -> void:
 func _build_radar() -> void:
 	var w := _mini("Radar")
 	_radar_win = w[0]
+	_radar_name = w[2]
+	_radar_bar = w[3]
 	radar = Radar.new()
 	radar.view = view
-	radar.chart = view.stage.chart(220)
-	radar.custom_minimum_size = Vector2(196, 137)
-	var f := Look.field(radar, Look.INK, Vector4(4, 4, 4, 4))
-	(w[1] as VBoxContainer).add_child(f)
+	radar.chart = view.stage.chart()
+	_radar_field = Look.field(radar, Look.INK, Vector4(4, 4, 4, 4))
+	_radar_field.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(w[1] as VBoxContainer).add_child(_radar_field)
+	var marks_ := TitleMarks.new()
+	marks_.hud = self
+	_radar_bar.add_child(marks_)
+	_radar_win.mouse_filter = Control.MOUSE_FILTER_STOP
+	_radar_win.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_radar_tapped(_radar_bar.get_global_rect().grow(5).has_point(_radar_win.get_global_transform() * (e as InputEventMouseButton).position)))
 	root.add_child(_radar_win)
+
+
+## The two little title bar buttons: roll up, and small or large.
+class TitleMarks extends Control:
+	var hud: Hud
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var ink := Color("#fffdf4")
+		var r := Rect2(size.x - 18, size.y * 0.5 - 6, 13, 12)
+		draw_rect(r, ink, false, 1.5)
+		draw_line(r.position + Vector2(0, 2), r.position + Vector2(r.size.x, 2), ink, 2.5)
+		if hud._radar_size == 1:
+			draw_line(r.position + Vector2(4, 7), r.end - Vector2(4, 5), ink, 2.0)
+		draw_line(Vector2(size.x - 42, r.end.y - 1), Vector2(size.x - 30, r.end.y - 1), ink, 2.5)
+
+
+## The title bar rolls the window up and down; the picture itself switches between small and large.
+func _radar_tapped(on_bar: bool) -> void:
+	if on_bar:
+		_radar_to(0 if _radar_size == 2 else 2)
+	else:
+		_radar_to(0 if _radar_size == 1 else 1)
+
+
+func _radar_to(mode: int) -> void:
+	_radar_size = mode
+	Sound.ui("ui_click")
+	_layout()
 
 
 func _build_ticker() -> void:
@@ -358,6 +406,14 @@ func _layout() -> void:
 	_corner.size = Vector2(safe.position.x + 170, BAR_H + safe.position.y + 26)
 	var y := BAR_H + safe.position.y + 8
 	_orders.position = Vector2(safe.position.x + 8, y)
+	# the large chart leaves room for the thumb buttons under it
+	var wide := 196.0
+	if _radar_size == 1: wide = 400.0 if pad.enabled else minf(560.0, safe.size.x * 0.36)
+	_radar_name.text = "Sector Chart" if _radar_size == 1 else "Radar"
+	_radar_field.visible = _radar_size != 2
+	radar.custom_minimum_size = Vector2(wide, roundf(wide * sim.size.y / sim.size.x))
+	_radar_name.custom_minimum_size.x = 196.0 if _radar_size == 2 else 0.0
+	(_radar_bar.get_child(1) as Control).queue_redraw()
 	_radar_win.reset_size()
 	_radar_win.position = Vector2(safe.end.x - _radar_win.get_combined_minimum_size().x - 8, y)
 	_comms.custom_minimum_size.x = 540.0 if _narrow else 620.0
@@ -398,6 +454,22 @@ func _device(kind: String) -> void:
 	pad.enabled = kind == Controls.TOUCH
 	if kind != Controls.TOUCH:
 		pad.release()
+	if _radar_size == 1: _layout()
+
+
+## The engine turns only the first finger into clicks. While one thumb steers, taps by the
+## others arrive here.
+func _input(e: InputEvent) -> void:
+	if not (e is InputEventScreenTouch) or not e.pressed or e.index == 0 or view == null or view.held:
+		return
+	var p := (root.make_input_local(e) as InputEventScreenTouch).position
+	for t in _taps:
+		var c: Control = t[0]
+		if c.is_visible_in_tree() and c.get_global_rect().grow(5).has_point(p):
+			get_viewport().set_input_as_handled()
+			if c in [_menu, _tinker, _nav, _mute]: Sound.ui("ui_click")
+			(t[1] as Callable).call()
+			return
 
 
 func _apply_options() -> void:
@@ -494,11 +566,22 @@ func _orders_tick(dt: float) -> void:
 	_orders.reset_size()
 
 
+## Tab, or Back on a gamepad: orders and the large sector chart together.
+func toggle_chart() -> void:
+	var open := _radar_size != 1
+	if open != _orders_open or not open: toggle_orders()
+	_radar_to(1 if open else 0)
+
+
 func toggle_orders() -> void:
 	_orders_pin = not _orders_open
 	_orders_t = 0.0
 	_orders_key = ""
 	Sound.ui("ui_click")
+
+
+func _toggle_mute() -> void:
+	Options.set_v("mute", not Options.get_v("mute"))
 
 
 func _toggle_nav() -> void:

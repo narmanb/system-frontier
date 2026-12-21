@@ -6,6 +6,7 @@ var view: FlightView
 var chart: Texture2D
 var _t := 0.0
 var _w := 0.0
+var _z := 1.0                           ## blips grow with the window
 
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func _at(p: Vector2) -> Vector2:
 
 func _blip(p: Vector2, r: float, c: Color, shape := 0) -> void:
 	p = p.clamp(Vector2(4, 4), size - Vector2(4, 4))
+	r *= _z
 	var dark := Color(0.03, 0.04, 0.12, 0.9)
 	match shape:
 		0:
@@ -41,11 +43,21 @@ func _blip(p: Vector2, r: float, c: Color, shape := 0) -> void:
 			draw_arc(p, r + 1.0, 0, TAU, 18, c, 2.0)
 
 
+## The large chart has room for names.
+func _name(at: Vector2, text: String, c: Color, lift := 0.0) -> void:
+	Look._fonts()
+	var w := Look.regular.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var o := Vector2(clampf(at.x - w * 0.5, 3.0, size.x - w - 3.0), clampf(at.y + 21.0 + lift, 16.0, size.y - 5.0))
+	draw_string_outline(Look.regular, o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color(0.03, 0.04, 0.12, 0.9))
+	draw_string(Look.regular, o, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, c.lightened(0.25))
+
+
 func _draw() -> void:
 	if view == null or view.sim == null or view.sim.player == null:
 		return
 	var sim := view.sim
 	var k := size.x / sim.size.x
+	_z = clampf(size.x / 260.0, 1.0, 1.9)
 	var sheet := sim.size * k
 	var o := size * 0.5 - view.focus_w * k
 	o = Vector2(fposmod(o.x, sheet.x), fposmod(o.y, sheet.y))
@@ -94,13 +106,15 @@ func _draw() -> void:
 		_blip(_at(s.pos), 6.0 if s.boss in ["blot", "crane", "shredder"] else (3.4 if foe else 2.6), c, 1)
 		if s.cargo and blink:
 			_blip(_at(s.pos), 6.0, Color("#fff4d0"), 2)
+		if _z > 1.0 and s.boss == "": _name(_at(s.pos), s.name, c)
 	if sim.kind != "endless":
 		_blip(_at(sim.gate_pos), 5.0, Color("#8ff0ff") if sim.gate_open and blink else Color("#5a86b8"), 2)
 	var t: Dictionary = sim.mission.target() if sim.mission else {}
-	if not t.is_empty() and blink:
-		_blip(_at(t["pos"]), 7.0, Color("#ffd23f"), 2)
+	if not t.is_empty():
+		if blink: _blip(_at(t["pos"]), 7.0, Color("#ffd23f"), 2)
+		if _z > 1.0: _name(_at(t["pos"]), str(t["label"]), Color("#ffe48a"), 2.0)
 	# the pilot: a little arrow
 	var c0 := _at(view.player_at())
-	var d := p.facing()
+	var d := p.facing() * _z
 	draw_colored_polygon(PackedVector2Array([c0 + d * 9.0, c0 - d * 6.0 + d.orthogonal() * 6.5, c0 - d * 3.0, c0 - d * 6.0 - d.orthogonal() * 6.5]), Color(0.03, 0.04, 0.12))
 	draw_colored_polygon(PackedVector2Array([c0 + d * 7.0, c0 - d * 4.5 + d.orthogonal() * 4.6, c0 - d * 2.0, c0 - d * 4.5 - d.orthogonal() * 4.6]), Color.WHITE)

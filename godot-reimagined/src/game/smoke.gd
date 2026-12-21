@@ -88,6 +88,46 @@ func _pace() -> void:
 	Options.data["steady"] = kept
 
 
+func _touch(finger: int, at: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = finger
+	e.position = main.get_viewport().get_screen_transform() * at
+	e.pressed = down
+	Input.parse_input_event(e)
+
+
+## With one thumb on the stick, other fingers must still reach the buttons and small windows.
+func _fingers() -> void:
+	var before := Controls.device
+	Controls._use(Controls.TOUCH)
+	main.flight.autopilot = false
+	await _frames(2)
+	var hud := main.flight.hud
+	var room := main.get_viewport().get_visible_rect().size
+	_touch(0, Vector2(190, room.y - 160), true)
+	await _frames(2)
+	_need("stick" in hud.pad._roles.values(), "the first finger did not take the stick")
+	_touch(1, hud.pad.spots()["fire"].get_center(), true)
+	await _frames(2)
+	_need(Controls.touch["fire"], "the second finger did not fire")
+	for finger in [2, 3]:
+		_touch(finger, hud.radar.get_global_rect().get_center(), true)
+		_touch(finger, hud.radar.get_global_rect().get_center(), false)
+		await _frames(3)
+		_need(hud._radar_size == (1 if finger == 2 else 0), "a third finger did not resize the radar")
+	_touch(2, hud._nav.get_global_rect().get_center(), true)
+	_touch(2, hud._nav.get_global_rect().get_center(), false)
+	await _frames(2)
+	_need(hud._notes.size() > 0 or hud._note.visible, "another finger did not reach the tray")
+	_touch(1, Vector2.ZERO, false)
+	_touch(0, Vector2.ZERO, false)
+	await _frames(2)
+	_need(not Controls.touch["fire"] and Controls.touch["aim"] == Vector2.ZERO, "the controls stayed pressed")
+	Controls.navigator = false
+	main.flight.autopilot = true
+	Controls._use(before)
+
+
 func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	await _until(Main.DESKTOP, "the desktop")
@@ -120,6 +160,7 @@ func _run() -> void:
 		main.launch(i)
 		await _until(Main.FLIGHT, "sector %d" % i)
 		main.flight.autopilot = true
+		if i == 0: await _fingers()
 		await _frames(150)
 		var kind := main.flight.sim.kind
 		_need(main.flight.sim.t > 1.0 or main.flight.sim.over, "%s stands still" % kind)

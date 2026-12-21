@@ -24,6 +24,7 @@ var _drift_mats: Array[ShaderMaterial] = []
 var _prop_mat: ShaderMaterial
 var _spinners: Array = []            # [Node3D, axis, speed]
 var _extent := Vector2.ONE
+var _chart: Image
 
 
 static func biomes() -> Dictionary:
@@ -44,6 +45,7 @@ func compute(id: String, seed_: int, sector_size: Vector2, clearings: Array = []
 	_extent = size / Space.PX
 	is_space = biome["kind"] == "space"
 	field.generate(seed_, size, biome, 18.0 if quality > 0 else 24.0, [] if is_space else clearings)
+	_print_chart()
 	if is_space:
 		_data["cut"] = Terrain.cut(field, 760.0, Space.SKY_BASE, Space.SKY_SHEET)
 		_data["cosmos"] = _plan_cosmos(clearings)
@@ -316,7 +318,12 @@ func reveal(t: float, centre: Vector3) -> void:
 
 
 ## A small printed chart of the sector for the radar.
-func chart(width := 180) -> ImageTexture:
+func chart() -> ImageTexture:
+	return ImageTexture.create_from_image(_print_chart())
+
+
+func _print_chart(width := 300) -> Image:
+	if _chart: return _chart
 	var h := int(width * size.y / size.x)
 	var img := Image.create(width, h, false, Image.FORMAT_RGB8)
 	var cols: Array[Color] = []
@@ -334,4 +341,5 @@ func chart(width := 180) -> ImageTexture:
 			left = k
 			last[i] = k
 			img.set_pixel(i, j, c)
-	return ImageTexture.create_from_image(img)
+	_chart = img
+	return img

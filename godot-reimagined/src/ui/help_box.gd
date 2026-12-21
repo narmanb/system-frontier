@@ -14,7 +14,7 @@ static func make(close: Callable, first := 0) -> Win:
 		["fuel", "Fuel is thrust", "Every second of engine burns fuel. Collect blue canisters. With an empty tank you still limp along."],
 		["fold", "Fold to dash", "Space is a sheet of paper, and your ship can fold it. A fold jumps you forward and passes through shots."],
 		["gate", "The way out", "When the orders are done the fold gate opens. Follow the gold arrow and fly into it."],
-		["map", "The sheet has no edge", "Fly off one side and you arrive on the other. The radar is always centred on you."]]))
+		["map", "The sheet has no edge", "Fly off one side and you arrive on the other. Tap the radar to open the large chart."]]))
 	tabs.add_child(_text("Fighting", [
 		["heat", "Heat", "Every shot heats the guns. At full heat they lock until they have cooled. Short bursts win fights."],
 		["shield", "Shield", "Soaks most of a hit, then recharges. It fills much faster after four quiet seconds."],
@@ -64,7 +64,7 @@ static func _keys() -> Control:
 	g.add_theme_constant_override("v_separation", 10)
 	(p[1] as Control).add_child(g)
 	for r in [["", "Touch", "Gamepad", "Keyboard"], ["Steer and thrust", "Left thumb", "Left stick", "A D W, or arrows"], ["Fly to pointer", "", "", "Hold right mouse"], ["Fire", "FIRE", "RT, A or RB", "Space, left mouse"], ["Dart", "DART", "X or LB", "X or Shift"], ["Fold dash", "FOLD", "B or LT", "C or F"],
-			["Navigator (autopilot)", "Compass icon", "Y", "Q"], ["Call the Tinker", "Launch menu", "Right stick click", "T"], ["Orders", "Tap the window", "Back", "Tab"], ["Launch menu (pause)", "Launch", "Start", "Esc or P"], ["Mute, full screen", "Speaker icon", "", "M, F11"]]:
+			["Navigator (autopilot)", "Compass icon", "Y", "Q"], ["Call the Tinker", "Launch menu", "Right stick click", "T"], ["Orders and sector chart", "Tap the windows", "Back", "Tab"], ["Launch menu (pause)", "Launch", "Start", "Esc or P"], ["Mute, full screen", "Speaker icon", "", "M, F11"]]:
 		for i in 4:
 			var l := Look.label(r[i], 22, Look.INK if i > 0 else Look.NAVY, i == 0 or r[0] == "")
 			g.add_child(l)

@@ -253,7 +253,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			open_menu()
 	elif desk.busy():
 		return
-	elif e.is_action_pressed("orders"): hud.toggle_orders()
+	elif e.is_action_pressed("orders"): hud.toggle_chart()
 	elif e.is_action_pressed("navigator"): hud._toggle_nav()
 	elif e.is_action_pressed("tinker"): open_shop()
 
