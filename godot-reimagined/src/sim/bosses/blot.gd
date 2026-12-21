@@ -42,12 +42,14 @@ static func step(sim: SectorSim, s: Craft, dt: float) -> void:
 		s.stage = 1
 		s.timer = 1.6
 		_shield(sim, s, 4)
+		_spill(sim, s)
 		sim.tell("boss_stage", {"id": s.id, "stage": 1, "pos": s.pos})
 	elif s.stage == 1 and s.health() < 0.33:
 		s.stage = 2
 		s.shielded = false
 		s.timer = 1.4
 		s.phase_t = 0.0
+		_spill(sim, s)
 		sim.tell("boss_stage", {"id": s.id, "stage": 2, "pos": s.pos})
 	if s.stage == 1:
 		var alive := 0
@@ -79,6 +81,15 @@ static func step(sim: SectorSim, s: Craft, dt: float) -> void:
 			sim.tell("splash", {"pos": h.pos, "r": h.r})
 	if s.stage == 2 and far < 760.0 and far > 1.0 and not p.dead:
 		p.vel -= d / far * 74.0 * (1.0 - far / 760.0) * dt      # the drain
+
+
+## Each time its skin bursts, supplies it has swallowed fall out towards the pilot.
+static func _spill(sim: SectorSim, s: Craft) -> void:
+	var out := sim.to(s.pos, sim.player.pos).normalized()
+	var load := [["tape", sim.player.max_hull * 0.22], ["fuel", 30.0], ["darts", 2.0]]
+	for i in load.size():
+		var way := out.rotated((i - 1) * 0.42)
+		sim.add_pickup(load[i][0], s.pos + way * (s.r + 14.0), load[i][1], way * 85.0, 45.0)
 
 
 static func _shield(sim: SectorSim, s: Craft, n: int) -> void:

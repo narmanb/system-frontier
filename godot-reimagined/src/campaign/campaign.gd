@@ -285,7 +285,7 @@ static func sortie(c: Dictionary, i: int) -> Dictionary:
 
 
 static func endless_sortie(ship: Dictionary, diff: String, team: String, pilot: String) -> Dictionary:
-	var spaces := ["verdigris", "cobalt_deep", "rosefire", "chorus_veil", "amber_index", "tidal_reach"]
+	var spaces := ["verdigris", "cobalt_deep", "rosefire", "chorus_veil", "amber_index", "tidal_reach", "aurora_fold", "silver_line"]
 	var seed_value := randi() % 1000000
 	return {"seed": seed_value, "kind": "endless", "threat": 1, "difficulty": float(difficulty(diff)["value"]), "is_space": true, "files": 0, "name": "RECYCLE BIN", "theme": "recycle",
 		"biome": spaces[seed_value % spaces.size()], "team": team, "pilot": pilot, "kit": ship["kit"], "radius": ship["radius"], "modules": ship["modules"], "perf": Blueprint.compute(ship), "disk": false,

@@ -421,6 +421,60 @@ func test_heat_fuel_fold() -> void:
 	s.dispose()
 
 
+## A badly hurt skirmisher breaks off once. It used to run for ever where nobody may fold away.
+func test_hurt_duelists_turn_back() -> void:
+	var a := _sim("duel", 100, 4)
+	var foe: Craft = null
+	for s in a.ships:
+		if s.archetype == "skirmisher" and foe == null: foe = s
+	check(foe != null, "a duel at threat 4 has a skirmisher")
+	for s in a.ships.duplicate():
+		if s != foe: a.ships.erase(s)
+	foe.pos = a.wrapped(a.player.pos + Vector2(420, 0))
+	foe.hull = foe.max_hull * 0.2
+	var inp := PilotInput.new()
+	var near_ := 0
+	for i in 60 * 30:
+		a.player.hull = a.player.max_hull
+		a.step(inp)
+		a.events.clear()
+		if i > 60 * 6 and a.dist(foe.pos, a.player.pos) < 480.0: near_ += 1
+	check(near_ > 60 * 8, "it comes back to fight (near for %.0f of 24 s)" % (near_ / 60.0))
+	a.dispose()
+
+
+func test_folding_fades_a_veiled_ship() -> void:
+	for hull in ["wisp_needle", "red_falcon"]:
+		var a := SectorSim.new()
+		a.setup(Playtest.config("normal", 41, 2, 1.0, hull))
+		a.ships.clear()
+		var inp := PilotInput.new()
+		inp.fold = true
+		inp.fire = true
+		for i in 40:
+			a.step(inp)
+			a.events.clear()
+		check((a.player.veil > 0.9) == (hull == "wisp_needle"), "%s: faded after a fold only with a veil fitted" % hull)
+		for i in 90:
+			inp.fold = false
+			a.step(inp)
+			a.events.clear()
+		check(a.player.veil < 0.6, "%s: guns give it away again" % hull)
+		a.dispose()
+
+
+func test_blot_spills_supplies() -> void:
+	var a := _sim("boss", 100, 4)
+	var blot: Craft = a.mission.blot
+	var before := a.pickups.size()
+	blot.hull = blot.max_hull * 0.6
+	a.step(PilotInput.new())
+	var kinds := a.pickups.slice(before).map(func(q): return q.kind)
+	check("tape" in kinds and "fuel" in kinds and "darts" in kinds, "the Blot drops tape, fuel and darts when its skin bursts")
+	blot = null
+	a.dispose()
+
+
 func test_player_can_be_beaten() -> void:
 	var s := _sim("duel", 9, 4)
 	for i in 60 * 120:

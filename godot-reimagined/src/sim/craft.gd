@@ -49,6 +49,7 @@ var max_shield := 0.0
 var shield_rate := 2.0
 var cloak_chance := 0.0
 var veil := 0.0                    ## 0..1 how faded the ship is
+var trace_t := 0.0                 ## seconds of fading left after a fold
 var repair := 0.0
 var pickup := 27.0
 var salvage := 1.0
@@ -79,6 +80,7 @@ var inspected := 0.0
 var phase := ""
 var phase_t := 0.0
 var side := 0
+var cornered := false                ## has already broken off once while badly hurt
 var volley := 0
 # burning glass
 var beam_state := "idle"           ## idle, charging, firing, recover

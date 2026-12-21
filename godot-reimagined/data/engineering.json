@@ -119,7 +119,7 @@
     "name": "Tracing Veil",
     "mass": 4,
     "power": 22,
-    "desc": "Coast quietly to fade. Shots may pass through.",
+    "desc": "Folding or coasting quietly fades the ship. Shots may pass through.",
     "cloak": 0.35
    },
    "plating": {

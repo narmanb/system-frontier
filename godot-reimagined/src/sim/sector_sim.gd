@@ -10,6 +10,7 @@ const TICK := 1.0 / 60.0
 const GATE_R := 60.0
 const FOLD_TIME := 0.42
 const FOLD_COOLDOWN := 2.4
+const TRACE_TIME := 1.7                ## how long a veiled ship stays faded after a fold
 const FOLD_FUEL := 10.0
 const RAIDERS := ["Tatterjacks", "Silverfish"]
 const FILE_WORDS := [
@@ -641,7 +642,8 @@ func _fly_player(dt: float, inp: PilotInput) -> void:
 		p.shield = minf(p.max_shield, p.shield + p.shield_rate * dt * (2.2 if t - p.hurt_at > 4.0 else 1.0))
 	if p.repair > 0.0 and t - p.hurt_at > 5.0:
 		p.hull = minf(p.max_hull, p.hull + p.repair * dt)
-	var hiding := p.cloak_chance > 0.0 and p.quiet > 0.8
+	p.trace_t = maxf(0.0, p.trace_t - dt)
+	var hiding := p.cloak_chance > 0.0 and (p.quiet > 0.8 or p.trace_t > 0.0)
 	p.veil = move_toward(p.veil, 1.0 if hiding else 0.0, dt * (1.4 if hiding else 4.0))
 	if inp.fire:
 		_fire_player(inp.assist)
@@ -659,6 +661,9 @@ func _fold(p: Craft, heading: float) -> void:
 	p.invuln = maxf(p.invuln, FOLD_TIME * 0.85)
 	p.fuel = maxf(0.0, p.fuel - FOLD_FUEL)
 	p.quiet = 0.0
+	if p.cloak_chance > 0.0:
+		p.trace_t = TRACE_TIME
+		p.veil = 1.0
 	stats["folds"] += 1
 	tell("fold", {"pos": p.pos, "a": heading})
 
@@ -800,7 +805,7 @@ func hurt_player(amount: float, from := Vector2.INF, what := "") -> void:
 	var p := player
 	if p.invuln > 0.0 or p.dead or over or leaving > 0.0:
 		return
-	if p.veil > 0.6 and rng.randf() < p.cloak_chance:
+	if p.veil > 0.6 and rng.randf() < p.cloak_chance * (2.0 if p.trace_t > 0.0 else 1.0):
 		tell("fade", {"pos": p.pos})
 		return
 	var left := amount

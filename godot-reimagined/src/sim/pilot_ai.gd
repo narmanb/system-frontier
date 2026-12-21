@@ -500,9 +500,10 @@ static func _skirmisher(sim: SectorSim, s: Craft, dt: float) -> void:
 	s.phase_t -= dt
 	var gap := sim.to(s.pos, foe.pos)
 	var d := gap.length()
-	if s.health() < 0.30 and s.phase != "retreat":
+	if s.health() < 0.30 and not s.cornered:
 		if _maybe_flee(sim, s, 2.0):
 			return
+		s.cornered = true                 # one retreat; after that it turns and fights
 		s.phase = "retreat"
 		s.phase_t = 1.5 + sim.rnd(0.2, 0.6)
 		s.side *= -1
