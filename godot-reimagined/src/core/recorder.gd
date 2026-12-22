@@ -19,6 +19,9 @@ static var _step := ""
 static var _away := false
 static var _seen := 0                   ## time stamp of the newest record already shown
 static var _on := false
+static var _fall := ""                  ## tests/phone.sh leaves a file here that names a step to fall at
+const ASK := "asking Android"
+const FALL := "user://fall.txt"
 
 
 ## Reads what the last run left behind. Called once, before anything is drawn in 3D.
@@ -38,9 +41,15 @@ static func begin(version: String) -> void:
 		if str(old.get("step", "")) != "" and not bool(old.get("away", false)):
 			fell_at = str(old["step"])
 			if str(old.get("version", "")) == version: safe = mini(LAST, safe + 1)
+	if OS.is_debug_build() and FileAccess.file_exists(FALL):
+		_fall = FileAccess.get_file_as_string(FALL).strip_edges()
+		DirAccess.remove_absolute(FALL)
 	death = {}
-	if OS.has_feature("android"):
+	if OS.has_feature("android") and fell_at != ASK:
+		_step = ASK                                  # if even asking goes wrong, the next start does not ask
+		_write(version)
 		var d := _ask_android()
+		_step = ""
 		if int(d.get("stamp", 0)) > _seen:
 			_seen = int(d["stamp"])
 			# A swipe out of the list of recent apps also counts as a signal. Tell only of real trouble.
@@ -53,7 +62,7 @@ static func step(what: String) -> void:
 	_step = what
 	print("start: ", what)
 	_write()
-	if "--fall=" + what in OS.get_cmdline_args(): OS.crash("asked to fall at: " + what)      # tests/phone.sh
+	if _fall == what: OS.crash("asked to fall at: " + what)
 
 
 ## The start, or the first seconds of a flight, went well.

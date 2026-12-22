@@ -505,8 +505,8 @@ func _beam(i: int, owner_: Craft, length: float, width: float, strength: float, 
 	mi.position = mouth + dir * l * 0.5
 	mi.rotation = Vector3(0, atan2(dir.x, dir.z), 0)
 	mi.scale = Vector3(width * 2.0, 1, l)
-	mi.set_instance_shader_parameter("tint", Vector4(tint.r, tint.g, tint.b, 1))
-	mi.set_instance_shader_parameter("beam", Vector4(strength, l, 0, 0))
+	Skins.tune(mi, "tint", Vector4(tint.r, tint.g, tint.b, 1))
+	Skins.tune(mi, "beam", Vector4(strength, l, 0, 0))
 
 
 func _sync_threads() -> void:
@@ -558,8 +558,8 @@ func _sync_ghosts(dt: float) -> void:
 		var k: float = g[1] / 0.42
 		mi.visible = k < 1.0
 		if mi.visible:
-			mi.set_instance_shader_parameter("state", Vector4(1.0, 0, 0, 0.75 * (1.0 - k * 0.6)))
-			mi.set_instance_shader_parameter("motion", Vector4(0, 0, 0.2, 0.25 + 0.75 * k))
+			Skins.tune(mi, "state", Vector4(1.0, 0, 0, 0.75 * (1.0 - k * 0.6)))
+			Skins.tune(mi, "motion", Vector4(0, 0, 0.2, 0.25 + 0.75 * k))
 
 
 ## Rolling estimate of danger, used to mix the combat layer into the music.

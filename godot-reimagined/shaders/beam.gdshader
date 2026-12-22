@@ -2,8 +2,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, blend_mix;
 // Focused starlight: a strip of cellophane with a hot core and running motes.
 
-instance uniform vec4 tint = vec4(0.7, 0.95, 1.0, 1.0);
-instance uniform vec4 beam = vec4(1.0, 0.0, 0.0, 0.0);   // x strength, y length in units
+uniform vec4 tint = vec4(0.7, 0.95, 1.0, 1.0);
+uniform vec4 beam = vec4(1.0, 0.0, 0.0, 0.0);   // x strength, y length in units
 
 void fragment() {
 	float x = abs(UV.x * 2.0 - 1.0);

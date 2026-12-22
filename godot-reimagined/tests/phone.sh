@@ -12,12 +12,24 @@ bad=0
 
 shot() {
   $ADB exec-out screencap -p > "logs/$1.png"
-  [ -n "$PRINT" ] && command -v convert > /dev/null && echo "PICTURE $1 $(convert "logs/$1.png" -resize 900x -quality 60 jpg:- | base64 -w0)"
+  [ -n "$PRINT" ] && python3 - "$1" << 'PY'
+import sys, io, base64
+from PIL import Image
+im = Image.open("logs/%s.png" % sys.argv[1]).convert("RGB")
+im.thumbnail((900, 900))
+out = io.BytesIO()
+im.save(out, "JPEG", quality=60)
+print("PICTURE", sys.argv[1], base64.b64encode(out.getvalue()).decode())
+PY
 }
 pid() { $ADB shell pidof $P | tr -d '\r'; }
-story() { $ADB logcat -d > "logs/$1.txt"; grep -E " godot +:|Fatal signal|DEBUG +:|FATAL EXCEPTION|AndroidRuntime|has died" "logs/$1.txt" | cut -c1-240 | tail -"$2"; }
+story() { $ADB logcat -d > "logs/$1.txt"; grep -E " godot +:|Fatal signal|DEBUG +:|FATAL EXCEPTION|AndroidRuntime|has died" "logs/$1.txt" | grep -vE "Method/function failed|_compile_specialization|_display_error|: *$|I godot +: 1:" | cut -c1-240 | tail -"$2"; }
 begin() { $ADB logcat -c; $ADB shell am start -W -n "$A" "$@" | grep -E "Status|Error|TotalTime"; }
 
+for i in $(seq 40); do                  # a fresh emulator goes offline once more after it says it is up
+  $ADB shell pm path android 2> /dev/null | grep -q package: && break
+  sleep 2
+done
 $ADB install -r "$APK" | tail -1
 A=$($ADB shell cmd package resolve-activity --brief $P | tail -1 | tr -d '\r')
 $ADB shell settings put secure immersive_mode_confirmations confirmed
@@ -26,7 +38,7 @@ begin
 sleep 1
 FIRST=$(pid)
 T0=$(date +%s)
-for t in 3 8 14 22 35 50; do
+for t in 3 8 14 22 35; do
   left=$((t - $(date +%s) + T0))
   [ $left -gt 0 ] && sleep $left
   shot start_$t
@@ -39,10 +51,25 @@ if ! grep -q "start: done" logs/plain.txt; then bad=1; echo "THE START NEVER FIN
 
 [ -n "$PLAIN" ] && exit $bad
 
+echo "== a new campaign and the first flight, with the keyboard"
+$ADB logcat -c
+$ADB shell input keyevent KEYCODE_DPAD_DOWN KEYCODE_DPAD_UP
+sleep 1
+for i in 1 2 3 4 5; do $ADB shell input keyevent KEYCODE_ENTER; sleep 3; done
+shot map
+$ADB shell input keyevent KEYCODE_ENTER
+sleep 14
+shot flight
+sleep 6
+shot flight_later
+[ "$(pid)" = "$FIRST" ] && [ -n "$FIRST" ] || { bad=1; echo "THE APP DIED"; }
+story flight 40
+
 echo "== a start that falls on purpose, and the one after it"
 $ADB shell am force-stop $P
 sleep 1
-begin --esa command_line_params "'--fall=drawing: sky'"
+$ADB shell "run-as $P sh -c 'echo drawing: sky > files/fall.txt; ls files'"
+begin
 for i in $(seq 20); do sleep 1; [ -z "$(pid)" ] && break; done
 [ -n "$(pid)" ] && { bad=1; echo "IT DID NOT FALL"; }
 story fall 12

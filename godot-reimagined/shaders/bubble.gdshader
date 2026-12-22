@@ -2,8 +2,8 @@ shader_type spatial;
 render_mode unshaded, cull_back, shadows_disabled, depth_draw_never, blend_mix;
 // Cellophane shield: clear facets with bright creases and a rim, fading as the hit dies away.
 
-instance uniform vec4 look = vec4(1.0, 0.0, 0.0, 0.0);      // x strength, y flash
-instance uniform vec4 tint = vec4(0.56, 0.9, 1.0, 1.0);
+uniform vec4 look = vec4(1.0, 0.0, 0.0, 0.0);      // x strength, y flash
+uniform vec4 tint = vec4(0.56, 0.9, 1.0, 1.0);
 
 varying vec3 cu;
 

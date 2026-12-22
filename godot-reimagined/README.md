@@ -60,10 +60,14 @@ Options also has touch button size and opacity, left-handed layout, stick style,
 | Preset | 3D resolution | Smoothing | Shadows | Scenery and effects | Suggested for |
 |---|---|---|---|---|---|
 | Low | 70% | off | hard, 1024 | 45% props, thinner effects | Older phones, longest battery life |
-| Medium | 90% | 2× | soft, 2048 | 80% props | Retroid Pocket 5; standard on Android |
-| High | 100% | 4× | soft, 3072 | everything | Galaxy S25 Plus; standard on PCs |
+| Medium | 90%, Android 100% | 2×, Android off | soft, 2048 | 80% props | Retroid Pocket 5; standard on Android |
+| High | 100% | 4×, Android 2× | soft, 3072 | everything | Galaxy S25 Plus; standard on PCs |
 
 The windows and texts are always drawn at full resolution. A guard, switched on by default, lowers the 3D resolution further while frames arrive late.
+
+On Android, smoothing is never combined with a lower 3D resolution, because Godot 4.7 loses graphics memory in every such frame ([124258](https://github.com/godotengine/godot/issues/124258), [126228](https://github.com/godotengine/godot/issues/126228)).
+
+**If a start fails**, the next one opens with a blue page. It says how far the last start got and, on Android 13 and later, what the system recorded about the crash. Please send a picture of it. The game then starts in Safe Mode, which gets plainer with each failed start. Choosing a picture quality in Options ends Safe Mode.
 
 The suggestions are educated guesses. Nobody has measured the game on these devices yet; see [docs/TESTING.md](docs/TESTING.md).
 

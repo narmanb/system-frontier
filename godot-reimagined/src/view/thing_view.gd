@@ -49,8 +49,8 @@ func add_ring(r: float, tint: Color, dashes := 24.0, width := 0.03) -> void:
 	ring.scale = Vector3.ONE * r / Space.PX
 	ring.top_level = false
 	add_child(ring)
-	ring.set_instance_shader_parameter("tint", Vector4(tint.r, tint.g, tint.b, 1))
-	ring.set_instance_shader_parameter("look", Vector4(0, 1, dashes, width))
+	Skins.tune(ring, "tint", Vector4(tint.r, tint.g, tint.b, 1))
+	Skins.tune(ring, "look", Vector4(0, 1, dashes, width))
 	parts["dashes"] = dashes
 	parts["width"] = width
 
@@ -58,7 +58,7 @@ func add_ring(r: float, tint: Color, dashes := 24.0, width := 0.03) -> void:
 func set_ring(progress: float, strength: float) -> void:
 	if ring:
 		ring.visible = strength > 0.01
-		ring.set_instance_shader_parameter("look", Vector4(progress, strength, parts["dashes"], parts["width"]))
+		Skins.tune(ring, "look", Vector4(progress, strength, parts["dashes"], parts["width"]))
 
 
 # ------------------------------------------------------------------ files
@@ -92,7 +92,7 @@ func _blot_file() -> void:
 		var row: Array = [[21, 0.62, 7, 0.6, "#2a0a2e"], [22, 0.40, 6, 0.55, "#8c1660"], [23, 0.20, 5, 0.5, "#ff4f9a"]][i]
 		m.mesh = made("fileblot%d" % i, func(): return BossKit.splat(row[0], row[1], row[2], row[3], Color(row[4]), 0.10), true)
 		m.position = Vector3(0.06 * i, 0.14 + i * 0.12, 0.04 * i)
-		m.set_instance_shader_parameter("motion", Vector4(0, 0, seed_, 0))
+		Skins.tune(m, "motion", Vector4(0, 0, seed_, 0))
 		ink.add_child(m)
 	(parts["hoops"] as Node3D).visible = false
 
@@ -113,8 +113,8 @@ func sync_file(f: LooseFile, now: float, dt: float) -> void:
 		(parts["ink"] as Node3D).queue_free()
 		parts.erase("ink")
 	scale = Vector3.ONE * (_ease(pop) * (0.72 if f.carrier else 1.0))
-	meshes[0].set_instance_shader_parameter("state", Vector4(0, clampf(1.0 - f.hp / 25.0, 0, 1) * 0.6, 0, flash))
-	meshes[0].set_instance_shader_parameter("motion", Vector4(0, 0.6, seed_, 0))
+	Skins.tune(meshes[0], "state", Vector4(0, clampf(1.0 - f.hp / 25.0, 0, 1) * 0.6, 0, flash))
+	Skins.tune(meshes[0], "motion", Vector4(0, 0.6, seed_, 0))
 
 
 static func _ease(t: float) -> float:
@@ -184,8 +184,8 @@ func sync_hazard(h: SimThings.Hazard, now: float, dt: float, t: float) -> void:
 		"sentry":
 			(parts["gun"] as Node3D).rotation.y = Space.yaw(h.a)
 			scale = Vector3.ONE * _ease(pop)
-			meshes[0].set_instance_shader_parameter("state", Vector4(0, 0, 0, flash))
-			meshes[1].set_instance_shader_parameter("state", Vector4(0, clampf(1.0 - h.hp / 40.0, 0, 1) * 0.5, 0, flash))
+			Skins.tune(meshes[0], "state", Vector4(0, 0, 0, flash))
+			Skins.tune(meshes[1], "state", Vector4(0, clampf(1.0 - h.hp / 40.0, 0, 1) * 0.5, 0, flash))
 		"mine":
 			rotation = Vector3(0.2 * sin(now), h.a, 0.2 * cos(now * 0.8))
 			var hot := h.cd < 1.0
@@ -195,7 +195,7 @@ func sync_hazard(h: SimThings.Hazard, now: float, dt: float, t: float) -> void:
 		"rock":
 			basis = Basis(Vector3(0.35, 1.0, 0.25).normalized(), h.a) * Basis(Vector3.RIGHT, h.a * 0.6 + seed_ * 6.0)
 			scale = Vector3.ONE * (h.r / Space.PX * 1.06) * _ease(pop)
-			meshes[0].set_instance_shader_parameter("state", Vector4(0, 0, 0, flash * 0.6))
+			Skins.tune(meshes[0], "state", Vector4(0, 0, 0, flash * 0.6))
 		"cloud":
 			var k := h.r / Space.PX * _ease(pop)
 			if h.life < 1.5:
@@ -204,7 +204,7 @@ func sync_hazard(h: SimThings.Hazard, now: float, dt: float, t: float) -> void:
 			for i in 3:
 				var m: Node3D = parts["l%d" % i]
 				m.rotation.y = h.a * (0.5 + i * 0.35) * (1 if i % 2 == 0 else -1) + i
-				meshes[i].set_instance_shader_parameter("motion", Vector4(0, 0, seed_ + i * 0.2, [0.0, 0.10, 0.30][i]))
+				Skins.tune(meshes[i], "motion", Vector4(0, 0, seed_ + i * 0.2, [0.0, 0.10, 0.30][i]))
 
 
 # ------------------------------------------------------------------ mission markers
@@ -330,7 +330,7 @@ func sync_marker(m: SimThings.Marker, now: float, dt: float, sim: SectorSim) -> 
 			var see := 1.0 if m.done else (0.0 if m.hidden else 0.25 + 0.75 * p)
 			veil = move_toward(veil, 1.35 - see * 1.35, dt * 2.0)
 			visible = not m.hidden
-			meshes[0].set_instance_shader_parameter("motion", Vector4(0, 0, seed_, clampf(veil, 0.0, 1.0)))
+			Skins.tune(meshes[0], "motion", Vector4(0, 0, seed_, clampf(veil, 0.0, 1.0)))
 			meshes[0].rotation = Vector3(0.12, now * 0.22 + seed_ * 6.0, 0.10)
 			set_ring(p if not m.done else 0.0, 0.0 if m.done else (1.0 if m.active else 0.6))
 		"block":
@@ -351,7 +351,7 @@ func sync_marker(m: SimThings.Marker, now: float, dt: float, sim: SectorSim) -> 
 			(parts["label"] as Label3D).rotation.y = -rotation.y
 			var s := 1.0 + (0.06 * sin(now * 7.0) if next else 0.0) + flash * 0.35
 			scale = Vector3.ONE * k * s
-			meshes[1].set_instance_shader_parameter("motion", Vector4(0, 0, seed_, 0.55))
+			Skins.tune(meshes[1], "motion", Vector4(0, 0, seed_, 0.55))
 		"hole":
 			shut = minf(1.0, shut + dt * 0.8) if m.done else 0.0
 			var open := m.progress * (1.0 - shut)

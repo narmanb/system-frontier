@@ -299,7 +299,7 @@ func _add_ink(b: Dictionary, i: int) -> void:
 			var mi := MeshInstance3D.new()
 			mi.mesh = ThingView.made("mapblot%d" % q, func(): return BossKit.splat(row[0], row[1], row[2], row[3], Color(row[4]), 0.14), true)
 			mi.position.y = q * 0.16
-			mi.set_instance_shader_parameter("motion", Vector4(0, 0, rng.randf(), 0))
+			Skins.tune(mi, "motion", Vector4(0, 0, rng.randf(), 0))
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			hold.add_child(mi)
 		(b["node"] as Node3D).add_child(hold)
@@ -433,7 +433,7 @@ func _ship_frame(dt: float) -> void:
 	var a := atan2(-_ship_v.x, -_ship_v.z) if _ship_v.length() > 0.7 else home
 	ship.rotation.y = lerp_angle(ship.rotation.y, a, 1.0 - exp(-dt * 5.0))
 	ship.rotation.z = lerpf(ship.rotation.z, clampf(angle_difference(ship.rotation.y, a) * 0.7, -0.6, 0.6), 1.0 - exp(-dt * 5.0))
-	_ship_mesh.set_instance_shader_parameter("motion", Vector4(-ship.rotation.z, 0.3 + fast, 0.4, 0))
+	Skins.tune(_ship_mesh, "motion", Vector4(-ship.rotation.z, 0.3 + fast, 0.4, 0))
 	if fast > 0.12 and fposmod(now, 0.05) < dt:
 		for j in _ship_jets:
 			var p: Vector3 = ship.global_transform * (j as Vector3)

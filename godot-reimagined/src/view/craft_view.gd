@@ -42,7 +42,7 @@ func setup(c: Craft, livery: Array = []) -> void:
 			_add(ModelBank.fleet(bits[1], c.heavy))
 			_info(ModelBank.fleet_info(bits[1], c.heavy))
 			if bits[1] == "silverfish":
-				meshes[0].set_instance_shader_parameter("rig", Vector4(0.13, 7.0, 0, 0))
+				Skins.tune(meshes[0], "rig", Vector4(0.13, 7.0, 0, 0))
 		"boss":
 			_boss(bits[1])
 	scale = Vector3.ONE * size
@@ -190,17 +190,17 @@ func refresh(at: Vector3, heading: float, dt: float, now: float, look: Vector2 =
 			for j in 2:
 				(_parts["roll%d" % j] as Node3D).rotate_x(dt * sp * (1 if j == 0 else -1))
 	for m in meshes:
-		m.set_instance_shader_parameter("state", _state)
-		m.set_instance_shader_parameter("motion", _motion)
+		Skins.tune(m, "state", _state)
+		Skins.tune(m, "motion", _motion)
 	if bubble:
 		bubble_t = maxf(0.0, bubble_t - dt * 2.6)
 		bubble.visible = bubble_t > 0.02
 		var r := (c.r * 1.75 + 10.0) / Space.PX / size
 		bubble.scale = Vector3.ONE * r * (1.0 + 0.10 * (1.0 - bubble_t))
 		bubble.rotation = Vector3(now * 0.7, now * 0.9, 0)
-		bubble.set_instance_shader_parameter("look", Vector4(smoothstep(0.0, 0.55, bubble_t), maxf(0.0, bubble_t * 2.0 - 1.0), 0, 0))
+		Skins.tune(bubble, "look", Vector4(smoothstep(0.0, 0.55, bubble_t), maxf(0.0, bubble_t * 2.0 - 1.0), 0, 0))
 		if craft.boss != "":
-			bubble.set_instance_shader_parameter("tint", Vector4(0.86, 0.5, 1.0, 1.0))
+			Skins.tune(bubble, "tint", Vector4(0.86, 0.5, 1.0, 1.0))
 
 
 func _ink_frame(dt: float, now: float, look: Vector2) -> void:

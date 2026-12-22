@@ -1,7 +1,7 @@
 class_name Skins
 extends RefCounted
-## Shared materials. One paper material serves every folded model; per-ship state travels in
-## instance uniforms, so ships never duplicate materials.
+## Shared materials. One paper material serves every folded model. A thing that needs a state of
+## its own (torn, folded, flashed, veiled) gets its own copy through tune().
 
 static var _paper: ShaderMaterial
 static var _grain: Texture2D
@@ -11,6 +11,27 @@ static func grain() -> Texture2D:
 	if _grain == null:
 		_grain = load("res://art/textures/paper_grain.png")
 	return _grain
+
+
+## Sets a shader value for this one mesh. Do not use instance uniforms for this: Godot 4.7's
+## Compatibility renderer declares room for 16 such objects in its shaders and lets every
+## further one read past the end, which a phone's graphics driver need not survive.
+static func tune(mi: MeshInstance3D, key: StringName, value: Vector4) -> void:
+	if mi.mesh == null: return
+	var base := mi.mesh.surface_get_material(0) as ShaderMaterial
+	if base == null: return
+	var set_: Dictionary = mi.get_meta(&"tuned", {})
+	var own := mi.get_surface_override_material(0) as ShaderMaterial
+	if own == null or set_.get(&"of") != base:       # first time, or the mesh was swapped for another kind
+		own = base.duplicate() as ShaderMaterial
+		for k in set_:
+			if k != &"of": own.set_shader_parameter(k, set_[k])
+		set_[&"of"] = base
+		mi.set_surface_override_material(0, own)
+		mi.set_meta(&"tuned", set_)
+	if set_.get(key) != value:
+		set_[key] = value
+		own.set_shader_parameter(key, value)
 
 
 static func paper() -> ShaderMaterial:

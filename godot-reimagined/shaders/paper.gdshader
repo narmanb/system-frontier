@@ -9,11 +9,11 @@ uniform vec4 crease_color : source_color = vec4(1.0, 0.97, 0.90, 1.0);
 uniform float crease_px = 0.95;
 uniform float crease_mix = 0.42;
 // x: fold 0..1, y: tear 0..1, z: crumple 0..1, w: flash 0..1
-instance uniform vec4 state = vec4(0.0);
+uniform vec4 state = vec4(0.0);
 // x: roll flex, y: flutter, z: seed, w: veil 0..1
-instance uniform vec4 motion = vec4(0.0);
+uniform vec4 motion = vec4(0.0);
 // x: slither amount, y: slither speed
-instance uniform vec4 rig = vec4(0.0);
+uniform vec4 rig = vec4(0.0);
 
 varying vec3 lpos;
 varying vec4 cu;

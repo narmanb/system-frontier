@@ -143,4 +143,4 @@ func _paint_ship() -> void:
 	_ship.add_child(m)
 	_ship.position = Vector3(0.05, 1.5, 0.30)
 	_ship.rotation = Vector3(0.10, -0.62, -0.20)
-	m.set_instance_shader_parameter("motion", Vector4(0.0, 0.45, 0.3, 0))
+	Skins.tune(m, "motion", Vector4(0.0, 0.45, 0.3, 0))

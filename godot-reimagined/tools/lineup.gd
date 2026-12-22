@@ -27,7 +27,7 @@ func _ready() -> void:
 		add_child(mi)
 		mi.position = Vector3((i % cols - (cols - 1) * 0.5) * cell, 0, (i / cols - (rows - 1) * 0.5) * cell * 0.92)
 		mi.rotation.y = float(opt["spin"])
-		mi.set_instance_shader_parameter("motion", Vector4(0, 0, i * 0.31, 0))
+		Skins.tune(mi, "motion", Vector4(0, 0, i * 0.31, 0))
 	var cam := Camera3D.new()
 	add_child(cam)
 	Stage.frame(cam, Vector3.ZERO, maxf(rows * cell * 0.92, cols * cell * 9.0 / 16.0) / Stage.VIEW_H)

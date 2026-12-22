@@ -36,9 +36,9 @@ func _ready() -> void:
 		add_child(s)
 		s.position = focus + spots[i]
 		s.rotation = Vector3(0, [-0.5, 0.9, -2.2, 1.9, -1.2, 0.4, -0.3, 0.2][i], 0)
-		s.set_instance_shader_parameter("motion", Vector4(0, 0, i * 0.37, 0))
+		Skins.tune(s, "motion", Vector4(0, 0, i * 0.37, 0))
 		if i == 4:
-			s.set_instance_shader_parameter("rig", Vector4(0.13, 7.0, 0, 0))
+			Skins.tune(s, "rig", Vector4(0.13, 7.0, 0, 0))
 
 
 var _n := 0

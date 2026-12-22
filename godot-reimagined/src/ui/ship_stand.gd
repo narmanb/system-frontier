@@ -121,7 +121,7 @@ func _process(dt: float) -> void:
 	ship.position.y = 0.42 + 0.07 * sin(_t * 1.6)
 	ship.scale = Vector3.ONE * ThingView._ease(_pop)
 	_dial.rotation.y -= dt * 0.08
-	_mesh.set_instance_shader_parameter("motion", Vector4(0.05 * sin(_t), 0.45, 0.3, 0))
+	Skins.tune(_mesh, "motion", Vector4(0.05 * sin(_t), 0.45, 0.3, 0))
 	_fx.tick(dt)
 	if fposmod(_t, 0.07) < dt:
 		for j in _jets:

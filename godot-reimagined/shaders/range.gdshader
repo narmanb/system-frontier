@@ -2,8 +2,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, blend_mix;
 // A printed range circle on the flight plane: dashes that turn, and an arc that fills up.
 
-instance uniform vec4 tint = vec4(1.0, 0.9, 0.6, 1.0);
-instance uniform vec4 look = vec4(0.0, 1.0, 24.0, 0.05);   // x progress 0..1, y strength, z dashes, w line width
+uniform vec4 tint = vec4(1.0, 0.9, 0.6, 1.0);
+uniform vec4 look = vec4(0.0, 1.0, 24.0, 0.05);   // x progress 0..1, y strength, z dashes, w line width
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;

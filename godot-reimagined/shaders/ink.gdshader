@@ -5,8 +5,8 @@ render_mode cull_disabled, specular_disabled;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float wobble = 0.10;
 uniform float speed = 1.0;
-instance uniform vec4 state = vec4(0.0);     // y tear, z shrink, w flash
-instance uniform vec4 motion = vec4(0.0);    // x anger 0..1, z seed, w veil
+uniform vec4 state = vec4(0.0);     // y tear, z shrink, w flash
+uniform vec4 motion = vec4(0.0);    // x anger 0..1, z seed, w veil
 
 varying vec3 lpos;
 varying float stock;
