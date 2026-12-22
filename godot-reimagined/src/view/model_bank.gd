@@ -4,6 +4,9 @@ extends RefCounted
 
 static var _meshes := {}
 static var _kits := {}
+static var _drawn: Array[String] = []
+
+const DRAWN := "drawn_"                 ## a hull id that starts like this carries a Sketch
 
 
 static func _fold(key: String, make: Callable) -> ArrayMesh:
@@ -15,14 +18,27 @@ static func _fold(key: String, make: Callable) -> ArrayMesh:
 
 
 ## Player hulls take a livery: main, trim, accent.
+static func _hull_key(id: String, main: Color, trim: Color, accent: Color) -> String:
+	if id.begins_with(DRAWN): return "hull:" + id          # a drawing brings its own colours
+	return "hull:%s:%s:%s:%s" % [id, main.to_html(false), trim.to_html(false), accent.to_html(false)]
+
+
 static func hull(id: String, main: Color, trim: Color, accent: Color) -> ArrayMesh:
-	var key := "hull:%s:%s:%s:%s" % [id, main.to_html(false), trim.to_html(false), accent.to_html(false)]
+	var key := _hull_key(id, main, trim, accent)
+	if id.begins_with(DRAWN):
+		if not _meshes.has(key):
+			_drawn.append(key)
+			if _drawn.size() > 12:                          # the drawing board asks for a new one with every stroke
+				var old: String = _drawn.pop_front()
+				_meshes.erase(old)
+				_kits.erase(old)
+		return _fold(key, SketchKit.fold.bind(id.trim_prefix(DRAWN)))
 	return _fold(key, func(): return Callable(HullKit, id).call(main, trim, accent))
 
 
 static func hull_info(id: String, main: Color, trim: Color, accent: Color) -> Dictionary:
 	hull(id, main, trim, accent)
-	return _kits["hull:%s:%s:%s:%s" % [id, main.to_html(false), trim.to_html(false), accent.to_html(false)]]
+	return _kits[_hull_key(id, main, trim, accent)]
 
 
 static func fleet(id: String, heavy := false) -> ArrayMesh:
@@ -57,7 +73,7 @@ static func shopping_list(cfg: Dictionary, livery: Array, biome_id: String) -> A
 	var kind := str(cfg.get("kind", "normal"))
 	var kit := str(cfg.get("kit", "")).split(":")
 	if kit[0] == "hull":
-		out.append([kit[1] + ".ship", hull.bind(kit[1], Color(str(livery[0])), Color(str(livery[1])), Color(str(livery[2])))])
+		out.append([("drawing" if kit[1].begins_with(DRAWN) else kit[1]) + ".ship", hull.bind(kit[1], Color(str(livery[0])), Color(str(livery[1])), Color(str(livery[2])))])
 	for team in Book.factions():
 		var k := str(Book.factions()[team]["kit"])
 		if team == "Registry":

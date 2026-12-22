@@ -217,6 +217,9 @@ func _armoury(col: VBoxContainer) -> void:
 func _paint(col: VBoxContainer) -> void:
 	if str(camp["ship"]["kit"]).begins_with("fleet:"):
 		col.add_child(Look.para("Crew ships fly in crew colours. Choose an open hull or a workshop design to paint it.", 22, Look.DIM))
+	elif camp["ship"].get("drawn", false):
+		col.add_child(Look.para("A drawn ship keeps the colours of its drawing. Change them in the Workshop.", 22, Look.DIM))
+		return
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)

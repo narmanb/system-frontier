@@ -16,6 +16,8 @@ var _grab := false
 var _jets: Array = []
 var _fx: PaperFx
 
+var lens := 26.0                       ## field of view: smaller is closer
+
 static var _dial_mesh: ArrayMesh
 
 
@@ -68,7 +70,7 @@ func _ready() -> void:
 	var rig := Stage.light(world, LIGHTS)
 	(rig["sun"] as DirectionalLight3D).directional_shadow_max_distance = 26.0
 	var cam := Camera3D.new()
-	cam.fov = 26.0
+	cam.fov = lens
 	world.add_child(cam)
 	cam.position = Vector3(0, 8.6, 9.4)
 	cam.look_at(Vector3(0, 0.25, 0.15), Vector3.UP)
@@ -93,7 +95,7 @@ func show_ship(spec: Dictionary, livery: Array) -> void:
 	if not is_node_ready(): await ready
 	var key := "%s%s" % [spec["kit"], livery]
 	if key == _key: return
-	var other := _key.get_slice("[", 0) != key.get_slice("[", 0)
+	var other := _key.get_slice("[", 0) != key.get_slice("[", 0) and not (_key.contains(ModelBank.DRAWN) and key.contains(ModelBank.DRAWN))
 	_key = key
 	var bits := str(spec["kit"]).split(":")
 	var info := {}

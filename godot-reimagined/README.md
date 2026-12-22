@@ -29,7 +29,7 @@ It needs no account and no network. The only permission it asks for is vibration
 - **Clean a star system of twelve sectors**, eight in open space and four on planets, in the order you like. The Blot comes last. There are four systems.
 - **Ten kinds of mission:** file recovery, pilot rescue, relay repair, race, courier escort, black hole, deep survey, locked duel, defragmenting, and the Blot.
 - **Live among eight crews.** They fight each other, steal files, hold grudges and return favours, whether you are there or not.
-- **Build your ship:** twelve frames, five module bays, upgrades, rare parts, paint, and a workshop for your own designs.
+- **Build your ship:** twelve frames, five module bays, upgrades, rare parts and paint. Or draw your own: paint it from above on squared paper, and the Workshop folds it into a 3D paper ship.
 - **Empty the Recycle Bin:** endless waves with an upgrade after each one, and a table of your best runs.
 
 ## Controls
@@ -126,9 +126,9 @@ GitHub does the same after every push to the branch `opus-56-godot-reimagined`: 
 
 ## Known limits
 
-- Tried on one real phone, by a player. Version 1.0.0 closed itself at start-up there; 1.0.1 ran, but the touch controls did nothing until a menu had been opened. Version 1.0.2 fixes that and has not been tried on a real phone yet.
+- Tried on one real phone, by a player. Version 1.0.0 closed itself at start-up there; 1.0.1 ran, but the touch controls did nothing until a menu had been opened. Version 1.0.2 fixed that. Version 1.0.3 adds the drawing board and has not been tried on a real phone yet.
 - Landscape only.
 - Saves and ships of the original game cannot be imported.
-- The original's pixel ship editor is replaced by a workshop with frames, modules and paint.
+- The original's pixel ship editor is now a drawing board whose drawings are folded into 3D ships. Drawings from the original cannot be imported.
 
 [docs/PARITY.md](docs/PARITY.md) compares every system with the original. [docs/PROVENANCE.md](docs/PROVENANCE.md) shows where each asset comes from.

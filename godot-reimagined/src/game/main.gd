@@ -501,7 +501,15 @@ func empty_bin(ship: Dictionary, diff: String) -> void:
 
 func open_workshop(first := 0) -> void:
 	desk.shut_all()
-	var w := WorkshopBox.make(test_flight, desk.shut, first)
+	var w := WorkshopBox.make(test_flight, open_drawing, desk.shut, first)
+	desk.open(w, w.close)
+
+
+## The drawing board, on top of whatever is open. `done` gets the finished drawing.
+func open_drawing(code: String, done: Callable) -> void:
+	var w := DrawBox.make(code, func(new_code: String):
+		desk.shut()
+		done.call(new_code), get_viewport().get_visible_rect().size)
 	desk.open(w, w.close)
 
 

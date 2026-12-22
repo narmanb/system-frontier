@@ -11,11 +11,11 @@ This is a new game built on the original's rules. It does not claim full parity.
 
 | Status | Rows |
 |---|---|
-| Preserved | 46 |
-| Intentionally changed | 37 |
-| Partially implemented | 3 |
-| Not implemented | 5 |
-| Not applicable or uncertain | 3 |
+| Preserved | 45 |
+| Intentionally changed | 38 |
+| Partially implemented | 5 |
+| Not implemented | 4 |
+| Not applicable or uncertain | 2 |
 
 New names for old things: Avengers → Menders, Pirates → Tatterjacks, Predators → Silverfish, Renegades → Unbound, Fuzzy → Pulpkin, Knights → Vellum, Speed → Comet Post, Enforcers → Registry, Inner Demon → the Blot, Noble Programs → Master Disks, dragon → the Thousandth Crane, icon → file, ambulance → the Tinker, missile → paper dart, strategy mode → the Navigator.
 
@@ -123,10 +123,10 @@ New names for old things: Avengers → Menders, Pirates → Tatterjacks, Predato
 |---|---|---|---|---|
 | Starter hulls and faction ships | Intentionally changed | Twelve new 3D frames. The five open ones keep the original names and stats. The seven crew ships are new; two have the stats of their predecessors and the others were brought within the cap of 8 per stat. | `builtin_ships.gd` → `data/hulls.json`, `src/view/hull_kit.gd` | unit: workshop_ships; self-test |
 | Factory: stats, modules, presets | Preserved | The Workshop: ten stats, five module slots, recipes, reactor load, live bars | `factory_editor.gd` → `src/ui/workshop_box.gd` | unit: workshop_ships |
-| Factory: pixel painting | Intentionally changed | Replaced by 18 paints for hull, trim and accent. A paper ship is folded, not drawn in pixels. | `editor_canvas.gd` → `workshop_box.gd` | seen |
+| Factory: pixel painting | Intentionally changed | The Drawing Board: squared paper seen from above, 25 × 25, with 18 paints, glass, lights, engines and guns. A second sheet is glued on top. The game folds the drawing into a 3D paper ship. A drawing changes no numbers. | `editor_canvas.gd` → `src/campaign/sketch.gd`, `src/view/sketch_kit.gd`, `src/ui/draw_box.gd` | unit: drawings; self-test |
 | Unlockable palettes | Preserved | Six liveries bought with salvage | `data/campaign.json` → `campaign.gd` | unit: shop |
-| Canvas sizes, mirror, undo, fill, pick, precision pad, zoom | Not applicable or uncertain | They belonged to pixel painting | `factory_editor.gd` | none |
-| Stencils and Auto-Clean | Not implemented | They also belonged to pixel painting | `factory_editor.gd` | none |
+| Canvas sizes, mirror, undo, fill, pick, precision pad, zoom | Partially implemented | Mirror, undo, redo, fill and four brushes. A magnifier shows the squares under a finger. One canvas size, no colour picker and no zoom. | `factory_editor.gd` → `src/ui/draw_box.gd` | self-test |
+| Stencils and Auto-Clean | Partially implemented | Five new shapes to start from. The outline is always trimmed smooth, so there is nothing to clean. | `factory_editor.gd` → `src/campaign/sketch.gd` | unit: drawings |
 | Library: save, delete | Preserved | Up to eight own designs | `factory.gd` → `vault.gd: save_hangar` | unit: workshop_ships |
 | Library: duplicate, import and export as text, draft autosave | Not implemented | Unsaved work asks before it is thrown away | `factory.gd` | none |
 

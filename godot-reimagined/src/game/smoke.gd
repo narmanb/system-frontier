@@ -392,16 +392,80 @@ func _buttons() -> void:
 	Controls._use(before)
 
 
+## The drawing board with a finger, with a gamepad, and the ship that comes out of it.
+func _drawing() -> void:
+	var before := Controls.device
+	Controls._use(Controls.TOUCH)
+	main.open_workshop()
+	await _frames(6)
+	var shop: WorkshopBox = main.desk.top().find_children("*", "", true, false).filter(func(n): return n is WorkshopBox)[0]
+	shop._draw_own()
+	await _frames(20)
+	var box: DrawBox = main.desk.top().find_children("*", "", true, false).filter(func(n): return n is DrawBox)[0]
+	var b := box.board
+	box._put(Sketch.new().sheets)
+	var where := func(x: int, y: int) -> Vector2: return b.get_global_rect().position + (Vector2(x, y) + Vector2(0.5, 0.5)) * b.cell
+	_touch(0, where.call(8, 4), true)
+	await _frames(1)
+	for y in [12, 20]:
+		var e := InputEventScreenDrag.new()
+		e.position = main.get_viewport().get_screen_transform() * (where.call(8, y) as Vector2)
+		Input.parse_input_event(e)
+		await _frames(1)
+	_touch(0, where.call(8, 20), false)
+	await _frames(2)
+	_need(box.sketch.count() == 34, "a finger should paint 17 squares and their mirror image, not %d" % box.sketch.count())
+	box._step(true)
+	_need(box.sketch.count() == 0, "undo did not take the stroke back")
+	box._step(false)
+	_need(box.sketch.count() == 34, "redo did not bring the stroke back")
+	b.tool = 2
+	b.spot = Vector2i(12, 10)
+	b._press()
+	_need(box.sketch.count() == 34, "fill ran out of an open outline")
+	b.tool = 0
+	Controls._use(Controls.PAD)
+	b.grab_focus()
+	b.spot = Vector2i(9, 12)
+	await _press(JOY_BUTTON_A)
+	_need(b.pen, "A does not take the pen")
+	for i in 3:
+		await _press(JOY_BUTTON_A)
+		await _press(JOY_BUTTON_DPAD_RIGHT)
+	_need(box.sketch.at(Sketch.HULL, 11, 12) > 0 and box.sketch.at(Sketch.HULL, 13, 12) > 0, "a gamepad does not paint")
+	await _press(JOY_BUTTON_B)
+	_need(not b.pen and main.desk.top().is_ancestor_of(b), "B should only put the pen down")
+	var kept := box.sketch.code()
+	await _press(JOY_BUTTON_B)
+	await _frames(4)
+	var own: Dictionary = Vault.hangar()[shop.at]
+	_need(own.get("drawn", false) and own["drawing"] == kept, "the drawing was not kept")
+	main.test_flight(own, 0)
+	await _until(Main.FLIGHT, "a test flight with a drawn ship")
+	main.flight.autopilot = true
+	await _frames(40)
+	_need(main.flight.sim.player.kit == own["kit"] and main.flight.sim.t > 0.3, "the drawn ship does not fly")
+	main.flight._end(false, "", true)
+	await _until(Main.DESKTOP, "back with the drawn ship")
+	main.desk.shut_all()
+	await _frames(2)
+	Vault.save_hangar([])
+	Controls._use(before)
+
+
 func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	await _until(Main.DESKTOP, "the desktop")
 	_pace()
 	await _pad_only()
+	await _drawing()
 	for shape in SHAPES:
 		_shape(shape)
 		for q in ["slots", "bin", "workshop", "options", "help", "new", "exit"]:
 			main._asked(q)
 			await _window(q)
+		main.open_drawing("", func(_code): pass)
+		await _window("drawing board")
 		main.open_launch()
 		await _window("launch menu")
 	main._create(0, {"pilot": "Smoke", "team": "Unbound", "drive": "GAMES", "seed": 9, "ship": Campaign.ship_spec("red_falcon")})

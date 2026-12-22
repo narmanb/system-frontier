@@ -290,6 +290,76 @@ func test_workshop_ships() -> void:
 	check(Vault.hangar().size() == 1, "junk is skipped")
 
 
+func test_drawings() -> void:
+	_wipe()
+	for name_ in Sketch.SHAPES:
+		var s := Sketch.shape(name_)
+		var code := s.code()
+		var back := Sketch.from_code(code)
+		check(back.sheets == s.sheets, "%s survives being written down" % name_)
+		check(code.length() < 1500 and not code.contains(":"), "%s fits into a kit name" % name_)
+		if name_ == "Empty":
+			check(not s.usable(), "an empty sheet is no ship")
+			continue
+		for y in Sketch.SIDE:
+			for x in 12:
+				if s.at(0, x, y) != s.at(0, 24 - x, y) or s.at(1, x, y) != s.at(1, 24 - x, y): check(false, "%s is lopsided at %d, %d" % [name_, x, y])
+		var k := SketchKit.fold(code)
+		check(k.verts.size() == k.cols.size() and k.verts.size() * 4 == k.cust.size() and k.verts.size() % 3 == 0, "%s: whole triangles" % name_)
+		var bad := 0
+		var box := AABB(k.verts[0], Vector3.ZERO)
+		for v in k.verts:
+			if not v.is_finite(): bad += 1
+			box = box.expand(v)
+		check(bad == 0, "%s: %d broken points" % [name_, bad])
+		check(maxf(box.size.x, box.size.z) < 3.4 and maxf(box.size.x, box.size.z) > 2.0, "%s is as big as other ships: %s" % [name_, box])
+		check(absf(box.get_center().x) < 0.05, "%s sits in the middle" % name_)
+		check(not k.jets.is_empty() and not k.muzzles.is_empty() and k.jets.size() == k.jet_r.size(), "%s has fire and guns" % name_)
+	# rules of the board
+	var s := Sketch.new()
+	check(not s.put(Sketch.TOP, 5, 5, 3), "the top sheet needs hull")
+	check(s.put(Sketch.HULL, 5, 5, 3) and s.put(Sketch.TOP, 5, 5, 4), "with hull it sticks")
+	s.put(Sketch.HULL, 5, 5, 0)
+	check(s.at(Sketch.TOP, 5, 5) == 0, "it goes with the hull")
+	check(not s.put(0, -1, 3, 1) and not s.put(0, 25, 3, 1), "outside the sheet")
+	for i in 5:
+		for q in [[4 + i, 4], [4 + i, 8], [4, 4 + i], [8, 4 + i]]: s.put(0, q[0], q[1], 2)
+	check(not s.pour(0, 0, 0, 1) and s.count() == 16, "open space is not filled")
+	check(s.pour(0, 6, 6, 1) and s.count() == 25, "a closed ring is")
+	check(s.livery().size() == 3 and s.livery()[0] == Sketch.PAINTS[1], "colours by use")
+	# odd ships still fold: a line, scattered dots, a full sheet, parts only
+	for kind in 4:
+		var o := Sketch.new()
+		for y in Sketch.SIDE:
+			for x in Sketch.SIDE:
+				if kind == 0 and x == 3 or kind == 1 and (x + y * 3) % 7 == 0 or kind == 2: o.put(0, x, y, 1 + (x + y) % Sketch.LAST)
+				if kind == 3 and x % 6 < 2 and y % 6 < 2: o.put(0, x, y, Sketch.ENGINE if y > 12 else Sketch.GUN)
+		var k := SketchKit.fold(o.code())
+		check(k.verts.size() > 0 and k.jets.size() in range(1, 9) and k.muzzles.size() in range(1, 7), "odd ship %d" % kind)
+		var broken := false
+		for v in k.verts: broken = broken or not v.is_finite()
+		check(not broken, "odd ship %d has broken points" % kind)
+	# junk
+	for t in ["", "-", "zzzz", "a99999999999", "...-...-...", "a-9b3", "\u00e4\u4e16", "v".repeat(9000)]: check(Sketch.from_code(t).code().length() < 2000, "junk is read safely")
+	# through the hangar and a campaign
+	var ship := Campaign.ship_spec("red_falcon")
+	ship.merge({"base": "red_falcon", "name": "Mine", "drawing": Sketch.shape("Claw").code(), "drawn": true}, true)
+	Vault.save_hangar([ship])
+	var got: Dictionary = Vault.hangar()[0]
+	check(got["kit"] == "hull:" + ModelBank.DRAWN + got["drawing"] and got["drawing"] == ship["drawing"], "saved and loaded")
+	check(Campaign.livery({"ship": got}) == Sketch.shape("Claw").livery(), "its own colours")
+	near(Blueprint.compute(got)["max_hull"], Blueprint.compute(Campaign.ship_spec("red_falcon"))["max_hull"], "a drawing changes no numbers")
+	var c := _camp()
+	c["ship"] = got
+	Vault.save_slot(0, c)
+	check(Vault.load_slot(0)["ship"]["kit"] == got["kit"], "a campaign keeps the drawing")
+	ship["drawn"] = false
+	check(Campaign.clean_ship(ship)["kit"] == "hull:red_falcon" and Campaign.clean_ship(ship).has("drawing"), "a frame keeps the drawing in the drawer")
+	ship["drawn"] = true
+	ship["drawing"] = "a3"
+	check(Campaign.clean_ship(ship)["kit"] == "hull:red_falcon", "too small a drawing is no ship")
+
+
 func test_records() -> void:
 	_wipe()
 	check(Vault.records()["top"].is_empty(), "starts empty")

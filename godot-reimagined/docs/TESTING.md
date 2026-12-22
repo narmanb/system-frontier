@@ -1,6 +1,6 @@
 # Test record
 
-What was tested, how to repeat it, and what nobody has checked yet. Last full run: 22 December 2026, version 1.0.2.
+What was tested, how to repeat it, and what nobody has checked yet. Last full run: 22 December 2026, version 1.0.3.
 
 **Test machine:** a cloud Linux container with 4 virtual cores (Intel Xeon, 2.1 GHz), Godot 4.7.2-stable. It has no graphics chip: pictures are drawn by the processor (Mesa llvmpipe, OpenGL 4.5, Compatibility renderer). GitHub's build machine repeats the automated tests for every push.
 
@@ -21,7 +21,7 @@ What was tested, how to repeat it, and what nobody has checked yet. Last full ru
 
 ## Not verified
 
-- **Little play on real devices.** One player's phone so far. Version 1.0.0 closed itself at start-up; 1.0.1 ran and reached a flight, but the touch controls slept until a menu had been opened. The self-test had missed that because it changed the input device in mid-flight, which woke them; it now takes off the way a phone does. Version 1.0.2 has not been tried on a real phone.
+- **Little play on real devices.** One player's phone so far. Version 1.0.0 closed itself at start-up; 1.0.1 ran and reached a flight, but the touch controls slept until a menu had been opened. The self-test had missed that because it changed the input device in mid-flight, which woke them; it now takes off the way a phone does. Versions 1.0.2 and 1.0.3 have not been tried on a real phone.
 - **No real frame rate.** The times below are processor times on the test machine. How fast a phone's graphics chip draws the picture is unknown.
 - **No ears, no hands.** Nobody has listened to the sounds and music in play, felt the vibration, or held a real gamepad. Touch and buttons were tested with simulated events.
 - **No human player.** Difficulty was tuned with bots. They know the rules and react quickly.
@@ -60,8 +60,8 @@ python3 tools/originality.py
 | Test | What it proves | Last result |
 |---|---|---|
 | `check_scripts` | Every script loads | 98 scripts, 0 bad |
-| `unit.gd` | Ship formula against 31 reference ships of the original, prices, rewards, saves, the law, every number called "preserved" in the parity report, the start recorder | 2,723 checks, 0 failed |
-| Self-test (`--smoke`) | Starts the real program. Opens every window at four screen shapes from 960 × 720 to 1760 × 720, checks that it fits and that a D-pad reaches every control in it. Goes from the desktop into a flight and back with simulated gamepad events alone. Tries every key, mouse button and gamepad button of the README in a flight, and three fingers at once. Launches all twelve sectors, loses one, abandons one, saves, reloads, plays the Recycle Bin and a test flight | 445 checks, 0 failed |
+| `unit.gd` | Ship formula against 31 reference ships of the original, prices, rewards, saves, the law, every number called "preserved" in the parity report, the start recorder | 2,790 checks, 0 failed |
+| Self-test (`--smoke`) | Starts the real program. Opens every window at four screen shapes from 960 × 720 to 1760 × 720, checks that it fits and that a D-pad reaches every control in it. Goes from the desktop into a flight and back with simulated gamepad events alone. Tries every key, mouse button and gamepad button of the README in a flight, and three fingers at once. Launches all twelve sectors, loses one, abandons one, saves, reloads, plays the Recycle Bin and a test flight | 466 checks, 0 failed |
 | `playtest.gd` | A bot flies every mission type through the real rules | 20 of 20 missions won; endless mode reached wave 10 in seven minutes, twice |
 | `campaign_run.gd` | A bot plays whole campaigns, spending what it earns | 4 of 4 finished (table below) |
 | `originality.py` | Every asset is registered, nothing is shared with the original | 102 assets, 0 problems |

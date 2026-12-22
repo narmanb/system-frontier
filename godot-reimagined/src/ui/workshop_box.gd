@@ -3,12 +3,13 @@ extends Node
 ## Design a ship: frame, fifty engineering points, five module slots and three paints.
 ## Designs live in the hangar and can fly in campaigns, test flights and the Recycle Bin.
 
-const PAINTS := ["#dc3b2c", "#ff7a3c", "#f7bb2c", "#8fcf4f", "#2f9a55", "#1fa6a0", "#19cfe0", "#2f86d8", "#3f4fc4", "#8a4fd0", "#ff4fb0", "#ffb9c4", "#fbf0d8", "#d3dde6", "#8c94a4", "#5a4a3c", "#2b2836", "#c98d4d"]
+const PAINTS := Sketch.PAINTS
 
 var ships: Array = []
 var at := 0
 var win: Win
 var fly := Callable()
+var draw := Callable()
 var _stand: ShipStand
 var _bars: ShipStand.Ratings
 var _load: Label
@@ -21,13 +22,15 @@ var _saved := true
 var _save: Button
 
 
-## `test` runs a practice flight with the design; `close` shuts the window.
-static func make(test: Callable, close: Callable, first := 0) -> Win:
+## `test` runs a practice flight with the design; `board` opens the drawing board with a drawing
+## and hands back the new one; `close` shuts the window.
+static func make(test: Callable, board: Callable, close: Callable, first := 0) -> Win:
 	var b := WorkshopBox.new()
 	b.ships = Vault.hangar()
 	if b.ships.is_empty(): b.ships.append(_fresh(0))
 	b.at = clampi(first, 0, b.ships.size() - 1)
 	b.fly = test
+	b.draw = board
 	var w := Win.make("Workshop", "ship", true, 12)
 	b.win = w
 	w.on_close = func():
@@ -186,6 +189,11 @@ func _frame(col: VBoxContainer) -> void:
 	_name.text_submitted.connect(func(_t): _name.release_focus())
 	line.add_child(_name)
 	col.add_child(line)
+	var own: bool = s.get("drawn", false)
+	var d := Look.offer("paint", "Change your drawing" if own else ("Back to your drawing" if s.has("drawing") else "Draw your own ship"), "Paint it on squared paper. The Workshop folds it into a real ship.", 0, _draw_own, Vector2(700, 76))
+	d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if own: d.add_theme_stylebox_override("normal", Look.box(BevelBox.PRESSED, Color("#fff6d8")))
+	col.add_child(d)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 6)
@@ -196,16 +204,28 @@ func _frame(col: VBoxContainer) -> void:
 			var spec := Campaign.ship_spec(id)
 			for k in ["kit", "radius"]: s[k] = spec[k]
 			s["base"] = id
+			s["drawn"] = false
 			if not h.has("team"): s["livery"] = (spec["livery"] as Array).duplicate()
 			_touch(true), Vector2(230, 68))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if s["base"] == id: b.add_theme_stylebox_override("normal", Look.box(BevelBox.PRESSED, Color("#fff6d8")))
+		if s["base"] == id and not own: b.add_theme_stylebox_override("normal", Look.box(BevelBox.PRESSED, Color("#fff6d8")))
 		grid.add_child(b)
 	col.add_child(grid)
 	col.add_child(OptionsBox.row("Side thrusters", OptionsBox.pick([["None", 0], ["One pair", 1], ["Two pairs", 2]], int(s["side"]), func(v):
 		if int(s["side"]) != v:
 			s["side"] = v
 			_touch()), "More push, more mass, more fuel"))
+
+
+func _draw_own() -> void:
+	var s: Dictionary = ships[at]
+	draw.call(str(s.get("drawing", "")), func(code: String):
+		if code == "": return
+		s["drawing"] = code
+		s["drawn"] = true
+		ships[at] = Campaign.clean_ship(s)
+		_store()
+		refresh(true))
 
 
 func _engineering(col: VBoxContainer) -> void:
@@ -279,6 +299,10 @@ func _modules(col: VBoxContainer) -> void:
 
 func _paint(col: VBoxContainer) -> void:
 	var s: Dictionary = ships[at]
+	if s.get("drawn", false):
+		col.add_child(Look.para("Your drawing brings its own colours.", 22, Look.DIM))
+		col.add_child(Look.button("Open the drawing board", _draw_own, "paint", Vector2(360, 68)))
+		return
 	if str(s["kit"]).begins_with("fleet:"):
 		col.add_child(Look.para("Crew frames keep their crew colours. Pick one of the five open frames to paint it.", 22, Look.DIM))
 		return

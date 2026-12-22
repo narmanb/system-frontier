@@ -473,6 +473,16 @@ static func clean_ship(raw: Variant, team := "") -> Dictionary:
 			for q in src["livery"]:
 				cols.append("#" + Color(str(q)).to_html(false) if Color.html_is_valid(str(q)) else "#dfe6ee")
 			out["livery"] = cols
+		if src.get("drawing") is String and src["drawing"] != "":
+			var own := Sketch.from_code(src["drawing"])
+			if own.usable():
+				out["drawing"] = own.code()                # kept even while a stock frame is in use
+				out["drawn"] = src.get("drawn") is bool and src["drawn"]
+				if out["drawn"]:
+					out["kit"] = "hull:" + ModelBank.DRAWN + out["drawing"]
+					out["radius"] = 18
+					out["livery"] = own.livery()
+					out["desc"] = "Drawn by hand, cut out and folded. There is no other like it."
 	return out
 
 

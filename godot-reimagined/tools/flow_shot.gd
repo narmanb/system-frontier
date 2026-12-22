@@ -2,7 +2,7 @@ extends Node
 ## Drives the whole program and captures what a player would see.
 ##   godot --path . --resolution 1600x720 --fixed-fps 15 res://tools/flow_shot.tscn -- --out=/tmp/f_ --do="wait:12;shot:desktop;open_slots;wait:6;shot:slots"
 ## Steps: wait:frames, shot:name, tab:index, step:wizard page, camp:cleared/credits, clear:index, end:win|lose|quit,
-## run:seconds (flies the sector with the navigator), home, bin (starts the Recycle Bin), device:touch|pad|keys, press:action, or any method of Main with arguments.
+## run:seconds (flies the sector with the navigator), home, bin (starts the Recycle Bin), device:touch|pad|keys, board:shape, try, press:action, or any method of Main with arguments.
 
 var opt := {"out": "/tmp/flow_", "do": "", "q": "2", "drive": "SYSTEM", "team": "Menders", "hull": "red_falcon", "device": "touch", "inset": ""}
 var main: Main
@@ -21,6 +21,7 @@ func _ready() -> void:
 		var v: PackedStringArray = str(opt["inset"]).split(",")
 		Look.test_inset = Vector4(float(v[0]), float(v[1]), float(v[2]), float(v[3]))
 	Controls.device = opt["device"]
+	Recorder.safe = int(opt.get("safe", "0"))          # runs side by side share one start record and take each other for falls
 	Vault.folder = "user://shots_%d/" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(Vault.folder)
 	seed(4)
@@ -79,6 +80,16 @@ func _run() -> void:
 					if w is WizardBox:
 						w.o[s[1]] = s[2]
 						w._show()
+			"board":                                          # board:Claw opens the drawing board with a shape
+				for w in main.desk.top().find_children("*", "", true, false):
+					if w is WorkshopBox: w._draw_own()
+				for w in main.desk.top().find_children("*", "", true, false):
+					if w is DrawBox and s.size() > 1:
+						var shape := Sketch.shape(str(s[1]))
+						w._remember()
+						w._put([shape.sheets[0], shape.sheets[1]])
+			"try":                                            # test flight with the first design
+				main.test_flight(Vault.hangar()[0], 0)
 			"choose": main.charts.choose(int(s[1]))
 			"over": main.charts.overview(true)
 			"device":
