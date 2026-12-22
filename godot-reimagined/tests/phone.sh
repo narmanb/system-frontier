@@ -56,7 +56,11 @@ $ADB shell input keyevent KEYCODE_DPAD_DOWN KEYCODE_DPAD_UP
 sleep 1
 for i in 1 2 3 4 5; do $ADB shell input keyevent KEYCODE_ENTER; sleep 3; done
 shot map
-$ADB shell input keyevent KEYCODE_ENTER
+for i in $(seq 12); do                  # a slow emulator loses a key now and then: press until it loads
+  $ADB logcat -d | grep -q "I godot *: start: flight" && break
+  $ADB shell input keyevent KEYCODE_ENTER
+  sleep 8
+done
 for t in $(seq 6 6 120); do
   sleep 6
   $ADB logcat -d | grep -q "I godot *: start: done" && { echo "in flight after $t s"; break; }
