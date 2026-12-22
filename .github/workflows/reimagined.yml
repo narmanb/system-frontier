@@ -34,8 +34,6 @@ jobs:
     name: Test, export and check
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: write   # only to update this project's own pre-release
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -302,6 +300,8 @@ jobs:
     if: github.ref == 'refs/heads/opus-56-godot-reimagined'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write        # to replace this project's own pre-release, nothing else
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
