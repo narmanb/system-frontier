@@ -286,20 +286,6 @@ jobs:
           done
           echo "The emulator did not start:"; tail -40 logs/emulator.log; exit 1
 
-      - name: The version that fell, for comparison
-        continue-on-error: true
-        run: |
-          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/reimagined-debug-key/debug.keystore" GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey" GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
-          git fetch -q --depth 1 origin 88609869692bd599d4bb3a6c20b350f23e828a5e
-          git worktree add ../../old 88609869692bd599d4bb3a6c20b350f23e828a5e
-          cd ../../old/godot-reimagined
-          mkdir -p build/android
-          sed -i 's/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=.*/architectures\/x86_64=true/' export_presets.cfg
-          ~/godot-reimagined-bin/godot --headless --path . --editor --import > /dev/null 2>&1
-          ~/godot-reimagined-bin/godot --headless --path . --export-debug "Android" > /dev/null 2>&1 || true
-          pip install --quiet --break-system-packages pillow
-          PRINT=1 PLAIN=1 bash "$GITHUB_WORKSPACE/godot-reimagined/tests/phone.sh" build/android/SystemFrontierReimagined.apk
-
       - name: Start the game and watch it
         run: pip install --quiet --break-system-packages pillow && PRINT=1 bash tests/phone.sh
 

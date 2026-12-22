@@ -25,8 +25,9 @@ static func tune(mi: MeshInstance3D, key: StringName, value: Vector4) -> void:
 	if own == null or set_.get(&"of") != base:       # first time, or the mesh was swapped for another kind
 		own = base.duplicate() as ShaderMaterial
 		for k in set_:
-			if k != &"of": own.set_shader_parameter(k, set_[k])
+			if k not in [&"of", &"own"]: own.set_shader_parameter(k, set_[k])
 		set_[&"of"] = base
+		set_[&"own"] = own                           # keeps it alive until the renderer has let go of the mesh
 		mi.set_surface_override_material(0, own)
 		mi.set_meta(&"tuned", set_)
 	if set_.get(key) != value:

@@ -32,7 +32,7 @@ The checklist at the end covers these points.
 
 On that phone the program ended when the first 3D scene was drawn. There is no log from the phone, so the cause is a conclusion, not a proof:
 
-- **Most likely: too many objects with shader settings of their own.** Godot 4.7's Compatibility renderer declares 256 entries for *instance uniforms* in its shaders and gives each object 16 of them, so only 16 objects fit. The title scene had dozens. Every further one read past the end. Desktop drivers forgive that, a phone's driver need not. Now each such object has a material of its own (`Skins.tune`).
+- **Most likely: too many objects with shader settings of their own.** Godot 4.7's Compatibility renderer declares 256 entries for *instance uniforms* in its shaders and gives each object 16 of them, so only 16 objects fit. The title scene had dozens. Every further one read past the end. Desktop drivers forgive that, a phone's driver need not. On an Android emulator version 1.0.0 did not crash, but in one of its two graphics modes it logged "Too many instances using shader instance variables". Now each such object has a material of its own (`Skins.tune`).
 - **Also removed: smoothing together with a lower 3D resolution.** On Android, Godot 4.7 loses graphics memory in every such frame (issues 124258 and 126228), and Medium, the standard on phones, used both.
 
 In case that was not all, the program now records its start:

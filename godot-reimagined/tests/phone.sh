@@ -1,7 +1,7 @@
 #!/bin/bash
-# Installs the app on the connected Android device or emulator, starts it, watches it for a
-# minute and fails if it dies. Then makes it fall on purpose, to see whether the next start
-# tells why. Leaves pictures and the system log in logs/. With PRINT=1 small copies of the
+# Installs the app on the connected Android device or emulator, starts it and watches it until
+# the desktop is up, begins a campaign and a flight, and fails if it dies. Then makes it fall on
+# purpose, to see whether the next start tells why. Leaves pictures and the system log in logs/. With PRINT=1 small copies of the
 # pictures go into the output as base64.
 #   tests/phone.sh [apk]
 APK=${1:-build/android/SystemFrontierReimagined.apk}
@@ -37,19 +37,18 @@ echo "== a plain start on Android $($ADB shell getprop ro.build.version.release 
 begin
 sleep 1
 FIRST=$(pid)
-T0=$(date +%s)
-for t in 3 8 14 22 35; do
-  left=$((t - $(date +%s) + T0))
-  [ $left -gt 0 ] && sleep $left
-  shot start_$t
+for t in $(seq 6 6 ${WAIT:-150}); do          # an emulator without a graphics chip needs about 45 s
+  sleep 6
   now=$(pid)
-  echo "after ${t} s: pid ${now:-none}, $($ADB shell dumpsys meminfo $P 2>/dev/null | grep -m1 -E 'TOTAL PSS' | tr -s ' ')"
-  if [ -z "$now" ] || [ "$now" != "$FIRST" ]; then bad=1; echo "THE APP DIED"; break; fi
+  [ $((t % 24)) = 0 ] && shot start_$t
+  if [ -z "$now" ] || [ "$now" != "$FIRST" ]; then bad=1; echo "THE APP DIED after $t s"; break; fi
+  $ADB logcat -d | grep -q "I godot *: start: done" && { echo "started after $t s"; break; }
 done
+sleep 3
+shot started
+echo "pid $(pid), $($ADB shell dumpsys meminfo $P 2>/dev/null | grep -m1 -E 'TOTAL PSS' | tr -s ' ')"
 story plain 70
 if ! grep -q "start: done" logs/plain.txt; then bad=1; echo "THE START NEVER FINISHED"; fi
-
-[ -n "$PLAIN" ] && exit $bad
 
 echo "== a new campaign and the first flight, with the keyboard"
 $ADB logcat -c
@@ -58,25 +57,27 @@ sleep 1
 for i in 1 2 3 4 5; do $ADB shell input keyevent KEYCODE_ENTER; sleep 3; done
 shot map
 $ADB shell input keyevent KEYCODE_ENTER
-sleep 14
+for t in $(seq 6 6 120); do
+  sleep 6
+  $ADB logcat -d | grep -q "I godot *: start: done" && { echo "in flight after $t s"; break; }
+done
 shot flight
-sleep 6
-shot flight_later
 [ "$(pid)" = "$FIRST" ] && [ -n "$FIRST" ] || { bad=1; echo "THE APP DIED"; }
 story flight 40
+grep -q "start: done" logs/flight.txt || { bad=1; echo "THE FLIGHT NEVER BEGAN"; }
 
 echo "== a start that falls on purpose, and the one after it"
 $ADB shell am force-stop $P
 sleep 1
-$ADB shell "run-as $P sh -c 'echo drawing: sky > files/fall.txt; ls files'"
+$ADB shell "run-as $P sh -c 'rm -f files/start.json; echo drawing: sky > files/fall.txt; ls files'"
 begin
-for i in $(seq 20); do sleep 1; [ -z "$(pid)" ] && break; done
+for i in $(seq 60); do sleep 1; [ -z "$(pid)" ] && break; done
 [ -n "$(pid)" ] && { bad=1; echo "IT DID NOT FALL"; }
 story fall 12
 sleep 4
 $ADB shell am force-stop $P
 begin
-sleep 9
+sleep 18
 shot told
 story told 40
 grep -q "Last step: drawing: sky" logs/told.txt || { bad=1; echo "THE NEXT START DID NOT NAME THE STEP"; }
