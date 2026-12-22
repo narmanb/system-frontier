@@ -279,7 +279,7 @@ static func sortie(c: Dictionary, i: int) -> Dictionary:
 	var ship: Dictionary = c["ship"]
 	var wallet: Dictionary = c["wallet"].duplicate(true)
 	wallet["disks"] = disks(c)
-	return {"seed": int(d["seed"]) + int(d["runs"]) * 977, "kind": d["kind"], "threat": int(d["threat"]), "difficulty": float(difficulty(c["difficulty"])["value"]), "is_space": d["place"] == "space",
+	return {"calm": 6.0, "seed": int(d["seed"]) + int(d["runs"]) * 977, "kind": d["kind"], "threat": int(d["threat"]), "difficulty": float(difficulty(c["difficulty"])["value"]), "is_space": d["place"] == "space",
 		"files": int(d["files"]), "name": d["name"], "theme": d["theme"], "biome": d["biome"], "team": c["team"], "pilot": c["pilot"], "kit": ship["kit"], "radius": ship["radius"],
 		"modules": ship["modules"], "perf": perf(c), "disk": d["disk"] == "waiting", "wallet": wallet}
 

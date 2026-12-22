@@ -106,6 +106,7 @@ func fly() -> void:
 	_phase = 3
 	view.held = false
 	hud.visible = true
+	hud.pad.enabled = Controls.device == Controls.TOUCH      # it slept while the sector was loading
 	Controls.release()
 	Controls.navigator = false
 	Controls.mouse_steer = false

@@ -69,6 +69,8 @@ var _stars := -1.0
 var _narrow := false
 var _t := 0.0
 var _hint_state := {}
+var _quiet := 0.0                       ## seconds since the last message
+var _tip_id := ""                       ## the last tip Nib gave
 
 
 func begin(v: FlightView, name_ := "", with_hints := false) -> void:
@@ -105,9 +107,9 @@ func begin(v: FlightView, name_ := "", with_hints := false) -> void:
 	pad.sim = sim
 	root.add_child(pad)
 	_build_strip()
-	pad.blocked = [_strip, _corner, _orders, _radar_win]
+	pad.blocked = [_strip, _corner, _orders, _radar_win, _comms]
 	_taps = [[_menu, func(): menu_asked.emit()], [_tinker, func(): tinker_asked.emit()], [_nav, _toggle_nav], [_mute, _toggle_mute],
-		[_orders, toggle_orders], [_radar_bar, _radar_tapped.bind(true)], [_radar_win, _radar_tapped.bind(false)], [_corner, func(): menu_asked.emit()]]
+		[_orders, toggle_orders], [_radar_bar, _radar_tapped.bind(true)], [_radar_win, _radar_tapped.bind(false)], [_corner, func(): menu_asked.emit()], [_comms, hurry]]
 	view.told.connect(_told)
 	Controls.device_changed.connect(_device)
 	Options.changed.connect(_apply_options)
@@ -334,7 +336,8 @@ func _build_comms() -> void:
 	_comms_box = Look.box(BevelBox.WINDOW, Look.FACE, Vector4(6, 6, 6, 6))
 	_comms_box.shadow = 0.7
 	_comms.add_theme_stylebox_override("panel", _comms_box)
-	_comms.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_comms.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: hurry())
 	var row := Look.hbox(10)
 	_comms.add_child(row)
 	var frame := Look.portrait("Nib", 92)
@@ -358,6 +361,7 @@ func _build_comms() -> void:
 	_comms_text.add_theme_constant_override("line_spacing", -1)
 	col.add_child(_comms_text)
 	_comms.visible = false
+	for c in _comms.find_children("*", "Control", true, false): (c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_comms)
 
 
@@ -648,21 +652,33 @@ func _note_tick(dt: float) -> void:
 func say(who: String, name_: String, team: String, text: String, hold := 0.0, voice := "say_soft") -> void:
 	if _says.size() >= 2:
 		_says.pop_back()
-	_says.append([who, name_, team, text, hold if hold > 0.0 else 1.8 + text.length() * 0.055, voice])
+	_says.append([who, name_, team, text, hold if hold > 0.0 else 1.6 + text.length() * 0.042, voice])
 	if _comms.visible and _said > 1.6:
 		_say_t = minf(_say_t, 0.2)
+
+
+## A tap on the message: first the whole text at once, then away with it.
+func hurry() -> void:
+	if not _comms.visible: return
+	if _comms_text.visible_characters < _comms_text.text.length():
+		_said = 100.0
+		_comms_text.visible_characters = -1
+	else:
+		_say_t = 0.0
+	Sound.ui("ui_click")
 
 
 func _say_tick(dt: float) -> void:
 	if _comms.visible:
 		_said += dt
 		_say_t -= dt
-		_comms_text.visible_characters = int(_said * 48.0)
+		_comms_text.visible_characters = int(_said * 70.0)
 		if _say_t <= 0.0:
 			_comms.visible = false
 			_says.pop_front()
 	if not _comms.visible and not _says.is_empty():
 		var s: Array = _says[0]
+		if s[0] != "Nib": _tip_id = ""
 		_said = 0.0
 		_say_t = s[4]
 		_comms_face.texture = Look.face(s[0])
@@ -768,33 +784,47 @@ func _told(e: Dictionary) -> void:
 
 # ------------------------------------------------------------------ first flight
 
-## Nib explains one thing at a time, when it matters.
+## Nib explains one thing at a time, only when it matters, and leaves pauses in between.
 func _hint_tick() -> void:
-	if view.intro < 1.0 or sim.player.dead or _comms.visible or not Options.get_v("hints"):
+	if view.intro < 1.0 or sim.player.dead or not Options.get_v("hints"):
 		return
 	var p := sim.player
+	if _comms.visible:
+		_quiet = 0.0
+		if _tip_id == "fly" and p.vel.length() > 60.0: _say_t = minf(_say_t, 0.2)     # understood
+		return
+	_quiet += get_process_delta_time()
 	var seen: Dictionary = Options.get_v("tips_seen")
-	var h := Callable(Controls, "hint")
-	if sim.t > 0.4 and not seen.has("fly"):
-		_tip("fly", {"touch": "Left thumb steers. A light push turns the ship, a firm push fires the engine.", "keys": "A and D turn, W is thrust. Or hold the right mouse button to fly to the pointer.", "pad": "Point the left stick where you want to go. A firm push fires the engine."}[Controls.device])
-	elif sim.t > 7.0 and not seen.has("drift"):
-		_tip("drift", "No brakes out here. To stop, turn round and thrust the other way.")
-	elif sim.t > 14.0 and not seen.has("fold"):
-		_tip("fold", "%s folds space: a short dash that passes through shots. It costs a little fuel." % h.call("fold"))
-	elif p.heat > 60.0 and not seen.has("heat"):
-		_tip("heat", "Watch the heat gauge. At the top the guns lock until they cool down.")
-	elif sim.t > 21.0 and not seen.has("fire"):
-		_tip("fire", "%s fires the staplers, %s launches a homing dart." % [h.call("fire"), h.call("dart")])
-	elif sim.t > 30.0 and not seen.has("files") and not sim.files.is_empty():
-		_tip("files", "Touch a loose file to save it. Pink ones are infected: shoot the ink off first.")
+	if not seen.has("fly"):
+		_tip("fly", {"touch": "Left thumb steers. Push further to fly.", "keys": "A and D turn, W is thrust.", "pad": "Left stick steers. Push further to fly."}[Controls.device])
+	if _quiet < 7.0:
+		return
+	if p.heat > 60.0 and not seen.has("heat"):
+		_tip("heat", "Watch the heat. At the top, the guns lock.")
+	elif not seen.has("fire") and _foe_near(620.0):
+		_tip("fire", "Company! %s shoots, %s is a homing dart." % [Controls.hint("fire"), Controls.hint("dart")])
+	elif not seen.has("fold") and sim.t - p.hurt_at < 3.0:
+		_tip("fold", "%s dashes right through shots." % Controls.hint("fold"))
+	elif not seen.has("files") and sim.files.any(func(f: LooseFile) -> bool: return f.blotted and sim.dist(p.pos, f.pos) < 480.0):
+		_tip("files", "That pink file is infected. Shoot the ink off first.")
+	elif not seen.has("drift") and p.vel.length() > p.max_speed * 0.8 and sim.t > 20.0:
+		_tip("drift", "No brakes out here. Turn round and thrust to stop.")
 	elif p.fuel < p.max_fuel * 0.4 and not seen.has("fuel"):
-		_tip("fuel", "Fuel is getting low. Blue canisters refill the tank, or call the Tinker from the Launch menu.")
+		_tip("fuel", "Fuel is low. Blue canisters refill the tank.")
 	elif sim.gate_open and not seen.has("gate"):
-		_tip("gate", "The fold gate is open. Follow the gold arrow home.")
+		_tip("gate", "The gate is open. Follow the gold arrow.")
+
+
+func _foe_near(reach: float) -> bool:
+	for s in sim.ships:
+		if not s.dead and PilotAI.is_hostile(sim, s) and sim.dist(s.pos, sim.player.pos) < reach:
+			return true
+	return false
 
 
 func _tip(id: String, text: String) -> void:
 	var seen: Dictionary = (Options.get_v("tips_seen") as Dictionary).duplicate()
 	seen[id] = true
 	Options.set_v("tips_seen", seen)
+	_tip_id = id
 	say("Nib", "Nib", "Navigator", text, 0.0, "say_odd")

@@ -80,11 +80,11 @@ static func _worth(sim: SectorSim, s: Craft, o: Craft) -> float:
 
 
 static func choose(sim: SectorSim, s: Craft) -> Craft:
-	if _grudge_ok(sim, s):
+	if _grudge_ok(sim, s) and not (s.grudge.is_player and sim.calm > 0.0):
 		return s.grudge
 	var pool: Array[Craft] = []
 	var p := sim.player
-	if not p.dead and p.veil < 0.85 and is_hostile(sim, s):
+	if not p.dead and p.veil < 0.85 and sim.calm <= 0.0 and is_hostile(sim, s):
 		pool.append(p)
 	if s.team in SectorSim.RAIDERS or s.mind == "escort":
 		for o in sim.ships:
@@ -276,7 +276,7 @@ static func _clip(sim: SectorSim, s: Craft, dt: float) -> void:
 	s.pos = sim.wrapped(s.pos + s.vel * dt)
 	var near := sim.dist(s.pos, sim.player.pos) < 245.0 and not sim.player.dead
 	head(s, sim.to(s.pos, sim.player.pos).angle() if near else s.orbit + PI * 0.5, dt, 1.6)
-	if near and sim.player.veil < 0.6:
+	if near and sim.player.veil < 0.6 and sim.calm <= 0.0:
 		sim.npc_fire(s, sim.player.pos, "clip")
 
 

@@ -45,12 +45,12 @@ New names for old things: Avengers → Menders, Pirates → Tatterjacks, Predato
 | Heat and overheating | Intentionally changed | At full heat the guns lock until heat is down to 45, and cool 1.6 times faster meanwhile. The original only blocked the next shot. | `sim_world.gd` → `sector_sim.gd` | unit: heat_fuel_fold |
 | Missiles | Intentionally changed | Same 45 damage and 0.8 s pause. Darts speed up, lead the target and splash. | `sim_world.gd: fire_missile` → `sector_sim.gd: _fire_dart` | unit: kept_guns |
 | EMP launcher | Intentionally changed | Same module numbers. It now fires a pulse that wipes shots and stuns enemies for 2.2 s within 270 px. The original fired a stronger missile. | `data/engineering.json` → `sector_sim.gd: _pulse` | unit: static_pulse |
-| Enemy fire | Intentionally changed | Same rate, 310 px/s base speed and damage. Every crew has its own shot, number of shots and spread. | `sim_world.gd: ai_fire` → `sector_sim.gd: npc_fire` | playtest |
+| Enemy fire | Intentionally changed | Same rate and 310 px/s base speed. Shots and beams of the crews do double damage to the player. In a campaign sector nobody attacks until six seconds after the player first moves, or until the player shoots. Every crew has its own shot, number of shots and spread. | `sim_world.gd: ai_fire` → `sector_sim.gd: npc_fire` | playtest |
 | A shot is used up by its first hit | Preserved | Same | `sim_world.gd: _update_bullets` → `sector_sim.gd: _move_shots` | playtest |
 | Dropped cargo cannot be hit for 2.5 s | Preserved | Same | `sim_world.gd: destroy_ship` → `sector_sim.gd: _drop_cargo` | unit: kept_files_and_crime |
 | Destroying a clean file is a crime | Preserved | +20 warrant, then an officer arrives. The first hit gives a warning. | `sim_world.gd: crime` → `sector_sim.gd: _shot_file, _law` | unit: kept_files_and_crime, law |
 | Shooting an infected file | Intentionally changed | It cleans the file. In the original it counted as a crime. | `sim_world.gd` → `sector_sim.gd: clean_file` | unit: kept_files_and_crime |
-| Beam ships | Preserved | Same charge, 1.75 to 2.05 s burn, damage, width and length | `sim_world.gd: fire_beam` → `sector_sim.gd: fire_beam` | unit: kept_beams |
+| Beam ships | Intentionally changed | Same charge, 1.75 to 2.05 s burn, width and length. Double damage to the player. | `sim_world.gd: fire_beam` → `sector_sim.gd: fire_beam` | unit: kept_beams |
 | Laser tint | Not applicable or uncertain | Visual. Shots were drawn anew. | `faction_palette.gd` | seen |
 
 ## Crews and AI

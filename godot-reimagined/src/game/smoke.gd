@@ -197,6 +197,21 @@ func _fingers() -> void:
 	await _frames(2)
 	var hud := main.flight.hud
 	var room := main.get_viewport().get_visible_rect().size
+	hud.pad.enabled = false                    # as while loading; a phone sends no change of device
+	main.flight.fly()
+	await _frames(1)
+	_need(hud.pad.enabled, "the touch controls slept on after take-off")
+	hud._says.clear()
+	hud._comms.visible = false
+	hud.say("Nib", "Nib", "", "A long message that nobody wants to wait for.", 60.0)
+	await _frames(4)
+	for i in 2:                                 # the first tap shows all of it, the second closes it
+		_need(hud._comms.visible, "the message left too early")
+		_touch(0, hud._comms.get_global_rect().get_center(), true)
+		await _frames(1)
+		_touch(0, hud._comms.get_global_rect().get_center(), false)
+		await _frames(4)
+	_need(not hud._comms.visible, "two taps did not close a message")
 	_touch(0, Vector2(190, room.y - 160), true)
 	await _frames(2)
 	_need("stick" in hud.pad._roles.values(), "the first finger did not take the stick")

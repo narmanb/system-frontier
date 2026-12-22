@@ -12,6 +12,7 @@ const FOLD_TIME := 0.42
 const FOLD_COOLDOWN := 2.4
 const TRACE_TIME := 1.7                ## how long a veiled ship stays faded after a fold
 const FOLD_FUEL := 10.0
+const BITE := 2.0                      ## what crews' guns do to the pilot, compared with each other
 const RAIDERS := ["Tatterjacks", "Silverfish"]
 const FILE_WORDS := [
 	["letter_to_gran", "txt"], ["holiday_07", "bmp"], ["mixtape_b", "wav"], ["budget_final_v9", "xls"], ["save_slot_3", "dat"],
@@ -55,6 +56,7 @@ var won := false
 var leaving := 0.0                 ## seconds into the exit through the gate
 var reason := ""
 var choice := {}                   ## pending question for the pilot; the world waits
+var calm := 0.0                    ## seconds after the pilot first moves in which nobody picks a fight
 var perks := {}                    ## Recycle Bin updates picked between waves
 
 var _next_id := 1
@@ -86,6 +88,7 @@ func setup(config: Dictionary) -> void:
 		if not wallet["relations"].has(team):
 			wallet["relations"][team] = 0.0
 	player = _make_player(cfg)
+	calm = float(cfg.get("calm", 0.0))
 	gate_pos = _far_from([player.pos], 820.0, 1500.0)
 	mission = Mission.create(kind)
 	mission.sim = self
@@ -598,6 +601,9 @@ func _fly_player(dt: float, inp: PilotInput) -> void:
 	p.missile_cd -= dt
 	p.fold_cd = maxf(0.0, p.fold_cd - dt)
 	p.invuln = maxf(0.0, p.invuln - dt)
+	if calm > 0.0:
+		if inp.fire or inp.dart: calm = 0.0
+		elif p.vel.length() > 20.0 or t > 20.0: calm -= dt
 	p.quiet += dt
 	p.heat = maxf(0.0, p.heat - p.cooling * dt * (1.6 if p.jammed else 1.0))
 	if p.jammed and p.heat <= 45.0:
@@ -801,6 +807,11 @@ func _pulse(p: Craft) -> void:
 	beams = beams.filter(func(bm: SimThings.Beam) -> bool: return bm.owner == null or bm.owner.stun <= 0.0)
 
 
+## Bosses, clips and sentries were tuned on their own; only the crews hit harder.
+func _bite(by: Craft) -> float:
+	return BITE if by and by.boss == "" and by.mind != "clip" else 1.0
+
+
 func hurt_player(amount: float, from := Vector2.INF, what := "") -> void:
 	var p := player
 	if p.invuln > 0.0 or p.dead or over or leaving > 0.0:
@@ -971,7 +982,7 @@ func _move_shots(dt: float) -> void:
 		if b.team != player.team and not player.dead and dist(b.pos, player.pos) < player.r + b.r:
 			if player.fold_t > 0.0:
 				continue
-			hurt_player(b.damage, b.pos - b.vel * 0.05, b.kind)
+			hurt_player(b.damage * _bite(b.owner), b.pos - b.vel * 0.05, b.kind)
 			if b.kind == "glob":
 				add_hazard("cloud", b.pos, 34.0).life = 6.0
 			b.life = 0.0
@@ -1136,7 +1147,7 @@ func _move_beams(dt: float) -> void:
 		bm.a = bm.owner.pos
 		bm.b = bm.a + bm.owner.facing() * bm.length
 		if bm.team != player.team and not player.dead and _on_ray(player.pos, bm) < bm.width + player.r * 0.45:
-			hurt_player(bm.damage * dt, bm.a, "beam")
+			hurt_player(bm.damage * _bite(bm.owner) * dt, bm.a, "beam")
 		for s in ships:
 			if not s.dead and s != bm.owner and s.team != bm.team and _on_ray(s.pos, bm) < bm.width + s.r * 0.45:
 				s.hull -= bm.damage * dt
