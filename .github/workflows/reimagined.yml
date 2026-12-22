@@ -209,3 +209,100 @@ jobs:
             godot-reimagined/logs
             godot-reimagined/*.log
           retention-days: 5
+
+  # Starts the app on an emulated Android phone. The same package, built for the emulator's processor.
+  phone:
+    name: Start it on an Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            ~/godot-reimagined-bin
+            ~/.local/share/godot/export_templates
+          key: reimagined-godot-${{ env.GODOT_VERSION }}-1
+
+      - name: Install the pinned Godot and export templates
+        run: |
+          BIN=~/godot-reimagined-bin
+          BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          TDIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
+          mkdir -p "$BIN" "$TDIR"
+          if [ ! -x "$BIN/godot" ]; then
+            curl -fsSL --retry 4 -o "$BIN/editor.zip" "$BASE/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+            echo "$EDITOR_SHA512  $BIN/editor.zip" | sha512sum -c -
+            unzip -oq "$BIN/editor.zip" -d "$BIN"
+            mv "$BIN/Godot_v${GODOT_VERSION}_linux.x86_64" "$BIN/godot"
+            rm -f "$BIN/editor.zip"
+          fi
+          if [ ! -f "$TDIR/version.txt" ]; then
+            curl -fsSL --retry 4 -o "$BIN/templates.tpz" "$BASE/Godot_v${GODOT_VERSION}_export_templates.tpz"
+            echo "$TEMPLATES_SHA512  $BIN/templates.tpz" | sha512sum -c -
+            unzip -oqj "$BIN/templates.tpz" templates/version.txt templates/android_debug.apk templates/android_release.apk \
+              'templates/linux_*.x86_64' 'templates/windows_*_x86_64*.exe' -d "$TDIR"
+            rm -f "$BIN/templates.tpz"
+          fi
+          "$BIN/godot" --version
+          ls -la "$TDIR"
+
+      # A generated debug key, kept in the Actions cache so a new APK installs over the last one.
+      # Nothing secret is needed or stored in the repository.
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: ~/reimagined-debug-key
+          key: reimagined-debug-keystore-v1
+      - name: Prepare signing and the Android SDK
+        run: |
+          mkdir -p ~/reimagined-debug-key ~/.config/godot
+          KEY=~/reimagined-debug-key/debug.keystore
+          if [ ! -f "$KEY" ]; then
+            keytool -genkeypair -keystore "$KEY" -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          for f in editor_settings-4.tres editor_settings-4.7.tres; do
+            printf '%s\n' '[gd_resource type="EditorSettings" format=3]' '' '[resource]' \
+              "export/android/android_sdk_path = \"$SDK\"" "export/android/java_sdk_path = \"$JAVA_HOME\"" \
+              "export/android/debug_keystore = \"$KEY\"" 'export/android/debug_keystore_user = "androiddebugkey"' \
+              'export/android/debug_keystore_pass = "android"' > ~/.config/godot/$f
+          done
+
+      - name: Build for the emulator
+        run: |
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/reimagined-debug-key/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
+          mkdir -p build/android logs
+          sed -i 's/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=.*/architectures\/x86_64=true/' export_presets.cfg
+          G=~/godot-reimagined-bin/godot
+          $G --headless --path . --editor --import > logs/import.log 2>&1
+          $G --headless --path . --export-debug "Android" > logs/export.log 2>&1 || true
+          ls -la build/android/SystemFrontierReimagined.apk
+
+      - name: Start the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          IMG="system-images;android-35;google_apis;x86_64"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "$IMG" emulator platform-tools > logs/sdk.log 2>&1 || tail -5 logs/sdk.log
+          echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$IMG" -d pixel_7 --force
+          nohup "$SDK/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -skin 1080x2340 > logs/emulator.log 2>&1 &
+          timeout 400 "$SDK/platform-tools/adb" wait-for-device
+          timeout 400 bash -c 'until [ "$('"$SDK"'/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
+
+      - name: Start the game and watch it
+        run: bash tests/phone.sh
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: phone-logs
+          path: godot-reimagined/logs
+          retention-days: 5
