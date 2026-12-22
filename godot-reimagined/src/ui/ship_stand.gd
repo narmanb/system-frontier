@@ -26,7 +26,7 @@ static func make(size_: Vector2) -> ShipStand:
 	s.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	s.vp = SubViewport.new()
 	s.vp.own_world_3d = true
-	s.vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][Options.quality()]
+	s.vp.msaa_3d = Options.edges()
 	s.vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	s.add_child(s.vp)
 	return s

@@ -176,7 +176,7 @@ func _pace() -> void:
 	for i in 12: p.judge(12.0 + i)
 	_need(p.scale >= Pace.FLOOR, "the picture became too small")
 	p.reset()
-	_need(p.scale == 1.0 and is_equal_approx(get_tree().root.scaling_3d_scale, Options.SCALES[Options.quality()]), "reset did not restore the resolution")
+	_need(p.scale == 1.0 and is_equal_approx(get_tree().root.scaling_3d_scale, Options.scale()), "reset did not restore the resolution")
 	p.queue_free()
 	Options.data["steady"] = kept
 

@@ -730,3 +730,77 @@ func test_kept_campaign_plan() -> void:
 		check(c["dirs"].filter(func(d): return d["disk"] != "").size() == 4, "%s: four disks to find" % drive)
 	var base: Dictionary = _camp()["wallet"]["relations"]
 	check(base["Menders"] == 100.0 and base["Vellum"] == 35.0 and base["Tatterjacks"] == -45.0 and base["Silverfish"] == -35.0, "crews start with the original feelings: %s" % base)
+
+
+# ------------------------------------------------------------------ starting up
+
+func test_recorder() -> void:
+	Recorder.path = "user://unit_%d/start.json" % OS.get_process_id()
+	Recorder.begin("9")
+	check(not Recorder.trouble() and Recorder.safe == 0, "a first start is not trouble")
+	Recorder.step("sky")
+	for want in [1, 2, 3, 3]:
+		Recorder.begin("9")
+		check(Recorder.fell_at == "sky" and Recorder.safe == want, "a fallen start did not lead to Safe Mode %d" % want)
+		check("sky" in Recorder.report(), "the report does not name the step")
+		Recorder.step("sky")
+	Recorder.done()
+	Recorder.begin("9")
+	check(not Recorder.trouble() and Recorder.safe == 3, "a good start in Safe Mode should stay in Safe Mode")
+	Recorder.step("land")
+	Recorder.begin("10")
+	check(Recorder.fell_at == "land" and Recorder.safe == 0, "a new version should start with full graphics")
+	Recorder.step("land")
+	Recorder.away(true)
+	Recorder.begin("10")
+	check(not Recorder.trouble(), "leaving during a start is not a crash")
+	Recorder.step("land")
+	Recorder.away(true)
+	Recorder.away(false)
+	Recorder.begin("10")
+	check(Recorder.trouble(), "coming back and then falling is a crash")
+	var f := FileAccess.open(Recorder.path, FileAccess.WRITE)
+	f.store_string("{broken")
+	f.close()
+	Recorder.begin("10")
+	check(not Recorder.trouble() and Recorder.safe == 0, "a damaged record should be ignored")
+	Recorder._on = false
+	Recorder.path = Recorder.PATH
+
+
+func _pb(no: int, v: Variant) -> PackedByteArray:
+	var out := PackedByteArray()
+	var num := func(n: int):
+		while true:
+			var b := n & 0x7f
+			n = (n >> 7) & 0x1ffffffffffffff
+			out.append(b | (0x80 if n != 0 else 0))
+			if n == 0: break
+	num.call(no << 3 | (0 if v is int else 2))
+	if v is int: num.call(v)
+	else:
+		var b: PackedByteArray = v if v is PackedByteArray else str(v).to_utf8_buffer()
+		num.call(b.size())
+		out.append_array(b)
+	return out
+
+
+func test_crash_record() -> void:
+	var frame := func(lib: String, fn: String, pc: int): return _pb(4, _pb(1, pc) + _pb(4, fn) + _pb(6, lib))
+	var other := _pb(16, _pb(1, 7) + _pb(2, _pb(1, 7) + _pb(2, "audio") + frame.call("/x/libc.so", "wait", 1)))
+	var mine := _pb(16, _pb(1, 4242) + _pb(2, _pb(1, 4242) + _pb(2, "GLThread 51") + frame.call("/vendor/lib64/egl/libGLESv2_adreno.so", "", 0x1234) + frame.call("/data/app/libgodot_android.so", "draw()", 0x99)))
+	var raw := _pb(2, "samsung/x") + _pb(5, 4200) + _pb(6, 4242) + _pb(10, _pb(1, 11) + _pb(2, "SIGSEGV") + _pb(4, "SEGV_MAPERR") + _pb(8, 1) + _pb(9, 0x10)) + _pb(14, "no luck") + other + mine
+	var t := Recorder.tell(raw)
+	check(t.size() == 5, "wrong number of lines: %s" % [t])
+	check(t[0] == "SIGSEGV SEGV_MAPERR at address 0x10", t[0])
+	check(t[2] == "thread: GLThread 51", t[2])
+	check(t[3] == "#0 libGLESv2_adreno.so +0x1234", t[3])
+	check(t[4] == "#1 libgodot_android.so draw()+0x99", t[4])
+	check(Recorder.fields(_pb(1, -1))[0][1] == -1, "a negative number is read wrongly")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	for i in 400:                                   # damage must never stop the start
+		var b := raw.slice(0, rng.randi_range(0, raw.size()))
+		if b.size() > 0: b[rng.randi() % b.size()] = rng.randi() % 256
+		Recorder.tell(b)
+	check(true, "")

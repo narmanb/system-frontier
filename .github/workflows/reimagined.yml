@@ -180,26 +180,6 @@ jobs:
             godot-reimagined/build/windows/*.exe
           retention-days: 14
 
-      - name: Publish to this project's own pre-release
-        if: github.ref == 'refs/heads/opus-56-godot-reimagined'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          SHORT=${GITHUB_SHA::7}
-          VER=$(grep -oP 'config/version="\K[^"]+' project.godot)
-          {
-            echo "System Frontier: Reimagined, a separate Godot project (folder godot-reimagined). Version ${VER}, commit ${SHORT}, built $(date -u +'%Y-%m-%d %H:%M UTC')."
-            echo
-            echo "- SystemFrontierReimagined.apk: Android debug build, arm64-v8a. It installs next to the original game, not over it."
-            echo "- SystemFrontierReimagined.exe: Windows x86_64, one file, no installer."
-            echo
-            echo "Every check of the workflow passed for this commit. It has not been tried on a real phone by the workflow."
-          } > notes.md
-          gh release delete "$RELEASE_TAG" --cleanup-tag --yes 2>/dev/null || true
-          gh release create "$RELEASE_TAG" build/android/SystemFrontierReimagined.apk build/windows/SystemFrontierReimagined.exe \
-            --prerelease --target "$GITHUB_SHA" --title "System Frontier: Reimagined (${VER}-${SHORT})" --notes-file notes.md
-          echo "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/SystemFrontierReimagined.apk" >> "$GITHUB_STEP_SUMMARY"
-
       - name: Keep the logs of a failed run
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -290,15 +270,37 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           IMG="system-images;android-35;google_apis;x86_64"
-          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "$IMG" emulator platform-tools > logs/sdk.log 2>&1 || tail -5 logs/sdk.log
+          (yes || true) | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "$IMG" emulator platform-tools > logs/sdk.log 2>&1 || tail -5 logs/sdk.log
           echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$IMG" -d pixel_7 --force
-          nohup "$SDK/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 -skin 1080x2340 > logs/emulator.log 2>&1 &
-          timeout 400 "$SDK/platform-tools/adb" wait-for-device
-          timeout 400 bash -c 'until [ "$('"$SDK"'/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
+          "$SDK/emulator/emulator" -list-avds
+          nohup "$SDK/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 -cores 4 > logs/emulator.log 2>&1 &
+          EMU=$!
+          ADB="$SDK/platform-tools/adb"
+          for i in $(seq 100); do
+            [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && echo "up after $((i * 3)) s" && exit 0
+            kill -0 $EMU 2>/dev/null || break
+            sleep 3
+          done
+          echo "The emulator did not start:"; tail -40 logs/emulator.log; exit 1
+
+      - name: The version that fell, for comparison
+        continue-on-error: true
+        run: |
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/reimagined-debug-key/debug.keystore" GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey" GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
+          git fetch -q --depth 1 origin 88609869692bd599d4bb3a6c20b350f23e828a5e
+          git worktree add ../../old 88609869692bd599d4bb3a6c20b350f23e828a5e
+          cd ../../old/godot-reimagined
+          mkdir -p build/android
+          sed -i 's/^architectures\/arm64-v8a=.*/architectures\/arm64-v8a=false/; s/^architectures\/x86_64=.*/architectures\/x86_64=true/' export_presets.cfg
+          ~/godot-reimagined-bin/godot --headless --path . --editor --import > /dev/null 2>&1
+          ~/godot-reimagined-bin/godot --headless --path . --export-debug "Android" > /dev/null 2>&1 || true
+          PRINT=1 PLAIN=1 bash "$GITHUB_WORKSPACE/godot-reimagined/tests/phone.sh" build/android/SystemFrontierReimagined.apk
 
       - name: Start the game and watch it
-        run: bash tests/phone.sh
+        run: PRINT=1 bash tests/phone.sh
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
@@ -306,3 +308,34 @@ jobs:
           name: phone-logs
           path: godot-reimagined/logs
           retention-days: 5
+
+  publish:
+    name: Publish
+    needs: [build, phone]
+    if: github.ref == 'refs/heads/opus-56-godot-reimagined'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: SystemFrontierReimagined-builds
+          path: godot-reimagined/build
+      - name: Publish to this project's own pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHORT=${GITHUB_SHA::7}
+          VER=$(grep -oP 'config/version="\K[^"]+' project.godot)
+          {
+            echo "System Frontier: Reimagined, a separate Godot project (folder godot-reimagined). Version ${VER}, commit ${SHORT}, built $(date -u +'%Y-%m-%d %H:%M UTC')."
+            echo
+            echo "- SystemFrontierReimagined.apk: Android debug build, arm64-v8a. It installs next to the original game, not over it."
+            echo "- SystemFrontierReimagined.exe: Windows x86_64, one file, no installer."
+            echo
+            echo "Every check of the workflow passed for this commit. It was started on an emulated phone, not on a real one."
+          } > notes.md
+          gh release delete "$RELEASE_TAG" --cleanup-tag --yes 2>/dev/null || true
+          gh release create "$RELEASE_TAG" build/android/SystemFrontierReimagined.apk build/windows/SystemFrontierReimagined.exe \
+            --prerelease --target "$GITHUB_SHA" --title "System Frontier: Reimagined (${VER}-${SHORT})" --notes-file notes.md
+          echo "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/SystemFrontierReimagined.apk" >> "$GITHUB_STEP_SUMMARY"

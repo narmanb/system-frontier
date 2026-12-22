@@ -20,6 +20,7 @@ var _left: VBoxContainer
 var _over := 0.0
 var _cursor: ColorRect
 var _t := 0.0
+var _note: Label
 
 
 func _init() -> void:
@@ -81,7 +82,16 @@ func _add(l: Array) -> void:
 	_left.move_child(_cursor, -1)
 
 
+## One more line under the others that keeps changing: what is being unfolded right now.
+func note(text: String) -> void:
+	if _note == null:
+		_note = Look.label("", 24, Color("#8fe6b0"))
+		_left.add_child(_note)
+	_note.text = text
+
+
 func _input(e: InputEvent) -> void:
+	if _over > 0.45: return
 	if (e is InputEventKey or e is InputEventMouseButton or e is InputEventScreenTouch or e is InputEventJoypadButton) and e.is_pressed():
 		get_viewport().set_input_as_handled()
 		while _row < LINES.size():

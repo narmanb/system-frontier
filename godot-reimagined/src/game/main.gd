@@ -53,6 +53,13 @@ func _ready() -> void:
 
 
 func _boot() -> void:
+	if Recorder.safe >= Recorder.LAST: get_tree().node_added.connect(_plain)
+	if Recorder.trouble() and not quick:
+		var stop := StopScreen.new()
+		add_child(stop)
+		await stop.chosen
+		stop.queue_free()
+	Recorder.step("cutting the planets")
 	var last := _last()
 	var drive := str(last["drive"]) if not last.is_empty() else "SYSTEM"
 	cut_map(drive, last["dirs"] if not last.is_empty() else Campaign.build_dirs(drive, [], 1))
@@ -64,14 +71,63 @@ func _boot() -> void:
 		while not _cut_done(): await get_tree().process_frame
 	else:
 		await screen.done
-	curtain.shut = 1.0
+	Recorder.step("building the star map")
 	raise_map()
-	screen.queue_free()
+	await _unfold(screen)
+	Recorder.step("desktop windows")
+	curtain.shut = 1.0
 	furniture.add_child(bar)
 	bar.visible = true
 	show_desktop()
 	await _frames(3)
+	screen.queue_free()
+	Recorder.step("opening the curtain")
 	await curtain.draw_open(0.8)
+	Recorder.done()
+
+
+## Draws the first 3D scene one piece at a time behind the start-up screen. Shaders compile
+## here instead of during the first move, and if the graphics driver gives up, the recorder
+## knows at which piece.
+func _unfold(screen: BootScreen) -> void:
+	var pieces := map.pieces()
+	map.process_mode = Node.PROCESS_MODE_DISABLED
+	for p in pieces: (p[1] as Node3D).visible = false
+	Recorder.step("first empty 3D picture")
+	await _frames(2)
+	for p in pieces:
+		Recorder.step("drawing: " + p[0])
+		screen.note("Unfolding %s" % p[0])
+		(p[1] as Node3D).visible = true
+		await _frames(1)
+	await _frames(1)
+	map.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+## Safe Mode 3: every 3D thing in one of the engine's own materials. Ground, sky and globes take
+## the middle colour of their shader, the rest keep the colours painted on them.
+static var _bare := {}
+
+func _plain(n: Node) -> void:
+	if not n is GeometryInstance3D or n is Label3D: return
+	var c := Color.WHITE
+	var was: Material = (n as GeometryInstance3D).material_override
+	if was == null and n is MeshInstance3D and (n as MeshInstance3D).mesh and (n as MeshInstance3D).mesh.get_surface_count() > 0:
+		was = (n as MeshInstance3D).mesh.surface_get_material(0)
+	if was is ShaderMaterial:
+		var sheets: Variant = (was as ShaderMaterial).get_shader_parameter("sheet_color")
+		if sheets != null and len(sheets) > 3:
+			var mid: Variant = sheets[3]
+			c = mid if mid is Color else Color(mid.x, mid.y, mid.z)
+	if not _bare.has(c):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = c
+		m.vertex_color_use_as_albedo = c == Color.WHITE
+		m.vertex_color_is_srgb = true
+		m.roughness = 1.0
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_bare[c] = m
+	(n as GeometryInstance3D).material_override = _bare[c]
 
 
 func _frames(n: int) -> void:
@@ -310,6 +366,7 @@ func fly(cfg: Dictionary, livery: Array, title: String, m: Dictionary, from: Str
 	desk.shut_all()
 	Sound.play("ui_open", 0.5)
 	await curtain.draw_shut()
+	Recorder.step("flight: %s" % title)
 	_drop_flight()
 	_clear_furniture()
 	bar.visible = false
@@ -334,6 +391,7 @@ func fly(cfg: Dictionary, livery: Array, title: String, m: Dictionary, from: Str
 	curtain.draw_open(0.7)
 	flight.fly()
 	pace.watching = true
+	get_tree().create_timer(4.0).timeout.connect(Recorder.done)
 
 
 func _drop_flight() -> void:
@@ -541,6 +599,9 @@ func _device(kind: String) -> void:
 
 
 func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_EXIT_TREE: Recorder.away(true)
+		NOTIFICATION_APPLICATION_RESUMED: Recorder.away(false)
 	match what:
 		NOTIFICATION_WM_GO_BACK_REQUEST: _back()
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:

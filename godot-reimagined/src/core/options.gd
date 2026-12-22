@@ -13,6 +13,7 @@ const DEFAULTS := {
 	"last_slot": -1, "tips_seen": {}}
 
 const SCALES := [0.70, 0.90, 1.0]        ## 3D resolution of each preset
+const PHONE_SCALES := [0.70, 1.0, 1.0]
 var data := DEFAULTS.duplicate(true)
 var _save_t := -1.0
 var _view := 1.0                       ## see Pace
@@ -20,6 +21,7 @@ var _view := 1.0                       ## see Pace
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Recorder.begin(str(ProjectSettings.get_setting("application/config/version")))
 	load_file()
 	apply()
 
@@ -40,7 +42,8 @@ func get_v(key: String) -> Variant:
 
 
 func set_v(key: String, value: Variant) -> void:
-	if data.get(key) == value:
+	if key == "quality" and Recorder.safe > 0: Recorder.set_safe(0)        # the player's choice ends Safe Mode
+	elif data.get(key) == value:
 		return
 	data[key] = value
 	_save_t = 0.6
@@ -69,6 +72,7 @@ func save_file() -> void:
 
 ## Quality actually in use. Until the player chooses, phones start on medium.
 func quality() -> int:
+	if Recorder.safe > 0: return 0
 	var q := int(data["quality"])
 	if q < 0:
 		return 1 if OS.has_feature("mobile") else 2
@@ -80,9 +84,7 @@ func apply() -> void:
 	Sound.volumes(float(data["master"]) if on else 0.0, float(data["music"]), float(data["effects"]))
 	Engine.max_fps = int(data["fps"])
 	var q := quality()
-	var root := get_tree().root
-	root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
-	root.scaling_3d_scale = SCALES[q] * _view
+	_picture()
 	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 3072][q], true)
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW][q])
 	if OS.has_feature("android"):
@@ -95,7 +97,27 @@ func apply() -> void:
 			DisplayServer.window_set_mode(want)
 
 
+## 3D resolution of the preset in use.
+func scale() -> float:
+	return (PHONE_SCALES if OS.has_feature("mobile") else SCALES)[quality()]
+
+
+## Edge smoothing of the preset in use. Phones smooth only on High: see _picture.
+func edges() -> Viewport.MSAA:
+	if OS.has_feature("mobile"): return [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X][quality()]
+	return [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][quality()]
+
+
+## On Android, Godot 4.7 loses graphics memory in every frame that is both smoothed and drawn
+## smaller than the screen (godotengine/godot issues 124258 and 126228), so never both there.
+func _picture() -> void:
+	var root := get_tree().root
+	var k := scale() * _view
+	root.msaa_3d = Viewport.MSAA_DISABLED if OS.has_feature("mobile") and k < 1.0 else edges()
+	root.scaling_3d_scale = k
+
+
 ## Set by Pace: draws the 3D picture smaller than the preset asks for.
 func view_scale(k: float) -> void:
 	_view = k
-	get_tree().root.scaling_3d_scale = SCALES[quality()] * k
+	_picture()

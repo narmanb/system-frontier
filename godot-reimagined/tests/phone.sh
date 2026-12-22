@@ -1,29 +1,58 @@
 #!/bin/bash
-# Installs the app on the connected Android device or emulator, starts it, taps through the start
-# and fails if it dies. Leaves pictures and the system log in logs/.
+# Installs the app on the connected Android device or emulator, starts it, watches it for a
+# minute and fails if it dies. Then makes it fall on purpose, to see whether the next start
+# tells why. Leaves pictures and the system log in logs/. With PRINT=1 small copies of the
+# pictures go into the output as base64.
 #   tests/phone.sh [apk]
 APK=${1:-build/android/SystemFrontierReimagined.apk}
 P=io.github.narmanb.systemfrontier.reimagined
 ADB=${ANDROID_HOME:+$ANDROID_HOME/platform-tools/}adb
 mkdir -p logs
-$ADB install -r "$APK" | tail -1 || exit 1
-A=$($ADB shell cmd package resolve-activity --brief $P | tail -1 | tr -d '\r')
-$ADB logcat -c
-$ADB shell settings put global window_animation_scale 0
-$ADB shell am start -W -n "$A"
-sleep 2
-FIRST=$($ADB shell pidof $P | tr -d '\r')
 bad=0
-for t in 04 08 12 20 30 45 60; do
-  now=$(($(date +%s) - ${T0:=$(date +%s)}))
-  [ $now -lt $((10#$t)) ] && sleep $((10#$t - now))
-  $ADB exec-out screencap -p > logs/start_$t.png
-  PID=$($ADB shell pidof $P | tr -d '\r')
-  echo "after ${t}s: pid ${PID:-none}, $($ADB shell dumpsys meminfo $P 2>/dev/null | grep -E 'TOTAL PSS|TOTAL RSS' | head -1 | tr -s ' ')"
-  if [ -z "$PID" ] || [ "$PID" != "$FIRST" ]; then bad=1; break; fi
+
+shot() {
+  $ADB exec-out screencap -p > "logs/$1.png"
+  [ -n "$PRINT" ] && command -v convert > /dev/null && echo "PICTURE $1 $(convert "logs/$1.png" -resize 900x -quality 60 jpg:- | base64 -w0)"
+}
+pid() { $ADB shell pidof $P | tr -d '\r'; }
+story() { $ADB logcat -d > "logs/$1.txt"; grep -E " godot +:|Fatal signal|DEBUG +:|FATAL EXCEPTION|AndroidRuntime|has died" "logs/$1.txt" | cut -c1-240 | tail -"$2"; }
+begin() { $ADB logcat -c; $ADB shell am start -W -n "$A" "$@" | grep -E "Status|Error|TotalTime"; }
+
+$ADB install -r "$APK" | tail -1
+A=$($ADB shell cmd package resolve-activity --brief $P | tail -1 | tr -d '\r')
+$ADB shell settings put secure immersive_mode_confirmations confirmed
+echo "== a plain start on Android $($ADB shell getprop ro.build.version.release | tr -d '\r')"
+begin
+sleep 1
+FIRST=$(pid)
+T0=$(date +%s)
+for t in 3 8 14 22 35 50; do
+  left=$((t - $(date +%s) + T0))
+  [ $left -gt 0 ] && sleep $left
+  shot start_$t
+  now=$(pid)
+  echo "after ${t} s: pid ${now:-none}, $($ADB shell dumpsys meminfo $P 2>/dev/null | grep -m1 -E 'TOTAL PSS' | tr -s ' ')"
+  if [ -z "$now" ] || [ "$now" != "$FIRST" ]; then bad=1; echo "THE APP DIED"; break; fi
 done
-$ADB logcat -d > logs/logcat.txt
-grep -E " godot |Fatal signal|DEBUG  |FATAL EXCEPTION|AndroidRuntime|lowmemorykiller.*$P|has died" logs/logcat.txt | cut -c1-260 | head -150 > logs/story.txt
-tail -90 logs/story.txt
-[ $bad = 0 ] && echo "PHONE OK" || echo "PHONE FAILED: the app died"
+story plain 70
+if ! grep -q "start: done" logs/plain.txt; then bad=1; echo "THE START NEVER FINISHED"; fi
+
+[ -n "$PLAIN" ] && exit $bad
+
+echo "== a start that falls on purpose, and the one after it"
+$ADB shell am force-stop $P
+sleep 1
+begin --esa command_line_params "'--fall=drawing: sky'"
+for i in $(seq 20); do sleep 1; [ -z "$(pid)" ] && break; done
+[ -n "$(pid)" ] && { bad=1; echo "IT DID NOT FALL"; }
+story fall 12
+sleep 4
+$ADB shell am force-stop $P
+begin
+sleep 9
+shot told
+story told 40
+grep -q "Last step: drawing: sky" logs/told.txt || { bad=1; echo "THE NEXT START DID NOT NAME THE STEP"; }
+grep -q "Android says" logs/told.txt || { bad=1; echo "ANDROID'S RECORD WAS NOT READ"; }
+[ $bad = 0 ] && echo "PHONE OK" || echo "PHONE FAILED"
 exit $bad

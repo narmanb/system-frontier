@@ -14,7 +14,7 @@ static func light(parent: Node3D, biome: Dictionary) -> Dictionary:
 	sun.basis = Basis.looking_at(dir, Vector3.UP)
 	sun.light_color = Color(str(biome["sun"]))
 	sun.light_energy = float(biome["sun_energy"]) * 0.74
-	sun.shadow_enabled = true
+	sun.shadow_enabled = Recorder.safe < 2
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 52.0
 	sun.directional_shadow_fade_start = 1.0

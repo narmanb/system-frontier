@@ -112,6 +112,21 @@ func raise() -> void:
 	_place_camera(1.0)
 
 
+## The set, piece by piece, in the order a careful start should try it: [what, node].
+func pieces() -> Array:
+	var out := [["sky", _sky], ["light and shadows", _lit["sun"]]]
+	var plain := 0
+	for n in get_children():
+		if not n is VisualInstance3D and not n is Node3D: continue
+		if n in [_sky, _lit["sun"], cam, title]: continue
+		plain += 1
+		out.append(["map piece %d" % plain, n])
+	for i in bodies.size():
+		for row in out:
+			if row[1] == bodies[i]["node"]: row[0] = "place %d, %s" % [i + 1, bodies[i]["kind"]]
+	return out
+
+
 # ------------------------------------------------------------------ the set
 
 func _make_sun() -> void:
