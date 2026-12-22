@@ -276,7 +276,7 @@ jobs:
           (yes || true) | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "$IMG" emulator platform-tools > logs/sdk.log 2>&1 || tail -5 logs/sdk.log
           echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n phone -k "$IMG" -d pixel_7 --force
           "$SDK/emulator/emulator" -list-avds
-          nohup "$SDK/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 -cores 4 > logs/emulator.log 2>&1 &
+          nohup "$SDK/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swangle_indirect -memory 4096 -cores 4 > logs/emulator.log 2>&1 &
           EMU=$!
           ADB="$SDK/platform-tools/adb"
           for i in $(seq 100); do

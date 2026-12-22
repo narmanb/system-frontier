@@ -81,5 +81,9 @@ shot told
 story told 40
 grep -q "Last step: drawing: sky" logs/told.txt || { bad=1; echo "THE NEXT START DID NOT NAME THE STEP"; }
 grep -q "Android says" logs/told.txt || { bad=1; echo "ANDROID'S RECORD WAS NOT READ"; }
+for f in plain flight told; do
+  n=$(grep -c "exceed GL_MAX\|unable to bind shader\|instance variables" logs/$f.txt)
+  echo "$f: $n shader complaints"
+done
 [ $bad = 0 ] && echo "PHONE OK" || echo "PHONE FAILED"
 exit $bad

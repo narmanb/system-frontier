@@ -1,6 +1,6 @@
 # Test record
 
-What was tested, how to repeat it, and what nobody has checked yet. Last full run: 21 December 2026.
+What was tested, how to repeat it, and what nobody has checked yet. Last full run: 22 December 2026, version 1.0.1.
 
 **Test machine:** a cloud Linux container with 4 virtual cores (Intel Xeon, 2.1 GHz), Godot 4.7.2-stable. It has no graphics chip: pictures are drawn by the processor (Mesa llvmpipe, OpenGL 4.5, Compatibility renderer). GitHub's build machine repeats the automated tests for every push.
 
@@ -17,16 +17,31 @@ What was tested, how to repeat it, and what nobody has checked yet. Last full ru
 | Keyboard, mouse, gamepad | Every binding in the README works with simulated events. |
 | Saves | Saving, reloading, missing, damaged and newer files are tested. |
 | Performance | Processor time measured, see below. No measurement on a graphics chip. |
-| Exports | Android and Windows builds are made on every push. Neither has been installed or started. |
+| Exports | Android and Windows builds are made on every push. The Android app is started on an emulated phone each time, see below. The Windows build has never been started. |
 
 ## Not verified
 
-- **No real device.** The Android and Windows builds have been made and inspected, but never installed on a phone, handheld or Windows PC.
+- **No good run on a real device.** Version 1.0.0 was installed on one phone, a player's, and closed itself right after "Starting System Frontier...". Version 1.0.1 has not been reported on yet. The Windows build has never been started.
 - **No real frame rate.** The times below are processor times on the test machine. How fast a phone's graphics chip draws the picture is unknown.
 - **No ears, no hands.** Nobody has listened to the sounds and music in play, felt the vibration, or held a real gamepad. Touch and buttons were tested with simulated events.
 - **No human player.** Difficulty was tuned with bots. They know the rules and react quickly.
 
 The checklist at the end covers these points.
+
+## The crash of version 1.0.0
+
+On that phone the program ended when the first 3D scene was drawn. There is no log from the phone, so the cause is a conclusion, not a proof:
+
+- **Most likely: too many objects with shader settings of their own.** Godot 4.7's Compatibility renderer declares 256 entries for *instance uniforms* in its shaders and gives each object 16 of them, so only 16 objects fit. The title scene had dozens. Every further one read past the end. Desktop drivers forgive that, a phone's driver need not. Now each such object has a material of its own (`Skins.tune`).
+- **Also removed: smoothing together with a lower 3D resolution.** On Android, Godot 4.7 loses graphics memory in every such frame (issues 124258 and 126228), and Medium, the standard on phones, used both.
+
+In case that was not all, the program now records its start:
+
+- `src/core/recorder.gd` writes down each step before trying it. The first scene is drawn piece by piece behind the start-up screen.
+- After a failed start, a blue page names the last step and shows what Android recorded about the crash, with the library and function. Then the game starts in Safe Mode: first low detail, then without shadows, then with the engine's plain materials.
+- `test_recorder` and `test_crash_record` cover the bookkeeping and the reading of Android's record, damaged ones included.
+
+`tests/phone.sh` installs the app on a connected phone or emulator, watches it start, begins a campaign and a flight, then makes it crash on purpose and checks that the next start tells why. GitHub runs it for every push on an emulated Android 15 phone. That covers Android itself, but not the graphics driver of a real phone.
 
 ## Automated tests
 
@@ -45,7 +60,7 @@ python3 tools/originality.py
 | Test | What it proves | Last result |
 |---|---|---|
 | `check_scripts` | Every script loads | 98 scripts, 0 bad |
-| `unit.gd` | Ship formula against 31 reference ships of the original, prices, rewards, saves, the law, every number called "preserved" in the parity report | 2,702 checks, 0 failed |
+| `unit.gd` | Ship formula against 31 reference ships of the original, prices, rewards, saves, the law, every number called "preserved" in the parity report, the start recorder | 2,723 checks, 0 failed |
 | Self-test (`--smoke`) | Starts the real program. Opens every window at four screen shapes from 960 × 720 to 1760 × 720, checks that it fits and that a D-pad reaches every control in it. Goes from the desktop into a flight and back with simulated gamepad events alone. Tries every key, mouse button and gamepad button of the README in a flight, and three fingers at once. Launches all twelve sectors, loses one, abandons one, saves, reloads, plays the Recycle Bin and a test flight | 441 checks, 0 failed |
 | `playtest.gd` | A bot flies every mission type through the real rules | 20 of 20 missions won; endless mode reached wave 10 in seven minutes, twice |
 | `campaign_run.gd` | A bot plays whole campaigns, spending what it earns | 4 of 4 finished (table below) |
@@ -120,7 +135,7 @@ godot --path . --resolution 1600x720 --fixed-fps 30 res://tools/ui_shot.tscn -- 
 ## Checklist for a real device
 
 1. Install the APK. The icon shows a red paper ship. The original game is still there and unchanged.
-2. Start it. The desktop fills the screen in landscape, and nothing hides under the camera hole or the rounded corners.
+2. Start it. If a blue page appears, take a picture of it. The desktop fills the screen in landscape, and nothing hides under the camera hole or the rounded corners.
 3. New campaign, SYSTEM, first sector. Steer with the left thumb while firing with the right one. All three buttons are easy to reach.
 4. Press Home during a flight, then come back. The Launch menu is open and the game is paused.
 5. Android's Back closes windows one by one and never ends the game without asking.

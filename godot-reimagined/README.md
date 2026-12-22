@@ -126,7 +126,7 @@ GitHub does the same after every push to the branch `opus-56-godot-reimagined`: 
 
 ## Known limits
 
-- It has not run on a real phone, handheld or Windows PC yet. The Android and Windows builds are finished files; the tests ran on Linux.
+- Version 1.0.0 closed itself at the end of the start-up screen on the first real phone that tried it. Version 1.0.1 removes the likely cause and starts on an emulated Android phone, but has not been confirmed on a real one yet. The Windows build has never been started.
 - Landscape only.
 - Saves and ships of the original game cannot be imported.
 - The original's pixel ship editor is replaced by a workshop with frames, modules and paint.
