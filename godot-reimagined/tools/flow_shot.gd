@@ -21,6 +21,7 @@ func _ready() -> void:
 		var v: PackedStringArray = str(opt["inset"]).split(",")
 		Look.test_inset = Vector4(float(v[0]), float(v[1]), float(v[2]), float(v[3]))
 	Controls.device = opt["device"]
+	Options.data["flying"] = opt.get("flying", "thrusters")
 	Recorder.safe = int(opt.get("safe", "0"))          # runs side by side share one start record and take each other for falls
 	Vault.folder = "user://shots_%d/" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(Vault.folder)
@@ -59,6 +60,14 @@ func _run() -> void:
 	while main.state == Main.BOOT or main.curtain.shut > 0.0: await get_tree().process_frame
 	for s in _steps:
 		match str(s[0]):
+			"crash":                                          # crash:speed throws the ship at a rock, crash:0 only sets the scene
+				var p := main.flight.sim.player
+				main.flight.autopilot = false
+				Controls.touch["thrust"] = true
+				p.a = -0.9
+				p.vel = Vector2(float(s[1]), 0)
+				var h := main.flight.sim.add_hazard("rock", p.pos + Vector2(float(s[1]) * float(s[2]), 12), 42.0)
+				h.vel = Vector2.ZERO
 			"wait": await _frames(int(s[1]))
 			"shot":
 				RenderingServer.render_loop_enabled = true

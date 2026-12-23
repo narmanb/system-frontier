@@ -38,11 +38,12 @@ The game shows the right hints for whatever you last touched.
 
 | | Touch | Gamepad | Keyboard and mouse |
 |---|---|---|---|
-| Steer and thrust | Left thumb | Left stick | A, D and W, or arrows |
+| Turn | Left thumb, left and right | Left stick | A and D, or arrows |
+| Thrust | THRUST | A or LT | W, or up |
 | Fly to the pointer | | | Hold right button |
-| Fire | FIRE | RT, A or RB | Space or left button |
+| Fire | FIRE | RT or RB | Space or left button |
 | Paper dart | DART | X or LB | X or Shift |
-| Fold (dash through shots) | FOLD | B or LT | C or F |
+| Fold (dash through shots) | FOLD | B | C or F |
 | Navigator (autopilot) | Compass icon | Y | Q |
 | Call the Tinker (shop) | Launch menu | Right stick click | T |
 | Orders and sector chart | Tap the windows | Back | Tab |
@@ -51,7 +52,9 @@ The game shows the right hints for whatever you last touched.
 | Camera distance | Options | Options | Mouse wheel, + and − |
 | Mute, full screen | Options | Options | M, F11 |
 
-There is no brake: space does not slow you down. Turn round and thrust to stop.
+There is no brake: space does not slow you down. Turn round and thrust to stop. Hit a rock or a ship and you bounce off, spinning; steer against the spin to catch it. On a touch screen, press between THRUST and FIRE to hold both.
+
+**Options → Controls → Flying → Easy** brings back the simple way: point the left thumb or stick where you want to go, and the ship trims the drift and catches spins for you.
 
 Options also has touch button size and opacity, left-handed layout, stick style, aim assist, automatic fire, vibration, screen shake, volume and difficulty.
 
@@ -126,7 +129,7 @@ GitHub does the same after every push to the branch `opus-56-godot-reimagined`: 
 
 ## Known limits
 
-- Tried on one real phone, by a player. Version 1.0.0 closed itself at start-up there; 1.0.1 ran, but the touch controls did nothing until a menu had been opened. Version 1.0.2 fixed that. Version 1.0.3 adds the drawing board and has not been tried on a real phone yet.
+- Tried on one real phone, by a player. Version 1.0.0 closed itself at start-up there; 1.0.1 ran, but the touch controls did nothing until a menu had been opened. Version 1.0.2 fixed that. Version 1.0.3 added the drawing board. Version 1.1.0 has new, faster flying with thrusters, bounces and spins, and has not been tried on a real phone yet.
 - Landscape only.
 - Saves and ships of the original game cannot be imported.
 - The original's pixel ship editor is now a drawing board whose drawings are folded into 3D ships. Drawings from the original cannot be imported.

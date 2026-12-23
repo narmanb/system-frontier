@@ -10,7 +10,9 @@ static func make(close: Callable, first := 0) -> Win:
 	tabs.theme = Look.theme()
 	w.body.add_child(tabs)
 	tabs.add_child(_text("Flying", [
-		["compass", "Space does not slow you down", "Release the engine and you keep drifting. Turn round and thrust to stop. A better stabiliser trims the drift for you."],
+		["compass", "Space does not slow you down", "There are no brakes. The nose can point anywhere while you drift on. To stop or turn, swing round and thrust the other way."],
+		["burst", "Knocks and spins", "Hit a rock or a ship and you bounce off, spinning. Steer against the spin to catch it. A better stabiliser catches it faster."],
+		["ship", "Rather easy?", "Options, Controls, Flying: Easy. Point where you want to go, and the ship trims the drift and catches spins for you."],
 		["fuel", "Fuel is thrust", "Every second of engine burns fuel. Collect blue canisters. With an empty tank you still limp along."],
 		["fold", "Fold to dash", "Space is a sheet of paper, and your ship can fold it. A fold jumps you forward and passes through shots."],
 		["gate", "The way out", "When the orders are done the fold gate opens. Follow the gold arrow and fly into it."],
@@ -63,7 +65,7 @@ static func _keys() -> Control:
 	g.add_theme_constant_override("h_separation", 22)
 	g.add_theme_constant_override("v_separation", 10)
 	(p[1] as Control).add_child(g)
-	for r in [["", "Touch", "Gamepad", "Keyboard"], ["Steer and thrust", "Left thumb", "Left stick", "A D W, or arrows"], ["Fly to pointer", "", "", "Hold right mouse"], ["Fire", "FIRE", "RT, A or RB", "Space, left mouse"], ["Dart", "DART", "X or LB", "X or Shift"], ["Fold dash", "FOLD", "B or LT", "C or F"],
+	for r in [["", "Touch", "Gamepad", "Keyboard"], ["Turn", "Left thumb", "Left stick", "A D, or arrows"], ["Thrust", "THRUST", "A or LT", "W, or up"], ["Fly to pointer", "", "", "Hold right mouse"], ["Fire", "FIRE", "RT or RB", "Space, left mouse"], ["Dart", "DART", "X or LB", "X or Shift"], ["Fold dash", "FOLD", "B", "C or F"],
 			["Navigator (autopilot)", "Compass icon", "Y", "Q"], ["Call the Tinker", "Launch menu", "Right stick click", "T"], ["Orders and sector chart", "Tap the windows", "Back", "Tab"], ["Launch menu (pause)", "Launch", "Start", "Esc or P"], ["Menus", "Tap", "A, B, LB and RB", "Enter, Esc, Page keys"], ["Camera distance", "Options", "Options", "Mouse wheel, + and -"], ["Mute, full screen", "Speaker icon", "", "M, F11"]]:
 		for i in 4:
 			var l := Look.label(r[i], 22, Look.INK if i > 0 else Look.NAVY, i == 0 or r[0] == "")

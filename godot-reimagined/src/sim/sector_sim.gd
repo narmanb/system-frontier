@@ -97,6 +97,15 @@ func setup(config: Dictionary) -> void:
 	_arrive_t = rnd(14.0, 22.0)
 
 
+# The workshop figures are the original's. These turn them into the pace of this game.
+const SPEED := 2.3
+const PUSH := 2.0
+const NIMBLE := 1.25
+const FOE_SPEED := 1.45
+const FOE_PUSH := 1.6
+const SPIN_MOST := 14.0
+
+
 func _make_player(c: Dictionary) -> Craft:
 	var perf: Dictionary = c["perf"]
 	var p := Craft.new()
@@ -112,9 +121,9 @@ func _make_player(c: Dictionary) -> Craft:
 	p.hull = p.max_hull
 	p.max_fuel = perf["max_fuel"]
 	p.fuel = p.max_fuel
-	p.max_speed = perf["max_speed"]
-	p.accel = perf["accel"]
-	p.turn = perf["turn"]
+	p.max_speed = perf["max_speed"] * SPEED
+	p.accel = perf["accel"] * PUSH
+	p.turn = perf["turn"] * NIMBLE
 	p.burn = perf["burn"]
 	p.coast_drag = perf["coast_drag"]
 	p.damage = perf["damage"]
@@ -157,7 +166,7 @@ func _populate() -> void:
 		hz = threat / 2
 	for i in hz:
 		add_hazard("sentry" if rng.randf() < 0.55 else "cloud", _far_from([player.pos, gate_pos], 420.0))
-	var rocks := (3 + threat if is_space else 1 + threat / 2)
+	var rocks := (7 + threat * 2 if is_space else 1 + threat / 2)
 	if kind == "race":
 		rocks = 0
 	for i in rocks:
@@ -377,7 +386,7 @@ func add_hazard(what: String, at: Vector2, r := 0.0) -> SimThings.Hazard:
 	h.born = t
 	match what:
 		"rock":
-			h.r = r if r > 0.0 else rnd(30, 44)
+			h.r = r if r > 0.0 else rnd(30, 54)
 			h.hp = h.r * 1.4
 			h.vel = Vector2.from_angle(h.a) * rnd(18, 42) * (1.6 if r > 0.0 else 1.0)
 		"mine":
@@ -423,8 +432,8 @@ func spawn_npc(arch: String, team: String, at: Vector2, angry: bool) -> Craft:
 	s.hull = s.max_hull
 	s.damage = float(d["damage"]) + threat * 0.35
 	s.cycle = clampf(float(d["cycle"]), 0.5, 1.2)
-	s.accel = float(d["accel"]) + threat * 3.0
-	s.max_speed = float(d["speed"]) + threat * 4.0
+	s.accel = (float(d["accel"]) + threat * 3.0) * FOE_PUSH
+	s.max_speed = (float(d["speed"]) + threat * 4.0) * FOE_SPEED
 	s.turn = float(d["turn"])
 	s.name = _pilot_name(team)
 	s.mind = str(d["mind"]) if angry else "collector"
@@ -620,15 +629,19 @@ func _fly_player(dt: float, inp: PilotInput) -> void:
 		else:
 			rate = clampf(inp.turn, -1.0, 1.0) * p.turn
 		push = clampf(inp.thrust, 0.0, 1.0)
-	p.orbit_v = lerpf(p.orbit_v, rate, 1.0 - exp(-dt * 20.0))      # spool: no instant spin
-	p.a = wrapf(p.a + p.orbit_v * dt, -PI, PI)
+	_tumble(p, rate, inp, dt)
+	p.orbit_v = lerpf(p.orbit_v, rate, 1.0 - exp(-dt * (11.0 if inp.thrusters else 20.0)))      # spool: no instant turn
+	p.a = wrapf(p.a + (p.orbit_v + p.spin) * dt, -PI, PI)
 	p.bank = lerpf(p.bank, p.orbit_v / p.turn, 1.0 - exp(-dt * 7.0))
 	var f := p.facing()
 	if push > 0.05:
+		var was := p.vel.length()
 		p.vel += f * p.accel * push * (1.0 if p.fuel > 0.0 else 0.24) * dt
+		p.vel = p.vel.limit_length(maxf(was, p.max_speed))       # the engine bends the course at top speed, but adds nothing
 		p.fuel = maxf(0.0, p.fuel - p.burn * push * dt)
-		var slip := p.vel - f * p.vel.dot(f)
-		p.vel -= slip * (1.0 - exp(-dt * (0.30 + p.skill * 0.05)))   # stabiliser trims sideways drift
+		if not inp.thrusters:
+			var slip := p.vel - f * p.vel.dot(f)
+			p.vel -= slip * (1.0 - exp(-dt * (0.90 + p.skill * 0.08)))   # Easy trims sideways drift
 		p.quiet = 0.0
 	else:
 		p.vel *= pow(p.coast_drag, dt * 60.0)
@@ -637,10 +650,10 @@ func _fly_player(dt: float, inp: PilotInput) -> void:
 		p.fold_t -= dt
 		_fold_hits(p)
 	elif inp.fold and p.fold_cd <= 0.0 and p.stun <= 0.0 and p.fuel >= 2.0:
-		_fold(p, inp.aim if is_finite(inp.aim) else p.a)
+		_fold(p, inp.aim if is_finite(inp.aim) else p.a, inp.thrusters)
 	var sp := p.vel.length()
 	if sp > p.max_speed and p.fold_t <= 0.0:
-		p.vel *= lerpf(1.0, p.max_speed / sp, 1.0 - exp(-dt * 4.5))
+		p.vel *= lerpf(1.0, p.max_speed / sp, 1.0 - exp(-dt * 1.6))
 	p.pos = wrapped(p.pos + p.vel * dt)
 	stats["top_speed"] = maxf(stats["top_speed"], sp)
 	# systems
@@ -657,11 +670,45 @@ func _fly_player(dt: float, inp: PilotInput) -> void:
 		_fire_dart()
 
 
-func _fold(p: Craft, heading: float) -> void:
+## A knock leaves the ship turning. Steering against it catches it; the stabiliser helps.
+func _tumble(p: Craft, rate: float, inp: PilotInput, dt: float) -> void:
+	if p.spin == 0.0:
+		return
+	var catch := p.turn * (2.3 + p.skill * 0.10)
+	if not inp.thrusters: catch *= 2.5
+	elif not is_finite(inp.aim): catch *= clampf(-rate * signf(p.spin) / p.turn, 0.0, 1.0)
+	p.spin = move_toward(p.spin, 0.0, catch * dt)
+	p.spin *= exp(-dt * (0.45 if absf(p.spin) > 1.5 else 3.0))
+	if absf(p.spin) < 0.05: p.spin = 0.0
+
+
+## The player hits something solid. `n` points from it to the ship, `share` is how much of the
+## blow the ship takes. Returns how fast they met, or 0 when they were already parting.
+func bounce(n: Vector2, other: Vector2, share: float) -> float:
+	var p := player
+	var rel := p.vel - other
+	var into := -rel.dot(n)
+	if into <= 0.0:
+		return 0.0
+	p.vel += n * into * 1.82 * share
+	if into > 50.0:
+		var side := n.cross(rel)
+		var way := signf(side) if absf(side) > 20.0 else (1.0 if rng.randf() < 0.5 else -1.0)
+		p.spin = clampf(p.spin + way * (into * 0.014 + absf(side) * 0.006) * lerpf(0.5, 1.0, share), -SPIN_MOST, SPIN_MOST)
+	return into
+
+
+func _fold(p: Craft, heading: float, keep := true) -> void:
 	p.a = heading
 	p.orbit_v = 0.0
 	var dir := p.facing()
-	p.vel = dir * (maxf(p.vel.dot(dir), p.max_speed * 0.6) + 300.0)
+	if keep:
+		p.vel += dir * p.max_speed * 0.75                # a kick, not a new course: the drift stays
+		p.spin *= 0.4
+	else:
+		p.vel = dir * (maxf(p.vel.dot(dir), p.max_speed * 0.6) + 300.0)
+		p.spin = 0.0
+	p.vel = p.vel.limit_length(p.max_speed * 1.75)
 	p.fold_t = FOLD_TIME
 	p.fold_cd = FOLD_COOLDOWN * float(perks.get("fold", 1.0))
 	p.invuln = maxf(p.invuln, FOLD_TIME * 0.85)
@@ -925,7 +972,7 @@ func npc_fire(s: Craft, at: Vector2, style := "") -> bool:
 	var f: Dictionary = Book.factions().get(s.team, {}).get("fire", {"n": 1, "spread": 0, "speed": 1.0, "dmg": 1.0, "shot": "scrap"})
 	var n := int(f["n"])
 	var raw := s.damage
-	var speed := 310.0 * float(f["speed"])
+	var speed := 430.0 * float(f["speed"])
 	var look := str(f["shot"])
 	var wait := rnd(1.25, 2.05)
 	match style:
@@ -944,7 +991,7 @@ func npc_fire(s: Craft, at: Vector2, style := "") -> bool:
 		b.color = s.color
 		b.pos = wrapped(s.pos + Vector2.from_angle(ang) * (s.r + 4.0))
 		b.vel = Vector2.from_angle(ang) * speed + s.vel * 0.25
-		b.life = 2.2 / maxf(0.7, float(f["speed"]))
+		b.life = 1.8 / maxf(0.7, float(f["speed"]))
 		b.team = s.team
 		b.owner = s
 		b.damage = raw * float(f["dmg"]) * difficulty * (1.0 if n == 1 else 1.0)
@@ -1104,7 +1151,8 @@ func _mine_blast(h: SimThings.Hazard) -> void:
 	tell("burst", {"pos": h.pos, "r": REACH, "kind": "mine"})
 	if dist(h.pos, player.pos) < REACH + player.r:
 		hurt_player(12.0 + threat * 2.0, h.pos, "mine")
-		player.vel += to(h.pos, player.pos).normalized() * 140.0
+		player.vel += to(h.pos, player.pos).normalized() * 320.0
+		player.spin = clampf(player.spin + (6.0 if rng.randf() < 0.5 else -6.0), -SPIN_MOST, SPIN_MOST)
 	for s in ships:
 		if not s.dead and dist(h.pos, s.pos) < REACH + s.r:
 			hurt_ship(s, 30.0, null, s.pos)
@@ -1202,10 +1250,9 @@ func _take_file(f: LooseFile) -> void:
 	var name := str(f.get_meta("name"))
 	if f.blotted:
 		player.vel += Vector2(rnd(-150, 150), rnd(-150, 150))
-		player.a = wrapf(player.a + PI, -PI, PI)
-		player.stun = 0.55
+		player.spin = clampf(player.spin + (7.0 if rng.randf() < 0.5 else -7.0), -SPIN_MOST, SPIN_MOST)
 		tell("file", {"pos": f.pos, "kind": f.kind, "value": 0, "blotted": true, "name": name})
-		note("%s was blotted! Controls scrambled." % name, "blot", 3.0)
+		note("%s was blotted! It sent you spinning." % name, "blot", 3.0)
 	else:
 		var got := roundi(f.value * player.salvage)
 		earn(got, "files")
@@ -1283,14 +1330,19 @@ func _move_hazards(dt: float) -> void:
 						note("Ink cloud: fuel is draining!", "blot", 1.8)
 			"rock":
 				h.a += h.spin * dt
+				if h.vel.length() > 60.0: h.vel *= exp(-dt * 0.4)
 				h.pos = wrapped(h.pos + h.vel * dt)
-				if far < h.r + p.r and h.bump <= 0.0 and not p.dead and p.fold_t <= 0.0:
-					h.bump = 0.9
-					var knock: float = (p.vel - h.vel).length()
-					hurt_player((8.0 + threat * 2.0) * clampf(knock / 180.0, 0.35, 1.3), h.pos, "rock")
-					p.vel += d.normalized() * 90.0
-					h.vel -= d.normalized() * 26.0
-					tell("bump", {"pos": h.pos + d * 0.5})
+				if far < h.r + p.r and not p.dead and p.fold_t <= 0.0:
+					var n := d / far if far > 0.1 else Vector2.RIGHT
+					var share: float = h.r * h.r * 1.6 / (h.r * h.r * 1.6 + p.r * p.r)
+					var into := bounce(n, h.vel, share)
+					h.vel -= n * into * 1.82 * (1.0 - share)
+					h.spin = clampf(h.spin + into * rnd(-0.006, 0.006), -4.0, 4.0)
+					p.pos = wrapped(h.pos + n * (h.r + p.r + 0.5))
+					if into > 25.0 and h.bump <= 0.0:
+						h.bump = 0.35
+						hurt_player((8.0 + threat * 2.0) * clampf(into / 480.0, 0.10, 1.2), h.pos, "rock")
+						tell("bump", {"pos": h.pos + n * h.r, "n": into})
 			"mine":
 				h.a += h.spin * dt
 				h.pos = wrapped(h.pos + h.vel * dt)

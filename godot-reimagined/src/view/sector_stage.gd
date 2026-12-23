@@ -100,8 +100,8 @@ func _plan_cosmos(clearings: Array) -> Dictionary:
 	for i in int(120 * belt):
 		var a := a0 + rng.randf_range(-1.7, 1.7)
 		var d := rng.randf_range(17.0, 27.0) + rng.randfn() * 1.2
-		var y := rng.randf_range(-12.0, -3.4)
-		var s := pow(rng.randf(), 2.4) * 1.05 + 0.13
+		var y := rng.randf_range(-13.0, -6.5)          # well below the ships: bright rocks up here are solid
+		var s := pow(rng.randf(), 2.4) * 0.62 + 0.12
 		plan["rocks"].append([Vector3(main_at.x + cos(a) * d * 1.25, y, main_at.z + sin(a) * d), s, rng.randf_range(0.05, 0.5) / (0.4 + s), rng.randf(), rng.randi() % 3])
 	for i in int(26 * float([0.5, 0.8, 1.0][detail])):
 		plan["stars"].append([Vector3(rng.randf() * _extent.x, rng.randf_range(-12.0, -4.0), rng.randf() * _extent.y), rng.randf_range(0.35, 0.9), rng.randf_range(0.2, 0.7), rng.randf()])
@@ -181,7 +181,7 @@ func _raise_cosmos(plan: Dictionary) -> void:
 		if list.is_empty():
 			continue
 		var tint: Array = biome.get("cosmos", {}).get("rock", ["#b7ab9c", "#8f8794", "#d0c3a8"])
-		var mm := _multimesh(ThingKit.rock(v + 1, Color(str(tint[v]))).mesh(null), list.size())
+		var mm := _multimesh(ThingKit.rock(v + 1, Color(str(tint[v])).lerp(Color(str(biome["levels"][1])), 0.72).darkened(0.25)).mesh(null), list.size())
 		for i in list.size():
 			var q: Array = list[i]
 			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * float(q[1])), q[0]))

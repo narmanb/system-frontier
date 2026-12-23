@@ -290,6 +290,75 @@ func test_workshop_ships() -> void:
 	check(Vault.hangar().size() == 1, "junk is skipped")
 
 
+## Momentum, knocks and spins, and the Easy way out of them.
+func test_flight_feel() -> void:
+	var fresh := func() -> SectorSim:
+		var s := _sim("normal", 1)
+		s.ships.clear()
+		s.hazards.clear()
+		s.pickups.clear()
+		s.files.clear()
+		s.player.a = 0.0
+		s.player.vel = Vector2.ZERO
+		s.player.invuln = 0.0
+		return s
+	var inp := PilotInput.new()
+	var fly := func(s: SectorSim, ticks: int) -> void:
+		for i in ticks: s.step(inp)
+	var s: SectorSim = fresh.call()
+	inp.thrust = 1.0
+	fly.call(s, 240)
+	check(s.player.vel.length() > 500.0, "four seconds of thrust are fast: %d" % s.player.vel.length())
+	# letting go keeps the speed, and turning the nose does not turn the course
+	inp.clear()
+	var v0 := s.player.vel
+	inp.turn = 1.0
+	fly.call(s, 60)
+	check(s.player.vel.length() > v0.length() * 0.9 and absf(v0.angle_to(s.player.vel)) < 0.02, "no brakes and no hidden steering: %s %s" % [v0, s.player.vel])
+	# thrusting across leaves the old speed in place; Easy trims it
+	var kept := []
+	for real in [true, false]:
+		s = fresh.call()
+		s.player.vel = Vector2(0, 400)
+		inp.clear()
+		inp.thrusters = real
+		inp.thrust = 1.0
+		fly.call(s, 60)
+		kept.append(s.player.vel.y)
+	check(kept[0] > 385.0 and kept[1] < 240.0, "drift stays with thrusters, Easy trims it: %s" % [kept])
+	# a rock throws the ship back and leaves it spinning
+	var spins := []
+	for how in 3:                               # 0 hands off, 1 steer against it, 2 Easy
+		s = fresh.call()
+		var h := s.add_hazard("rock", s.player.pos + Vector2(120, 14), 40.0)
+		h.vel = Vector2.ZERO
+		s.player.vel = Vector2(500, 0)
+		inp.clear()
+		inp.thrusters = how != 2
+		var top := 0.0
+		var hull := s.player.hull + s.player.shield
+		for i in 90:
+			inp.turn = -signf(s.player.spin) if how == 1 else 0.0
+			s.step(inp)
+			top = maxf(top, absf(s.player.spin))
+		check(s.player.vel.x < -100.0 and h.vel.x > 20.0, "both are thrown apart: %s %s" % [s.player.vel, h.vel])
+		check(top > 4.0, "the knock spins the ship: %.1f" % top)
+		var paid := hull - s.player.hull - s.player.shield
+		check(paid > 2.0 and paid < 30.0, "a crash hurts but does not kill: %.1f" % paid)
+		check(s.dist(s.player.pos, h.pos) > h.r + s.player.r - 1.0, "nothing sticks inside a rock")
+		spins.append(absf(s.player.spin))
+	check(spins[0] > 1.5 and spins[1] < 0.5 and spins[2] < 0.5, "hands off it goes on, steering or Easy catches it: %s" % [spins])
+	# ships knock each other about too
+	s = fresh.call()
+	var foe := s.spawn_npc("grunt", "Tatterjacks", s.player.pos + Vector2(90, 5), true)
+	foe.vel = Vector2.ZERO
+	s.player.vel = Vector2(550, 0)
+	inp.clear()
+	fly.call(s, 12)
+	check(foe.vel.x > 150.0 and foe.stun > 0.0 and absf(foe.spin) > 1.0 and absf(s.player.spin) > 1.0, "ramming sends both spinning: %s %.1f %.1f" % [foe.vel, foe.spin, s.player.spin])
+	check(s.player.vel.x < 450.0, "and costs speed")
+
+
 func test_drawings() -> void:
 	_wipe()
 	for name_ in Sketch.SHAPES:

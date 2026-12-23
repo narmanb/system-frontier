@@ -11,8 +11,8 @@ This is a new game built on the original's rules. It does not claim full parity.
 
 | Status | Rows |
 |---|---|
-| Preserved | 45 |
-| Intentionally changed | 38 |
+| Preserved | 44 |
+| Intentionally changed | 39 |
 | Partially implemented | 5 |
 | Not implemented | 4 |
 | Not applicable or uncertain | 2 |
@@ -27,7 +27,7 @@ New names for old things: Avengers → Menders, Pirates → Tatterjacks, Predato
 | Modules, and a default for unknown ones | Preserved | Same five slots with the same mass, power and effect numbers. Names are new. | `data/engineering.json` → `data/engineering.json` | unit: formula_matches_original, workshop_ships |
 | Performance formula and reactor overload | Preserved | Same formula | `ship_performance.gd` → `src/sim/blueprint.gd` | unit: formula_matches_original (31 ships computed by the original give the same numbers) |
 | Campaign upgrades and components | Preserved | +0.8 per level, price × 1.55 per level, same six components | `campaign.gd` → `src/campaign/campaign.gd` | unit: upgrades_help, shop |
-| Player flight | Intentionally changed | Still inertial: turn, thrust, drift, fuel. The turn spools up instead of starting at once. The stabiliser trims sideways drift while you thrust. Speed above the limit fades instead of being cut. An empty tank leaves 24% thrust, so nobody is stranded. | `sim_world.gd: _update_player` → `src/sim/sector_sim.gd: _fly_player` | unit: heat_fuel_fold; playtest |
+| Player flight | Intentionally changed | Faster and looser: 2.3 times the top speed, twice the thrust, 1.25 times the turn rate. Thrust never trims drift, and the engine cannot push past the limit. A knock leaves the ship spinning until the pilot steers against it. Easy flying (Options) trims the drift and catches spins. An empty tank leaves 24% thrust. | `sim_world.gd: _update_player` → `src/sim/sector_sim.gd: _fly_player` | unit: flight_feel; self-test |
 | No brake | Preserved | Turn round and thrust to stop | `sim_world.gd` → `sector_sim.gd` | playtest (the bot stops this way) |
 | Shield recharge, cloak, auto-repair after 5 s | Intentionally changed | Same rates. The shield fills 2.2 times faster after four quiet seconds. A fold fades a ship with a Tracing Veil for 1.7 s. | `sim_world.gd` → `sector_sim.gd: _fly_player` | unit: folding_fades_a_veiled_ship |
 | Damage to the player | Preserved | 4 s of safety at the start; a shield soaks up to 85% of a hit | `sim_world.gd: damage_player` → `sector_sim.gd: hurt_player` | unit: kept_damage, kept_start, player_can_be_beaten |
@@ -82,7 +82,7 @@ New names for old things: Avengers → Menders, Pirates → Tatterjacks, Predato
 | Icons to collect | Preserved | Files: worth 10 + 4 × threat, 14% infected, drifting. Infected ones scramble the controls. | `sim_world.gd: spawn_icon` → `sector_sim.gd: add_file, _take_file` | unit: kept_files_and_crime; playtest |
 | Infection | Intentionally changed | New: ink spreads to a nearby file every 18 to 32 s | new → `sector_sim.gd: _spread_blot` | playtest |
 | Fuel cells | Preserved | 3 + threat of them, 30 fuel each. Wrecks also drop fuel, tape, darts and salvage. | `sim_world.gd: spawn_fuel` → `sector_sim.gd: _populate, wreck` | unit: kept_start, kept_damage |
-| Turrets, virus clouds, asteroids | Preserved | Same ranges and damage. Rocks split. On planets, mines take the asteroids' place. | `sim_world.gd: _update_hazards` → `sector_sim.gd: _move_hazards` | playtest |
+| Turrets, virus clouds, asteroids | Intentionally changed | Turrets and clouds as before. There are more rocks; they split, and ships bounce off them, spinning. Damage follows the speed of the blow. On planets, mines take their place. | `sim_world.gd: _update_hazards` → `sector_sim.gd: _move_hazards` | unit: flight_feel; playtest |
 | Collect everything, then leave by the gate | Preserved | File Recovery | `mission_controller.gd` → `src/sim/missions/recovery.gd` | playtest |
 | Rescue | Intentionally changed | Three pods, now towed on a line, with ambushes | → `missions/rescue.gd` | playtest |
 | Repair | Intentionally changed | Three relays, 2.2 s each, with ambushes | → `missions/repair.gd` | playtest |
@@ -139,7 +139,7 @@ New names for old things: Avengers → Menders, Pirates → Tatterjacks, Predato
 | Radar | Partially implemented | Small, large or rolled up. It cannot be dragged to another place. | `radar_window.gd` → `src/ui/radar.gd` | self-test |
 | Tactical map | Preserved | The large sector chart, with names | `tactical_map.gd` → `radar.gd`, `src/ui/hud.gd` | self-test |
 | Windows 95 look | Preserved | Kept as a style and redrawn from scratch: bevels, title bars, taskbar, Explorer | `win95.gd` → `src/ui/bevel_box.gd`, `win.gd`, `look.gd` | self-test (windows fit three screen shapes) |
-| Touch controls | Intentionally changed | One stick and three buttons. Size, opacity, side and steering can be set. | `touch_controls.gd` → `src/ui/touch_pad.gd` | self-test (several fingers at once) |
+| Touch controls | Intentionally changed | A lever that turns, and THRUST, FIRE, DART and FOLD. One thumb can hold THRUST and FIRE together. Easy flying has one stick and three buttons. Size, opacity and side can be set. | `touch_controls.gd` → `src/ui/touch_pad.gd` | self-test (several fingers at once) |
 | Gamepad | Preserved | Every screen works without touch. Touch pads hide while it is used. | `app_state.gd` → `src/core/controls.gd` | seen |
 | Keyboard and mouse | Preserved | Also: fly to the pointer with the right mouse button | `project.godot` → `project.godot`, `src/game/flight.gd` | seen |
 | Zoom in flight | Preserved | Mouse wheel, + and −, or the Camera distance option | `mission.gd` → `flight.gd`, `src/core/options.gd` | seen |

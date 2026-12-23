@@ -166,7 +166,8 @@ static func step(sim: SectorSim, s: Craft, dt: float) -> void:
 			s.grudge = null
 	if s.stun > 0.0:
 		s.stun -= dt
-		s.a += sin(sim.t * 9.0 + s.id) * dt * 1.5
+		s.a = wrapf(s.a + (s.spin + sin(sim.t * 9.0 + s.id) * 1.5) * dt, -PI, PI)
+		s.spin *= exp(-dt * 1.2)
 		s.vel *= pow(0.985, dt * 60.0)
 		s.pos = sim.wrapped(s.pos + s.vel * dt)
 		return
@@ -220,17 +221,22 @@ static func _touch(sim: SectorSim, s: Craft, _dt: float) -> void:
 	var e := sim.to(p.pos, s.pos)
 	if not p.dead and e.length() < s.r + p.r and p.fold_t <= 0.0 and s.mind != "escort":
 		var out := e.normalized() if e.length() > 0.1 else Vector2.RIGHT
-		if sim.t - float(s.get_meta("bump", -9.0)) > 0.5:
+		var give := clampf(s.r * s.r / (s.r * s.r + p.r * p.r), 0.2, 0.95)
+		var into := sim.bounce(-out, s.vel, give)
+		s.pos = sim.wrapped(p.pos + out * (s.r + p.r + 0.5)) if s.boss == "" else s.pos
+		if s.boss != "": p.pos = sim.wrapped(s.pos - out * (s.r + p.r + 0.5))
+		else: s.vel += out * into * 1.82 * (1.0 - give)
+		if into > 25.0 and sim.t - float(s.get_meta("bump", -9.0)) > 0.35:
 			s.set_meta("bump", sim.t)
 			var ram: bool = p.modules.get("defense", "") == "ram"
-			sim.hurt_player((12.0 if s.boss != "" else (2.25 if s.mind in ["collector", "courier", "racer"] else 3.5)) * (0.25 if ram else 1.0), s.pos, "bump")
-			sim.tell("bump", {"pos": p.pos + e * 0.5})
-			if ram and is_hostile(sim, s) and s.boss == "":
-				sim.hurt_ship(s, 9.0 + p.vel.length() * 0.09, p, s.pos)
-		var give := clampf(s.r * s.r / (s.r * s.r + p.r * p.r), 0.2, 0.95)
-		s.pos = sim.wrapped(s.pos + out * 14.0 * (1.0 - give) * 2.0)
-		s.vel += out * 60.0 * (1.0 - give)
-		p.vel -= out * 70.0 * give
+			sim.hurt_player((12.0 if s.boss != "" else (2.25 if s.mind in ["collector", "courier", "racer"] else 3.5)) * clampf(into / 260.0, 0.4, 1.8) * (0.25 if ram else 1.0), s.pos, "bump")
+			sim.tell("bump", {"pos": p.pos + out * p.r, "n": into})
+			if s.boss == "":
+				if into > 130.0:                          # sent spinning, just like you
+					s.spin = (1.0 if out.cross(p.vel) > 0.0 else -1.0) * minf(into * 0.018, 11.0)
+					s.stun = maxf(s.stun, clampf(into / 480.0, 0.3, 1.2))
+				if is_hostile(sim, s):
+					sim.hurt_ship(s, 9.0 + into * 0.06 if ram else into * 0.02, p, s.pos)
 
 
 static func _greet(sim: SectorSim, s: Craft) -> void:

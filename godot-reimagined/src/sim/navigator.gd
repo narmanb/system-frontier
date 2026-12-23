@@ -35,6 +35,7 @@ func drive(sim: SectorSim, inp: PilotInput, dt: float) -> void:
 	else:
 		_brake(sim, inp)
 	_dodge(sim, inp)
+	_clear_rocks(sim, inp)
 	if racing and p.fold_cd <= 0.0 and p.fuel > 40.0 and not goal.is_empty():
 		var d := sim.to(p.pos, goal["pos"])
 		if d.length() > 380.0 and absf(angle_difference(p.a, d.angle())) < 0.16 and absf(angle_difference(p.vel.angle(), d.angle())) < 0.3:
@@ -88,10 +89,12 @@ func _go(sim: SectorSim, inp: PilotInput, goal: Dictionary, through: bool) -> vo
 	if through:
 		# line the next ring up while passing this one
 		var next: Vector2 = goal.get("next", goal["pos"])
-		var line := sim.to(goal["pos"], next).normalized() * 40.0
-		var want := d + line - v * 0.55
+		var on := sim.to(goal["pos"], next).normalized()
+		var bend := absf(angle_difference(d.angle(), on.angle())) / PI
+		var speed := minf(p.max_speed, lerpf(p.max_speed, 170.0, minf(1.0, bend * 1.5)) + far * 0.9)
+		var want := (d + on * 40.0).normalized() * speed - v
 		inp.aim = want.angle()
-		inp.thrust = 1.0 if absf(angle_difference(p.a, inp.aim)) < 0.9 else 0.3
+		inp.thrust = 1.0 if want.length() > 25.0 and absf(angle_difference(p.a, inp.aim)) < 0.8 else 0.0
 		return
 	var stop := v.length_squared() / (2.0 * maxf(1.0, p.accel)) + v.length() * PI / p.turn * 0.8 + (10.0 if hold else 0.0)
 	if hold and far < stop and v.length() > 25.0:
@@ -114,7 +117,7 @@ func _fight(sim: SectorSim, inp: PilotInput, foe: Craft, goal: Dictionary) -> vo
 	inp.assist = deg_to_rad(9.0)
 	var off := absf(angle_difference(p.a, inp.aim))
 	if far > 330.0:
-		var want := d.normalized() * p.max_speed * 0.8 - p.vel
+		var want := d.normalized() * minf(360.0, p.max_speed * 0.8) - p.vel
 		if want.dot(p.facing()) > 20.0:
 			inp.thrust = 1.0
 	elif far < 130.0 and p.vel.dot(d) > 0.0:
@@ -131,6 +134,25 @@ func _fight(sim: SectorSim, inp: PilotInput, foe: Craft, goal: Dictionary) -> vo
 		inp.dart = true
 	if goal.is_empty():
 		return
+
+
+## Burns sideways when the present course ends in a rock.
+func _clear_rocks(sim: SectorSim, inp: PilotInput) -> void:
+	var p := sim.player
+	var sp := p.vel.length()
+	if sp < 60.0:
+		return
+	var way := p.vel / sp
+	for h in sim.hazards:
+		if h.kind == "cloud":
+			continue
+		var d := sim.to(p.pos, h.pos)
+		var ahead := d.dot(way)
+		var miss := way.cross(d)
+		if ahead > 0.0 and ahead < 60.0 + sp * 0.9 and absf(miss) < h.r + p.r + 16.0:
+			inp.aim = (way.orthogonal() * (-1.0 if miss > 0.0 else 1.0) - way * 0.35).angle()
+			inp.thrust = 1.0 if absf(angle_difference(p.a, inp.aim)) < 0.8 else 0.0
+			return
 
 
 ## Sidesteps shots, rays and bodies that are about to connect.

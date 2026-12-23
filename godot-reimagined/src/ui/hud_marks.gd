@@ -291,5 +291,14 @@ func _draw_pilot() -> void:
 		_bar(at + Vector2(0, 40), 66, p.heat / 100.0, Color("#e8861c") if p.heat < 84.0 else Color("#e0402c"))
 	if p.fuel <= 0.0 and fposmod(_t, 1.0) < 0.6:
 		_text(at + Vector2(0, 92), "OUT OF FUEL", 20, GOLD)
+	var sp := p.vel.length()
+	if sp > 90.0:                                      # where the ship is really going
+		var w := Vector2(p.vel.x, p.vel.y * Controls.TILT).normalized()
+		var off := absf(angle_difference(p.a, p.vel.angle()))
+		_arrow(at + w * 84.0, w.angle(), 9.0, Color("#ffffff", clampf(0.25 + off * 0.5, 0.0, 0.9)))
+	if absf(p.spin) > 2.0 and Controls.thrusters():
+		var way := -signf(p.spin)
+		if fposmod(_t, 0.3) < 0.2:
+			for i in 2: _arrow(at + Vector2(way * (104.0 + i * 24.0), 0), 0.0 if way > 0.0 else PI, 15.0, GOLD)
 	if p.stun > 0.0:
 		draw_texture_rect(Look.icon("bolt"), Rect2(at + Vector2(-16, -70), Vector2(32, 32)), false)

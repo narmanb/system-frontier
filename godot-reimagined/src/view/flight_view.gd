@@ -52,6 +52,8 @@ var _smoke_t := 0.0
 var _beam_pool: Array[MeshInstance3D] = []
 var _ghosts: Array = []             ## afterimages: [MeshInstance3D, age]
 var _ghost_t := 0.0
+const PULL := 0.30                 ## how far the camera backs off at full speed
+var _streaks: MultiMesh
 var _thread: MultiMesh
 var _thread_n := 0
 var _livery: Array = []
@@ -79,6 +81,7 @@ func begin(simulation: SectorSim, sector: SectorStage, livery: Array, q: int) ->
 	_p_now = _p_prev
 	_build_gate()
 	_build_threads()
+	_build_streaks()
 	for i in 6:
 		var g := MeshInstance3D.new()
 		g.visible = false
@@ -172,9 +175,9 @@ func _camera(dt: float) -> void:
 	var at := player_at()
 	var want := Vector2.ZERO
 	if not p.dead and sim.leaving <= 0.0:
-		want = p.vel * 0.40 + p.facing() * 34.0
-		want.x = clampf(want.x, -210.0, 210.0)
-		want.y = clampf(want.y, -125.0, 125.0)
+		want = p.vel * 0.42 + p.facing() * 34.0 * clampf(1.0 - absf(p.spin) * 0.4, 0.0, 1.0)
+		want.x = clampf(want.x, -300.0, 300.0)
+		want.y = clampf(want.y, -165.0, 165.0)
 	_lead = _lead.lerp(want, 1.0 - exp(-dt * 2.6))
 	var target := at + _lead + Vector2(0, -8)
 	if sim.leaving > 0.0:
@@ -189,8 +192,8 @@ func _camera(dt: float) -> void:
 	var wide := minf(1.72, base_zoom * reach)
 	if wide != _shaded:                          # fixed while flying, so shadow edges never crawl
 		_shaded = wide
-		stage.sun.directional_shadow_max_distance = Stage.shade(wide * 1.10)
-	var z := wide * (1.0 + 0.10 * pace) * (0.80 if sim.leaving > 0.0 else 1.0)
+		stage.sun.directional_shadow_max_distance = Stage.shade(wide * (1.0 + PULL))
+	var z := wide * (1.0 + PULL * minf(pace, 1.0)) * (0.80 if sim.leaving > 0.0 else 1.0)
 	z *= lerpf(0.72, 1.0, smoothstep(0.0, 1.0, intro))
 	zoom = lerpf(zoom, z, 1.0 - exp(-dt * (1.4 if intro >= 1.0 else 6.0)))
 	var f := Space.v3(focus_u)
@@ -282,6 +285,39 @@ func _build_threads() -> void:
 	add_child(mi)
 
 
+func _build_streaks() -> void:
+	var k := PaperKit.new(13)
+	k.stock = PaperKit.LAMP
+	k.tri(Vector3(-0.5, 0, 0.5), Vector3(0.5, 0, 0.5), Vector3(0, 0, -0.5), Color("#e8f2ff"))
+	_streaks = MultiMesh.new()
+	_streaks.transform_format = MultiMesh.TRANSFORM_3D
+	_streaks.mesh = k.mesh(Skins.paper())
+	_streaks.instance_count = 90 if quality > 0 else 50
+	_streaks.visible_instance_count = 0
+	_streaks.custom_aabb = _thread.custom_aabb
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = _streaks
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+## Paper dust that hangs in space. The faster the ship, the longer the scratches it leaves.
+func _sync_streaks() -> void:
+	var v := sim.player.vel
+	var k := smoothstep(170.0, 620.0, v.length())
+	_streaks.visible_instance_count = 0 if k <= 0.0 else _streaks.instance_count
+	if k <= 0.0:
+		return
+	var room := Vector2(2300, 1500)
+	var turn_ := Basis(Vector3.UP, Space.yaw(v.angle()))
+	for i in _streaks.instance_count:
+		var home := Vector2(fposmod(i * 0.754877, 1.0), fposmod(i * 0.569840, 1.0)) * room
+		var at := focus_u + Vector2(fposmod(home.x - focus_u.x, room.x), fposmod(home.y - focus_u.y, room.y)) - room * 0.5
+		var far := 0.4 + 0.6 * fposmod(i * 0.381966, 1.0)
+		var form := turn_ * Basis.from_scale(Vector3(0.035 + 0.04 * far, 1.0, 0.1 + v.length() * 0.0042 * far * k))
+		_streaks.set_instance_transform(i, Transform3D(form, Space.v3(at, -0.6 - 3.0 * (1.0 - far))))
+
+
 ## A running stitch between two points.
 func stitch(a: Vector3, b: Vector3, gap := 0.42, width := 0.055, sag := 0.0) -> void:
 	var d := b - a
@@ -309,6 +345,7 @@ func _sync(dt: float) -> void:
 	_sync_shots()
 	_sync_beams()
 	_sync_threads()
+	_sync_streaks()
 	_sync_ghosts(dt)
 	_trouble(dt)
 
@@ -741,9 +778,13 @@ func _react(e: Dictionary) -> void:
 		"cool": Sound.play("cool", 0.6)
 		"dry": Sound.play("dry", 0.5)
 		"bump":
-			fx.sparks(at, 8, Color("#ffe6b0"), 5.0, 0.24)
-			_snd("bump", pos, 0.9, fx.rnd(0.9, 1.1))
-			jolt(0.35)
+			var hard := clampf(float(e.get("n", 150.0)) / 600.0, 0.0, 1.0)
+			fx.sparks(at, 5 + int(20 * hard), Color("#ffe6b0"), 4.0 + 9.0 * hard, 0.22 + 0.2 * hard)
+			_snd("bump", pos, 0.55 + 0.45 * hard, fx.rnd(1.05, 1.2) - 0.3 * hard)
+			if hard > 0.45:
+				fx.ring(at, 0.3, 1.4 + 1.4 * hard, 0.3, Color("#fff2cc"), 0.7)
+				_freeze = maxf(_freeze, 0.045)
+			jolt(0.2 + 0.6 * hard)
 		"tick": _snd("tick", pos, 0.6) if Sound.has("tick") else _snd("ui_move", pos, 0.8, 1.6)
 		"ink":
 			fx.smoke(at, 3, Color("#38195a"), 1.0, 0.5, 0.7)

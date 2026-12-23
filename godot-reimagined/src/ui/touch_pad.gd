@@ -8,10 +8,10 @@ var safe := Rect2()                     ## area clear of camera holes and rounde
 var blocked: Array[Control] = []        ## interface parts that keep their own touches
 var enabled := true
 
-var _roles := {}                        ## finger index -> "stick" | "fire" | "dart" | "fold"
+var _roles := {}                        ## finger index -> "stick" | "fire" | "thrust" | "both" | "dart" | "fold"
 var _base := Vector2.ZERO
 var _thumb := Vector2.ZERO
-var _glow := {"fire": 0.0, "dart": 0.0, "fold": 0.0}
+var _glow := {"thrust": 0.0, "fire": 0.0, "dart": 0.0, "fold": 0.0}
 var _boxes := {}
 
 
@@ -41,10 +41,14 @@ func _side(x: float) -> float:
 func spots() -> Dictionary:
 	var s := _s()
 	var r := safe.end
-	return {
+	var out := {
 		"fire": Rect2(Vector2(_side(r.x - 112 * s), r.y - 116 * s) - Vector2(80, 80) * s, Vector2(160, 160) * s),
 		"dart": Rect2(Vector2(_side(r.x - 278 * s), r.y - 88 * s) - Vector2(58, 58) * s, Vector2(116, 116) * s),
 		"fold": Rect2(Vector2(_side(r.x - 90 * s), r.y - 282 * s) - Vector2(58, 58) * s, Vector2(116, 116) * s)}
+	if Controls.thrusters():
+		out["thrust"] = Rect2(Vector2(_side(r.x - 282 * s), r.y - 116 * s) - Vector2(80, 80) * s, Vector2(160, 160) * s)
+		out["dart"].position = Vector2(_side(r.x - 226 * s), r.y - 282 * s) - Vector2(58, 58) * s
+	return out
 
 
 func _home() -> Vector2:
@@ -58,7 +62,7 @@ func _reach() -> float:
 func release() -> void:
 	_roles.clear()
 	Controls.touch["aim"] = Vector2.ZERO
-	for k in ["fire", "dart", "fold"]:
+	for k in ["thrust", "fire", "dart", "fold"]:
 		Controls.touch[k] = false
 
 
@@ -92,7 +96,7 @@ func _press(i: int, p: Vector2) -> void:
 	var near := _nearest(p)
 	if near != "":
 		_roles[i] = near
-		_glow[near] = 1.0
+		for k in (["thrust", "fire"] if near == "both" else [near]): _glow[k] = 1.0
 		return
 	var left := p.x < size.x * 0.5
 	if left != _lefty():
@@ -109,6 +113,8 @@ func _nearest(p: Vector2) -> String:
 	var best := ""
 	var low := 64.0 * _s()
 	var all := spots()
+	if all.has("thrust") and _seam(all).has_point(p):
+		return "both"
 	for k in all:
 		var r: Rect2 = all[k]
 		var d := p.distance_to(p.clamp(r.position, r.end))
@@ -116,6 +122,15 @@ func _nearest(p: Vector2) -> String:
 			low = d
 			best = k
 	return best
+
+
+## Between THRUST and FIRE one thumb holds both.
+func _seam(all: Dictionary) -> Rect2:
+	var a: Rect2 = all["thrust"]
+	var b: Rect2 = all["fire"]
+	var x := (a.get_center().x + b.get_center().x) * 0.5
+	var w := 40.0 * _s()
+	return Rect2(x - w, a.position.y - 20.0, w * 2.0, a.size.y + 60.0)
 
 
 func _push(p: Vector2) -> void:
@@ -129,8 +144,8 @@ func _push(p: Vector2) -> void:
 
 
 func _apply() -> void:
-	for k in ["fire", "dart", "fold"]:
-		Controls.touch[k] = k in _roles.values()
+	for k in ["thrust", "fire", "dart", "fold"]:
+		Controls.touch[k] = k in _roles.values() or k in ["thrust", "fire"] and "both" in _roles.values()
 
 
 func _process(dt: float) -> void:
@@ -148,26 +163,35 @@ func _draw() -> void:
 	var held := "stick" in _roles.values()
 	var c := _base if held else _home()
 	var half := (_reach() + 16.0)
+	var real := Controls.thrusters()
+	var tall := half * 0.62 if real else half          # a lever that only goes left and right
 	var well: BevelBox = _boxes["well"]
 	well.alpha = a * (0.62 if held else 0.30)
-	well.draw(ci, Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0))
-	for i in 4:                                        # chiselled direction marks
+	well.draw(ci, Rect2(c - Vector2(half, tall), Vector2(half, tall) * 2.0))
+	for i in ([0, 2] if real else [0, 1, 2, 3]):                                        # chiselled direction marks
 		var d := Vector2.from_angle(i * PI * 0.5)
 		var o := c + d * (half - 20.0 * s)
 		var n := d.orthogonal() * 9.0 * s
 		draw_colored_polygon(PackedVector2Array([o + d * 9.0 * s, o + n, o - n]), Color(0.15, 0.14, 0.2, a * (0.7 if held else 0.4)))
-	if held:                                           # inside this ring the ship only turns
+	if held and not real:                              # inside this ring the ship only turns
 		draw_arc(c, _reach() * 0.52, 0, TAU, 40, Color(0.12, 0.16, 0.42, a * 0.5), 2.0)
 	var knob := 38.0 * s
 	var up: BevelBox = _boxes["up"]
 	up.alpha = a * (1.0 if held else 0.55)
 	up.face = Look.FACE.lightened(0.12) if held else Look.FACE
-	var at := c + (_thumb if held else Vector2.ZERO)
+	var at := c + ((Vector2(_thumb.x, 0) if real else _thumb) if held else Vector2.ZERO)
 	up.draw(ci, Rect2(at - Vector2(knob, knob), Vector2(knob, knob) * 2.0))
 	draw_texture_rect(Look.icon("ship"), Rect2(at - Vector2(26, 26) * s, Vector2(52, 52) * s), false, Color(1, 1, 1, a * (1.0 if held else 0.6)))
 	var all := spots()
 	for k in all:
 		_button(ci, k, all[k], a, s)
+	if real:                                           # the clasp that joins THRUST and FIRE
+		var z := _seam(all)
+		var on: BevelBox = _boxes["down" if "both" in _roles.values() else "up"]
+		on.alpha = a
+		on.face = Look.FACE
+		on.draw(ci, Rect2(z.get_center() - Vector2(17, 22) * s, Vector2(34, 44) * s))
+		draw_texture_rect(Look.icon("burst"), Rect2(z.get_center() - Vector2(12, 12) * s, Vector2(24, 24) * s), false, Color(1, 1, 1, a))
 
 
 func _button(ci: RID, k: String, r: Rect2, a: float, s: float) -> void:
@@ -193,16 +217,17 @@ func _button(ci: RID, k: String, r: Rect2, a: float, s: float) -> void:
 			if w > 0.01:
 				draw_rect(Rect2(inner.position, Vector2(inner.size.x, inner.size.y * w)), Color(0.10, 0.12, 0.30, a * 0.42))
 			dim = 0.55 if w > 0.01 or p.fuel < 2.0 else 1.0
+		"thrust": dim = 1.0 if p.fuel > 0.0 else 0.45
 		"dart":
 			dim = 1.0 if int(sim.wallet["missiles"]) > 0 else 0.4
-	var name: String = {"fire": "gun", "dart": "dart", "fold": "fold"}[k]
+	var name: String = {"thrust": "ship", "fire": "gun", "dart": "dart", "fold": "fold"}[k]
 	if k == "dart" and p.modules.get("secondary", "") == "emp":
 		name = "bolt"
 	var side := r.size.x * 0.52
 	draw_texture_rect(Look.icon(name), Rect2(r.get_center() - Vector2(side, side) * 0.5 + off - Vector2(0, 10 * s), Vector2(side, side)), false, Color(1, 1, 1, a * dim))
 	Look._fonts()
 	var fs := int(20 * s)
-	var text: String = {"fire": "FIRE", "dart": "DART", "fold": "FOLD"}[k]
+	var text: String = {"thrust": "THRUST", "fire": "FIRE", "dart": "DART", "fold": "FOLD"}[k]
 	if k == "fire" and p.jammed: text = "HOT!"
 	var tw := Look.bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	draw_string(Look.bold, Vector2(r.get_center().x - tw * 0.5, r.end.y - 13.0 * s) + off, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.12, 0.11, 0.15, a))

@@ -23,12 +23,12 @@ func _axis(a: int, v: float) -> InputEventJoypadMotion:
 
 func _init() -> void:
 	var map := {
-		"thrust": [_key(KEY_W), _key(KEY_UP), _btn(JOY_BUTTON_DPAD_UP)],
+		"thrust": [_key(KEY_W), _key(KEY_UP), _btn(JOY_BUTTON_DPAD_UP), _btn(JOY_BUTTON_A), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)],
 		"turn_left": [_key(KEY_A), _key(KEY_LEFT), _btn(JOY_BUTTON_DPAD_LEFT)],
 		"turn_right": [_key(KEY_D), _key(KEY_RIGHT), _btn(JOY_BUTTON_DPAD_RIGHT)],
-		"fire": [_key(KEY_SPACE), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0), _btn(JOY_BUTTON_A), _btn(JOY_BUTTON_RIGHT_SHOULDER)],
+		"fire": [_key(KEY_SPACE), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0), _btn(JOY_BUTTON_RIGHT_SHOULDER)],
 		"dart": [_key(KEY_X), _key(KEY_SHIFT), _btn(JOY_BUTTON_X), _btn(JOY_BUTTON_LEFT_SHOULDER)],
-		"fold": [_key(KEY_C), _key(KEY_F), _btn(JOY_BUTTON_B), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)],
+		"fold": [_key(KEY_C), _key(KEY_F), _btn(JOY_BUTTON_B)],
 		"navigator": [_key(KEY_Q), _btn(JOY_BUTTON_Y)],
 		"pause": [_key(KEY_ESCAPE), _key(KEY_P), _btn(JOY_BUTTON_START)],
 		"orders": [_key(KEY_TAB), _btn(JOY_BUTTON_BACK)],

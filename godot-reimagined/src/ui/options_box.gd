@@ -165,7 +165,7 @@ static func _sound() -> Control:
 static func _controls() -> Control:
 	var p := page("Controls")
 	var col: VBoxContainer = p[1]
-	col.add_child(row("Steering", pick([["Point to fly", "point"], ["Rotate", "rotate"]], Options.get_v("steer"), func(v): Options.set_v("steer", v)), "Touch stick and gamepad"))
+	col.add_child(row("Flying", pick([["Thrusters", "thrusters"], ["Easy", "easy"]], Options.get_v("flying"), func(v): Options.set_v("flying", v)), "Easy: point where to go"))
 	col.add_child(row("Aim assist", pick([["Off", 0.0], ["Light", 0.5], ["Full", 1.0]], float(Options.get_v("assist")), func(v): Options.set_v("assist", v))))
 	col.add_child(row("Touch stick", pick([["Follows thumb", "float"], ["Fixed", "fixed"]], Options.get_v("stick"), func(v): Options.set_v("stick", v))))
 	col.add_child(row("Touch button size", slider("touch_scale", 0.75, 1.35)))

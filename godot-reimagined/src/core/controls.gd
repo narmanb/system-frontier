@@ -11,7 +11,7 @@ const TILT := 0.875                    ## screen-vertical foreshortening of the 
 
 var device := KEYS
 ## Written by the touch pad: aim vector (length 0..1) and held buttons.
-var touch := {"aim": Vector2.ZERO, "fire": false, "dart": false, "fold": false}
+var touch := {"aim": Vector2.ZERO, "thrust": false, "fire": false, "dart": false, "fold": false}
 var navigator := false                 ## autopilot is flying
 var mouse_steer := false
 var mouse_dir := Vector2.RIGHT         ## from the ship to the pointer, on screen
@@ -65,6 +65,7 @@ func _input(e: InputEvent) -> void:
 ## Forget held buttons, for instance when a menu opens.
 func release() -> void:
 	touch["aim"] = Vector2.ZERO
+	touch["thrust"] = false
 	touch["fire"] = false
 	touch["dart"] = false
 	touch["fold"] = false
@@ -74,11 +75,15 @@ func release() -> void:
 	_mouse_moved = 0.0
 
 
+func thrusters() -> bool:
+	return str(Options.get_v("flying")) != "easy"
+
+
 func hint(action: String) -> String:
 	var table := {
-		KEYS: {"fire": "Space", "dart": "X", "fold": "C", "nav": "Q", "pause": "Esc", "steer": "A D W", "ok": "Enter", "back": "Esc"},
-		PAD: {"fire": "RT", "dart": "X", "fold": "B", "nav": "Y", "pause": "Start", "steer": "Left stick", "ok": "A", "back": "B"},
-		TOUCH: {"fire": "FIRE", "dart": "DART", "fold": "FOLD", "nav": "NAV", "pause": "Menu", "steer": "Left thumb", "ok": "Tap", "back": "Back"}}
+		KEYS: {"fire": "Space", "dart": "X", "fold": "C", "nav": "Q", "pause": "Esc", "steer": "A D W", "thrust": "W", "ok": "Enter", "back": "Esc"},
+		PAD: {"fire": "RT", "dart": "X", "fold": "B", "nav": "Y", "pause": "Start", "steer": "Left stick", "thrust": "A", "ok": "A", "back": "B"},
+		TOUCH: {"fire": "FIRE", "dart": "DART", "fold": "FOLD", "nav": "NAV", "pause": "Menu", "steer": "Left thumb", "thrust": "THRUST", "ok": "Tap", "back": "Back"}}
 	return str(table[device].get(action, ""))
 
 
@@ -109,11 +114,19 @@ func fill(inp: PilotInput, sim: SectorSim) -> void:
 	var stick := Vector2(Input.get_axis("aim_left", "aim_right"), Input.get_axis("aim_up", "aim_down"))
 	var t: Vector2 = touch["aim"]
 	var manual := false
-	if t.length() > 0.12:
+	var real := thrusters()
+	var burn := maxf(Input.get_action_strength("thrust"), 1.0 if touch["thrust"] else 0.0)
+	if real and (absf(t.x) > 0.12 or touch["thrust"] or absf(stick.x) > 0.20):
+		manual = true
+		inp.assist = cone
+		var x := t.x if absf(t.x) > 0.12 else (stick.x if absf(stick.x) > 0.20 else Input.get_axis("turn_left", "turn_right"))
+		inp.turn = signf(x) * pow(clampf((absf(x) - 0.10) / 0.75, 0.0, 1.0), 1.35)      # fine near the middle
+		inp.thrust = burn
+	elif not real and t.length() > 0.12:
 		manual = true
 		inp.assist = cone
 		_steer(inp, sim, t, 0.52)
-	elif stick.length() > 0.24:
+	elif not real and stick.length() > 0.24:
 		manual = true
 		inp.assist = cone
 		_steer(inp, sim, stick, 0.50)
@@ -143,15 +156,12 @@ func fill(inp: PilotInput, sim: SectorSim) -> void:
 			var keep := inp.dart
 			_nav.drive(sim, inp, SectorSim.TICK)
 			inp.dart = inp.dart or keep
+	inp.thrusters = real
 
 
-## Point where you want to go: a light push only turns the ship, a firm push flies it.
+## Easy flying: point where you want to go. a light push only turns the ship, a firm push flies it.
 func _steer(inp: PilotInput, sim: SectorSim, v: Vector2, engage: float) -> void:
 	var p := v.length()
-	if str(Options.get_v("steer")) == "rotate":
-		inp.turn = clampf(v.x * 1.25, -1.0, 1.0) if absf(v.x) > 0.18 else 0.0
-		inp.thrust = smoothstep(0.35, 0.85, -v.y)
-		return
 	inp.aim = Vector2(v.x, v.y / TILT).angle()
 	var want := smoothstep(engage, 0.92, p)
 	# ease off while the nose is still far from the wanted heading, so turns stay tight

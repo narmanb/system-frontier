@@ -6,6 +6,7 @@ extends Node
 
 const SHAPES := [Vector2i(960, 720), Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1760, 720)]
 
+var _flying := "thrusters"
 var main: Main
 var _bad := 0
 var _seen := 0
@@ -190,7 +191,8 @@ func _touch(finger: int, at: Vector2, down: bool) -> void:
 
 
 ## With one thumb on the stick, other fingers must still reach the buttons and small windows.
-func _fingers() -> void:
+func _fingers() -> Variant:
+	Options.data["flying"] = "thrusters"
 	var before := Controls.device
 	Controls._use(Controls.TOUCH)
 	main.flight.autopilot = false
@@ -215,6 +217,25 @@ func _fingers() -> void:
 	_touch(0, Vector2(190, room.y - 160), true)
 	await _frames(2)
 	_need("stick" in hud.pad._roles.values(), "the first finger did not take the stick")
+	var inp := main.flight.view.inp
+	var drag := InputEventScreenDrag.new()
+	drag.position = main.get_viewport().get_screen_transform() * Vector2(290, room.y - 160)
+	Input.parse_input_event(drag)
+	_touch(1, hud.pad.spots()["thrust"].get_center(), true)
+	await _frames(3)
+	_need(inp.turn > 0.6 and inp.thrust > 0.9 and not inp.fire and is_nan(inp.aim), "the left thumb should turn while THRUST burns: %s %s" % [inp.turn, inp.thrust])
+	_touch(1, Vector2.ZERO, false)
+	_touch(1, hud.pad._seam(hud.pad.spots()).get_center(), true)
+	await _frames(3)
+	_need(inp.thrust > 0.9 and inp.fire, "between THRUST and FIRE should do both")
+	_touch(1, Vector2.ZERO, false)
+	await _frames(2)
+	_need(not Controls.touch["thrust"] and not Controls.touch["fire"], "THRUST or FIRE stayed pressed")
+	Options.data["flying"] = "easy"
+	_need(not hud.pad.spots().has("thrust"), "Easy flying should have no THRUST button")
+	await _frames(3)
+	_need(not is_nan(inp.aim) and inp.thrust > 0.2 and not inp.thrusters, "Easy flying should go where the thumb points")
+	Options.data["flying"] = "thrusters"
 	_touch(1, hud.pad.spots()["fire"].get_center(), true)
 	await _frames(2)
 	_need(Controls.touch["fire"], "the second finger did not fire")
@@ -234,6 +255,7 @@ func _fingers() -> void:
 	Controls.navigator = false
 	main.flight.autopilot = true
 	Controls._use(before)
+	return true
 
 
 ## A real key, button, stick or trigger, as the system would send it.
@@ -301,7 +323,8 @@ func _try(what: String, e: InputEvent, seen: Callable) -> void:
 
 
 ## Every key and button of the README does its work in a real flight, without a touch.
-func _buttons() -> void:
+func _buttons() -> Variant:
+	Options.data["flying"] = "thrusters"
 	var before := Controls.device
 	var f := main.flight
 	var sim := f.sim
@@ -343,17 +366,22 @@ func _buttons() -> void:
 
 	Controls._use(Controls.TOUCH)
 	await _try("The first button", _button(JOY_BUTTON_X), pads)
+	Options.data["flying"] = "easy"
 	await _try("The stick, up", _axis(JOY_AXIS_LEFT_Y, -1.0), aims.bind(Vector2.UP))
 	await _try("The stick, right", _axis(JOY_AXIS_LEFT_X, 1.0), func() -> bool: return aims.call(Vector2.RIGHT))
 	await _try("The stick flies", _axis(JOY_AXIS_LEFT_X, -1.0), thrusts)
+	Options.data["flying"] = "thrusters"
+	await _try("The stick turns left", _axis(JOY_AXIS_LEFT_X, -1.0), left)
+	await _try("The stick turns right", _axis(JOY_AXIS_LEFT_X, 1.0), right)
+	await _try("Thrust A", _button(JOY_BUTTON_A), thrusts)
+	await _try("Thrust LT", _axis(JOY_AXIS_TRIGGER_LEFT, 1.0), thrusts)
 	await _try("D-pad up", _button(JOY_BUTTON_DPAD_UP), thrusts)
 	await _try("D-pad left", _button(JOY_BUTTON_DPAD_LEFT), left)
 	await _try("D-pad right", _button(JOY_BUTTON_DPAD_RIGHT), right)
 	await _try("Fire RT", _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0), fires)
-	for b in [JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER]: await _try("Fire button %d" % b, _button(b), fires)
+	for b in [JOY_BUTTON_RIGHT_SHOULDER]: await _try("Fire button %d" % b, _button(b), fires)
 	for b in [JOY_BUTTON_X, JOY_BUTTON_LEFT_SHOULDER]: await _try("Dart button %d" % b, _button(b), darts.bind(int(sim.wallet["missiles"])))
 	await _try("Fold B", _button(JOY_BUTTON_B), folds)
-	await _try("Fold LT", _axis(JOY_AXIS_TRIGGER_LEFT, 1.0), folds)
 
 	for it in [["Q", _key(KEY_Q)], ["Y", _button(JOY_BUTTON_Y)]]:
 		await _try("Navigator " + it[0], it[1], func() -> bool: return Controls.navigator)
@@ -390,10 +418,11 @@ func _buttons() -> void:
 	Controls.navigator = false
 	f.autopilot = true
 	Controls._use(before)
+	return true
 
 
 ## The drawing board with a finger, with a gamepad, and the ship that comes out of it.
-func _drawing() -> void:
+func _drawing() -> Variant:
 	var before := Controls.device
 	Controls._use(Controls.TOUCH)
 	main.open_workshop()
@@ -451,14 +480,16 @@ func _drawing() -> void:
 	await _frames(2)
 	Vault.save_hangar([])
 	Controls._use(before)
+	return true
 
 
 func _run() -> void:
+	_flying = str(Options.get_v("flying"))
 	var t0 := Time.get_ticks_msec()
 	await _until(Main.DESKTOP, "the desktop")
 	_pace()
 	await _pad_only()
-	await _drawing()
+	_need(await _drawing() == true, "_drawing broke off before its end")
 	for shape in SHAPES:
 		_shape(shape)
 		for q in ["slots", "bin", "workshop", "options", "help", "new", "exit"]:
@@ -489,8 +520,8 @@ func _run() -> void:
 		main.launch(i)
 		await _until(Main.FLIGHT, "sector %d" % i)
 		main.flight.autopilot = true
-		if i == 0: await _fingers()
-		if i == 3: await _buttons()
+		if i == 0: _need(await _fingers() == true, "_fingers broke off before its end")
+		if i == 3: _need(await _buttons() == true, "_buttons broke off before its end")
 		await _frames(150)
 		var kind := main.flight.sim.kind
 		_need(main.flight.sim.t > 1.0 or main.flight.sim.over, "%s stands still" % kind)
@@ -521,6 +552,8 @@ func _run() -> void:
 	main.flight._end(false, "", true)
 	await _until(Main.DESKTOP, "back from the test flight")
 	_need(main.desk.busy(), "the workshop reopens")
+	Options.data["flying"] = _flying                 # leave the settings as they were
+	Options.save_file()
 	print("SMOKE %s: %d checks, %d failed, %.0f s, canvas %s" % ["OK" if _bad == 0 else "FAILED", _seen, _bad, (Time.get_ticks_msec() - t0) / 1000.0, main.get_viewport().get_visible_rect().size])
 	for f in DirAccess.get_files_at(Vault.folder): DirAccess.remove_absolute(Vault.folder.path_join(f))
 	DirAccess.remove_absolute(Vault.folder)

@@ -791,24 +791,30 @@ func _hint_tick() -> void:
 	var p := sim.player
 	if _comms.visible:
 		_quiet = 0.0
-		if _tip_id == "fly" and p.vel.length() > 60.0: _say_t = minf(_say_t, 0.2)     # understood
+		if _tip_id == "helm" and p.vel.length() > 60.0: _say_t = minf(_say_t, 0.2)     # understood
 		return
 	_quiet += get_process_delta_time()
 	var seen: Dictionary = Options.get_v("tips_seen")
-	if not seen.has("fly"):
-		_tip("fly", {"touch": "Left thumb steers. Push further to fly.", "keys": "A and D turn, W is thrust.", "pad": "Left stick steers. Push further to fly."}[Controls.device])
+	var real := Controls.thrusters()
+	if not seen.has("helm"):
+		if real: _tip("helm", {"touch": "Left thumb turns the ship. Hold THRUST to fly. No brakes!", "keys": "A and D turn, W is thrust. No brakes!", "pad": "Left stick turns. Hold A or LT to thrust. No brakes!"}[Controls.device])
+		else: _tip("helm", {"touch": "Left thumb steers. Push further to fly.", "keys": "A and D turn, W is thrust.", "pad": "Left stick steers. Push further to fly."}[Controls.device])
+	elif real and not seen.has("spin") and absf(p.spin) > 4.0:
+		_tip("spin", "Spinning! Steer against it to catch the ship.")
 	if _quiet < 7.0:
 		return
 	if p.heat > 60.0 and not seen.has("heat"):
 		_tip("heat", "Watch the heat. At the top, the guns lock.")
 	elif not seen.has("fire") and _foe_near(620.0):
 		_tip("fire", "Company! %s shoots, %s is a homing dart." % [Controls.hint("fire"), Controls.hint("dart")])
+	elif real and Controls.device == Controls.TOUCH and seen.has("fire") and not seen.has("both"):
+		_tip("both", "Press between THRUST and FIRE to do both.")
 	elif not seen.has("fold") and sim.t - p.hurt_at < 3.0:
 		_tip("fold", "%s dashes right through shots." % Controls.hint("fold"))
 	elif not seen.has("files") and sim.files.any(func(f: LooseFile) -> bool: return f.blotted and sim.dist(p.pos, f.pos) < 480.0):
 		_tip("files", "That pink file is infected. Shoot the ink off first.")
 	elif not seen.has("drift") and p.vel.length() > p.max_speed * 0.8 and sim.t > 20.0:
-		_tip("drift", "No brakes out here. Turn round and thrust to stop.")
+		_tip("drift", "To stop, turn round and thrust the other way.")
 	elif p.fuel < p.max_fuel * 0.4 and not seen.has("fuel"):
 		_tip("fuel", "Fuel is low. Blue canisters refill the tank.")
 	elif sim.gate_open and not seen.has("gate"):

@@ -22,6 +22,7 @@ var thrust := 0.0                  ## 0..1, drives engine art and sound
 var bank := 0.0                    ## smoothed turn rate, drives the roll in the view
 var hit_at := -10.0
 var born := 0.0
+var spin := 0.0                    ## tumbling after a knock, radians per second
 var stun := 0.0                    ## seconds left without controls (static pulse, stamp)
 
 # --- flight and weapons

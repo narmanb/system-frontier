@@ -8,6 +8,7 @@ var thrust := 0.0       ## 0..1
 var fire := false
 var dart := false
 var fold := false
+var thrusters := true   ## false: Easy flying, the ship trims drift and catches spins itself
 var assist := 0.0       ## aim assist cone in radians
 
 
@@ -18,3 +19,4 @@ func clear() -> void:
 	fire = false
 	dart = false
 	fold = false
+	thrusters = true

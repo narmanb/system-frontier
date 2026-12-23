@@ -79,9 +79,10 @@ func _line_up() -> void:
 		s.lap = 0
 		s.side = 1 if i % 2 == 0 else -1
 		# pace set around the player's own top speed so every hull gets a race
-		s.skill = [0.93, 0.87, 0.81, 0.90][i % 4] + sim.threat * 0.008 + (sim.difficulty - 1.0) * 0.10
-		s.max_speed = clampf(p.max_speed * s.skill, 190.0, 420.0)
-		s.accel = clampf(p.accel * 1.15, 170.0, 330.0)
+		# rivals hold the line without drifting, so they fly slower than you could
+		s.skill = [0.43, 0.39, 0.35, 0.41][i % 4] + sim.threat * 0.008 + (sim.difficulty - 1.0) * 0.10
+		s.max_speed = clampf(p.max_speed * s.skill, 220.0, 800.0)
+		s.accel = clampf(p.accel * 1.9, 400.0, 860.0)
 		s.turn = 3.6
 		s.fold_cd = sim.rnd(5.0, 9.0)
 		s.fold_t = 0.0
@@ -208,7 +209,7 @@ func drive(s: Craft, dt: float) -> void:
 	PilotAI.steer(sim, s, s.pos + want, dt, power)
 	# gentle rubber band so nobody races alone
 	var gap := (passed - s.course)
-	s.max_speed = clampf(sim.player.max_speed * (s.skill + clampf(gap * 0.02, -0.05, 0.05)), 180.0, 430.0)
+	s.max_speed = clampf(sim.player.max_speed * (s.skill + clampf(gap * 0.06, -0.17, 0.20)), 150.0, 820.0)
 	s.fold_cd -= dt
 	if s.fold_t > 0.0:
 		s.fold_t -= dt
