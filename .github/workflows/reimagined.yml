@@ -126,6 +126,7 @@ jobs:
             line="$1"; name="${line%%|*}"; args="${line#*|}"
             timeout 420 '"$G"' --headless --path . $args > "logs/$name.log" 2>&1; echo "$? $name" >> logs/exit.txt' _ {}
           for f in logs/*.log; do echo "::group::$f"; grep -vE "^\s*$" "$f" | tail -40; echo "::endgroup::"; done
+          grep -H "FAIL" logs/*.log || true
           cat logs/exit.txt
           grep -vE "^0 " logs/exit.txt && status=1
           grep -l "SCRIPT ERROR" logs/*.log && status=1

@@ -385,6 +385,28 @@ func test_wide_sectors() -> void:
 	check(s.player.hull + s.player.shield >= hull - 0.01 and h in s.hazards, "and does no harm")
 
 
+## The squares are a short cut only: nothing within reach may be missing, at the seam least of all.
+func test_solid_near() -> void:
+	for kind in ["normal", "boss"]:
+		var s := _sim(kind, 77, 3)
+		for i in 30: s.add_hazard("rock", Vector2(s.rnd(0, s.size.x), s.rnd(0, s.size.y)), s.rnd(20, 84))
+		s.add_hazard("rock", Vector2(2, 2), 60.0)
+		s.add_hazard("rock", s.size - Vector2(3, 900), 60.0)
+		var missed := 0
+		var most := 0
+		for i in 400:
+			_run_sim(s)
+			for k in 12:
+				var at := Vector2(s.rnd(0, s.size.x), s.rnd(0, s.size.y)) if k > 3 else Vector2(s.rnd(-90, 90), s.rnd(-90, 90) - (900.0 if k > 1 else 0.0))
+				var got := s.solid_near(s.wrapped(at), 30.0)
+				most = maxi(most, got.size())
+				for h in s.hazards:
+					if h.kind != "cloud" and s.dist(at, h.pos) < h.r + 90.0 and not h in got: missed += 1
+		check(missed == 0, "%s: %d solid things overlooked" % [kind, missed])
+		check(most < s.hazards.size(), "%s: and it is a short cut" % kind)
+		s.dispose()
+
+
 ## A rematch is easier, and the grade counts only the last race.
 func test_rematch() -> void:
 	var s := _sim("race", 5)

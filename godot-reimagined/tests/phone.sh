@@ -61,7 +61,7 @@ for i in $(seq 12); do                  # a slow emulator loses a key now and th
   $ADB shell input keyevent KEYCODE_ENTER
   sleep 8
 done
-for t in $(seq 6 6 120); do
+for t in $(seq 6 6 240); do              # without a graphics chip this alone took 122 s in 1.1.0
   sleep 6
   $ADB logcat -d | grep -q "I godot *: start: done" && { echo "in flight after $t s"; break; }
 done

@@ -60,7 +60,7 @@ python3 tools/originality.py
 | Test | What it proves | Last result |
 |---|---|---|
 | `check_scripts` | Every script loads | 103 scripts, 0 bad |
-| `unit.gd` | Ship formula against 31 reference ships of the original, prices, rewards, saves, the law, every number called "preserved" in the parity report, the start recorder | 4,028 checks, 0 failed |
+| `unit.gd` | Ship formula against 31 reference ships of the original, prices, rewards, saves, the law, every number called "preserved" in the parity report, the start recorder | 4,032 checks, 0 failed |
 | Self-test (`--smoke`) | Starts the real program. Opens every window at four screen shapes from 960 × 720 to 1760 × 720, checks that it fits and that a D-pad reaches every control in it. Goes from the desktop into a flight and back with simulated gamepad events alone. Tries every key, mouse button and gamepad button of the README in a flight, and three fingers at once. Launches all twelve sectors, loses one, abandons one, saves, reloads, plays the Recycle Bin and a test flight | 481 checks, 0 failed |
 | `playtest.gd` | A bot flies every mission type through the real rules | 20 of 20 missions won; endless mode reached wave 10 in seven minutes, twice |
 | `campaign_run.gd` | A bot plays whole campaigns, spending what it earns | 4 of 4 finished (table below) |

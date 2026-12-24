@@ -191,9 +191,8 @@ static func step(sim: SectorSim, s: Craft, dt: float) -> void:
 			if o != s and not o.dead:
 				keep_off(sim, s, o.pos, o.r, dt, 0.55 if s.mind == "skirmisher" else 0.20)
 		keep_off(sim, s, p.pos, p.r, dt, 0.9 if s.mind == "collector" else 0.24)
-		for h in sim.hazards:
-			if h.kind != "cloud":
-				keep_off(sim, s, h.pos, h.r + 26.0, dt, 1.6)
+		for h: SimThings.Hazard in sim.solid_near(s.pos, s.r):
+			keep_off(sim, s, h.pos, h.r + 26.0, dt, 1.6)
 	var drag := 0.992 if s.mind == "collector" else (0.989 if s.mind == "carrier" else 0.985)
 	if s.mind == "racer": drag = p.coast_drag
 	s.vel *= pow(drag, dt * 60.0)

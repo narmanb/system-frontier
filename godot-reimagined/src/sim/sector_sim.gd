@@ -39,6 +39,13 @@ var files: Array[LooseFile] = []
 var shots: Array[SimThings.Shot] = []
 var beams: Array[SimThings.Beam] = []
 var hazards: Array[SimThings.Hazard] = []
+const SQUARE := 360.0            ## about the side of the squares solid hazards are sorted into
+var _square_size := Vector2.ONE * SQUARE
+var _map := {}
+var _map_age := 99
+var _map_n := -1
+var _map_w := 1
+var _map_h := 1
 var pickups: Array[SimThings.Pickup] = []
 var markers: Array[SimThings.Marker] = []
 var gate_pos := Vector2.ZERO
@@ -454,7 +461,42 @@ func add_hazard(what: String, at: Vector2, r := 0.0) -> SimThings.Hazard:
 			h.r = 26.0
 			h.hp = 40.0
 	hazards.append(h)
+	_map_age = 99
 	return h
+
+
+## Solid hazards that could matter to something of radius r here, in their usual order. Wide
+## sectors hold dozens of them, and every ship and shot asks in every step.
+func solid_near(pos: Vector2, r: float) -> Array:
+	if r > 45.0:
+		return hazards.filter(func(h): return h.kind != "cloud")
+	if _map_age > 3 or _map_n != hazards.size():
+		_map_hazards()
+	return _map.get(_square(pos), [])
+
+
+func _square(pos: Vector2) -> Vector2i:
+	return Vector2i(posmod(floori(pos.x / _square_size.x), _map_w), posmod(floori(pos.y / _square_size.y), _map_h))
+
+
+func _map_hazards() -> void:
+	_map.clear()
+	_map_age = 0
+	_map_n = hazards.size()
+	_map_w = maxi(1, floori(size.x / SQUARE))
+	_map_h = maxi(1, floori(size.y / SQUARE))
+	_square_size = size / Vector2(_map_w, _map_h)      # whole squares only, or the seam would leak
+	for h in hazards:
+		if h.kind == "cloud": continue
+		# 60: how far ships keep away; 45: their own radius; the rest: drift until the next map
+		var reach: float = h.r + 60.0 + 45.0 + 20.0 + h.vel.length() * 0.1
+		var a := Vector2i(((h.pos - Vector2(reach, reach)) / _square_size).floor())
+		var b := Vector2i(((h.pos + Vector2(reach, reach)) / _square_size).floor())
+		for x in range(a.x, mini(b.x, a.x + _map_w - 1) + 1):
+			for y in range(a.y, mini(b.y, a.y + _map_h - 1) + 1):
+				var k := Vector2i(posmod(x, _map_w), posmod(y, _map_h))
+				if not _map.has(k): _map[k] = []
+				_map[k].append(h)
 
 
 func add_marker(what: String, at: Vector2, index := 0) -> SimThings.Marker:
@@ -580,6 +622,7 @@ func step(inp: PilotInput, dt := TICK) -> void:
 	_move_files(dt)
 	_move_pickups(dt)
 	_move_hazards(dt)
+	_map_age += 1
 	_touch_discoveries()
 	_law(dt)
 	_traffic(dt)
@@ -1164,8 +1207,8 @@ func clean_file(f: LooseFile) -> void:
 
 
 func _shot_hazard(b: SimThings.Shot) -> bool:
-	for h in hazards:
-		if h.kind == "cloud" or dist(b.pos, h.pos) >= h.r + b.r:
+	for h: SimThings.Hazard in solid_near(b.pos, b.r):
+		if dist(b.pos, h.pos) >= h.r + b.r:
 			continue
 		h.hp -= b.damage
 		h.hit_at = t
