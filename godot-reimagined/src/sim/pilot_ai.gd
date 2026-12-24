@@ -195,6 +195,7 @@ static func step(sim: SectorSim, s: Craft, dt: float) -> void:
 			if h.kind != "cloud":
 				keep_off(sim, s, h.pos, h.r + 26.0, dt, 1.6)
 	var drag := 0.992 if s.mind == "collector" else (0.989 if s.mind == "carrier" else 0.985)
+	if s.mind == "racer": drag = p.coast_drag
 	s.vel *= pow(drag, dt * 60.0)
 	var sp := s.vel.length()
 	if sp > s.max_speed:

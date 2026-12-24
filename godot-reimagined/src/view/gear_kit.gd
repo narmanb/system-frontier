@@ -186,6 +186,18 @@ static func lamp_ball(c := Color("#ff5a4a"), r := 0.16) -> PaperKit:
 	return k
 
 
+## A drum on a spring collar: striped so it cannot be mistaken for scenery.
+static func bumper() -> PaperKit:
+	var k := PaperKit.new(541)
+	_pad(k, Vector3(0, -0.16, 0), 0.80, 16, 0.42, INKY, EDGE_DARK)
+	_band(k, Vector3(0, 0.02, 0), 0.62, 1.0, 0.0, TAU, 16, 0.20, [RED, CREAM], RED.darkened(0.35))
+	_pad(k, Vector3(0, 0.16, 0), 0.62, 16, 0.20, Color("#ffd23f"), Color("#c98a1c"), PI / 16)
+	_pad(k, Vector3(0, 0.24, 0), 0.40, 16, 0.10, CREAM, KRAFT)
+	k.stock = PaperKit.LAMP
+	_pad(k, Vector3(0, 0.29, 0), 0.20, 12, 0.06, Color("#fff2b0"), Color("#ffc24a"))
+	return k
+
+
 ## Mail terminal: a landing pad and a very large letter box.
 static func terminal() -> PaperKit:
 	var k := PaperKit.new(514)

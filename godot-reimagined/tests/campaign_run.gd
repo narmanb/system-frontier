@@ -53,7 +53,7 @@ static func fly(c: Dictionary, i: int, skill: float) -> Dictionary:
 		sim.step(inp)
 		sim.events.clear()
 	var m := sim.mission
-	var out := {"won": sim.won, "abandoned": false, "reason": sim.reason if sim.over else "out of time", "kind": sim.kind, "wallet": sim.wallet.duplicate(true), "tally": sim.tally.duplicate(true), "stats": sim.stats.duplicate(true), "time": sim.t,
+	var out := {"won": sim.won, "abandoned": false, "reason": sim.reason if sim.over else "out of time", "kind": sim.kind, "wallet": sim.wallet.duplicate(true), "tally": sim.tally.duplicate(true), "stats": sim.stats.duplicate(true), "time": sim.t - (sim.mission.spare if sim.mission else 0.0),
 		"files_total": sim.files_total, "disk": m.disk_taken, "bonus": m.bonus, "placed": m.placed, "health": sim.player.health()}
 	sim.dispose()
 	return out

@@ -166,6 +166,7 @@ func make_hazard(h: SimThings.Hazard, rock_tint: Color) -> void:
 			_add(ModelBank.thing("mine"))
 			parts["lamp"] = _add(made("minelamp", func(): return GearKit.lamp_ball(Color("#ff4a3a"), 0.13)), null, false)
 			(parts["lamp"] as Node3D).position = Vector3(0, 0.58, 0)
+		"bumper": _add(made("bumper", GearKit.bumper))
 		"rock":
 			var v := h.id % 4
 			_add(made("rock%d%s" % [v, rock_tint.to_html(false)], func(): return ThingKit.rock(v + 1, rock_tint)))
@@ -192,6 +193,11 @@ func sync_hazard(h: SimThings.Hazard, now: float, dt: float, t: float) -> void:
 			(parts["lamp"] as Node3D).visible = fposmod(now, 0.16 if hot else 0.9) < (0.08 if hot else 0.45)
 			(parts["lamp"] as Node3D).scale = Vector3.ONE * (1.8 if hot else 1.0)
 			scale = Vector3.ONE * _ease(pop) * 1.05
+		"bumper":
+			var hit := h.bump / 0.4
+			rotation.y = h.a
+			scale = Vector3.ONE * (h.r / Space.PX) * _ease(pop) * (1.0 + 0.30 * hit * absf(cos(hit * 9.0)))
+			Skins.tune(meshes[0], "state", Vector4(0, 0, 0, maxf(flash, hit) * 0.7))
 		"rock":
 			basis = Basis(Vector3(0.35, 1.0, 0.25).normalized(), h.a) * Basis(Vector3.RIGHT, h.a * 0.6 + seed_ * 6.0)
 			scale = Vector3.ONE * (h.r / Space.PX * 1.06) * _ease(pop)
@@ -350,7 +356,7 @@ func sync_marker(m: SimThings.Marker, now: float, dt: float, sim: SectorSim) -> 
 			rotation.y = now * (0.5 if next else 0.12)
 			(parts["label"] as Label3D).rotation.y = -rotation.y
 			var s := 1.0 + (0.06 * sin(now * 7.0) if next else 0.0) + flash * 0.35
-			scale = Vector3.ONE * k * s
+			scale = Vector3.ONE * k * s * m.r / 74.0
 			Skins.tune(meshes[1], "motion", Vector4(0, 0, seed_, 0.55))
 		"hole":
 			shut = minf(1.0, shut + dt * 0.8) if m.done else 0.0

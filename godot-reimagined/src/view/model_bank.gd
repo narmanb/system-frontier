@@ -92,7 +92,7 @@ static func shopping_list(cfg: Dictionary, livery: Array, biome_id: String) -> A
 		out.append([p + ".fold", _try.bind(func(v: ThingView): v.make_pickup(c))])
 	var space := bool(cfg.get("is_space", true))
 	var tints: Array = SectorStage.biomes()[biome_id].get("cosmos", {}).get("rock", ["#b7ab9c", "#a79aa6", "#d0c3a8"])
-	var hazards := ["cloud"] if not space else ["cloud", "rock"]
+	var hazards := ["cloud", "bumper"] if not space else ["cloud", "bumper", "rock"]
 	if not space: hazards.append("mine")
 	for h in hazards:
 		for i in (12 if h == "rock" else 1):

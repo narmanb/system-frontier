@@ -33,7 +33,7 @@ New names for old things: Avengers → Menders, Pirates → Tatterjacks, Predato
 | Damage to the player | Preserved | 4 s of safety at the start; a shield soaks up to 85% of a hit | `sim_world.gd: damage_player` → `sector_sim.gd: hurt_player` | unit: kept_damage, kept_start, player_can_be_beaten |
 | Thruster layout | Partially implemented | Zero, one or two pairs of side thrusters with the original effect on thrust, mass and fuel. They cannot be placed freely. | `ship_performance.gd` → `src/ui/workshop_box.gd` | unit: formula_matches_original |
 | Hardpoint muzzles | Not implemented | Shots leave from the nose. Guns on the models are visual. | `ship_performance.gd: mount_world` | none |
-| World of 2600 × 1800 that wraps | Intentionally changed | 3600 × 2520. Distances, aim and AI all respect the edges. | `sim_world.gd: W, H` → `sector_sim.gd: size, to, dist` | unit: world_wraps |
+| World of 2600 × 1800 that wraps | Intentionally changed | 5760 × 4032; bosses, duels 3600 × 2520. Distances, aim and AI all respect the edges. | `sim_world.gd: W, H` → `sector_sim.gd: size, to, dist` | unit: world_wraps |
 | Fixed time step | Preserved | 60 steps a second, separate from the picture | `mission.gd` → `src/game/flight.gd` | unit: same_seed_same_flight |
 | (new) Fold dash | Intentionally changed | A short jump through shots: 10 fuel, 2.4 s to recharge. It is the new defensive move. | new → `sector_sim.gd: _fold` | unit: heat_fuel_fold |
 
@@ -82,11 +82,11 @@ New names for old things: Avengers → Menders, Pirates → Tatterjacks, Predato
 | Icons to collect | Preserved | Files: worth 10 + 4 × threat, 14% infected, drifting. Infected ones scramble the controls. | `sim_world.gd: spawn_icon` → `sector_sim.gd: add_file, _take_file` | unit: kept_files_and_crime; playtest |
 | Infection | Intentionally changed | New: ink spreads to a nearby file every 18 to 32 s | new → `sector_sim.gd: _spread_blot` | playtest |
 | Fuel cells | Preserved | 3 + threat of them, 30 fuel each. Wrecks also drop fuel, tape, darts and salvage. | `sim_world.gd: spawn_fuel` → `sector_sim.gd: _populate, wreck` | unit: kept_start, kept_damage |
-| Turrets, virus clouds, asteroids | Intentionally changed | Turrets and clouds as before. There are more rocks; they split, and ships bounce off them, spinning. Damage follows the speed of the blow. On planets, mines take their place. | `sim_world.gd: _update_hazards` → `sector_sim.gd: _move_hazards` | unit: flight_feel; playtest |
+| Turrets, virus clouds, asteroids | Intentionally changed | Turrets and clouds as before. There are more rocks; they split, and ships bounce off them, spinning. Damage follows the speed of the blow. They stand in slalom rows with stars in the gaps. On planets, bumpers and mines take their place: a bumper throws a ship back faster than it came and does no harm. | `sim_world.gd: _update_hazards` → `sector_sim.gd: _move_hazards` | unit: flight_feel, wide_sectors; playtest |
 | Collect everything, then leave by the gate | Preserved | File Recovery | `mission_controller.gd` → `src/sim/missions/recovery.gd` | playtest |
 | Rescue | Intentionally changed | Three pods, now towed on a line, with ambushes | → `missions/rescue.gd` | playtest |
 | Repair | Intentionally changed | Three relays, 2.2 s each, with ambushes | → `missions/repair.gd` | playtest |
-| Race | Intentionally changed | Two laps of five rings against three or four real opponents, with a rematch. The original had checkpoints only. | → `missions/race.gd` | playtest |
+| Race | Intentionally changed | Two laps of seven rings against three or four real opponents who fly with the same engine and drift as the player. Each rematch is a little easier. The original had checkpoints only. | → `missions/race.gd` | playtest |
 | Courier | Intentionally changed | The courier has a hull, two addresses and raiders after it. It can be lost. | → `missions/courier.gd` | playtest |
 | Scan | Preserved | Four hidden signals, 1.5 s each. One is a decoy. | → `missions/scan.gd` | playtest |
 | Duel with a locked gate | Intentionally changed | The gate opens after the last duelist and a champion | → `missions/duel.gd` | playtest |
@@ -139,7 +139,7 @@ New names for old things: Avengers → Menders, Pirates → Tatterjacks, Predato
 | Radar | Partially implemented | Small, large or rolled up. It cannot be dragged to another place. | `radar_window.gd` → `src/ui/radar.gd` | self-test |
 | Tactical map | Preserved | The large sector chart, with names | `tactical_map.gd` → `radar.gd`, `src/ui/hud.gd` | self-test |
 | Windows 95 look | Preserved | Kept as a style and redrawn from scratch: bevels, title bars, taskbar, Explorer | `win95.gd` → `src/ui/bevel_box.gd`, `win.gd`, `look.gd` | self-test (windows fit three screen shapes) |
-| Touch controls | Intentionally changed | A lever that turns, and THRUST, FIRE, DART and FOLD. One thumb can hold THRUST and FIRE together. Easy flying has one stick and three buttons. Size, opacity and side can be set. | `touch_controls.gd` → `src/ui/touch_pad.gd` | self-test (several fingers at once) |
+| Touch controls | Intentionally changed | A turn bar that stays where it is left (or springs back, in Options), and THRUST, FIRE, DART and FOLD. One thumb can hold THRUST and FIRE together. Easy flying has one stick and three buttons. Size, opacity and side can be set. | `touch_controls.gd` → `src/ui/touch_pad.gd` | self-test (several fingers at once) |
 | Gamepad | Preserved | Every screen works without touch. Touch pads hide while it is used. | `app_state.gd` → `src/core/controls.gd` | seen |
 | Keyboard and mouse | Preserved | Also: fly to the pointer with the right mouse button | `project.godot` → `project.godot`, `src/game/flight.gd` | seen |
 | Zoom in flight | Preserved | Mouse wheel, + and −, or the Camera distance option | `mission.gd` → `flight.gd`, `src/core/options.gd` | seen |

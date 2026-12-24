@@ -60,6 +60,19 @@ func _run() -> void:
 	while main.state == Main.BOOT or main.curtain.shut > 0.0: await get_tree().process_frame
 	for s in _steps:
 		match str(s[0]):
+			"near":                                           # near:bumper or near:rock puts the ship beside one, near:x:-0.5 sets the turn bar
+				var p := main.flight.sim.player
+				main.flight.autopilot = false
+				if s.size() > 2: Controls.touch["aim"] = Vector2(float(s[2]), 0)
+				var few := 0
+				for h in main.flight.sim.hazards:                   # the most crowded spot
+					if h.kind != s[1]: continue
+					var n := main.flight.sim.hazards.filter(func(q): return q.kind == s[1] and main.flight.sim.dist(q.pos, h.pos) < 520.0).size()
+					if n > few:
+						few = n
+						p.pos = h.pos + Vector2(-20, 110)
+				p.vel = Vector2(160, -20)
+				p.invuln = 0.0
 			"crash":                                          # crash:speed throws the ship at a rock, crash:0 only sets the scene
 				var p := main.flight.sim.player
 				main.flight.autopilot = false

@@ -359,6 +359,43 @@ func test_flight_feel() -> void:
 	check(s.player.vel.x < 450.0, "and costs speed")
 
 
+## Wider sheets, solid things to weave through, bumpers that give back more than they take.
+func test_wide_sectors() -> void:
+	for kind in ["normal", "rescue", "courier", "scan", "race", "boss", "duel"]:
+		for sd in 4:
+			var s := _sim(kind, 60 + sd, 3)
+			check(s.size == (SectorSim.ARENA if kind in ["boss", "duel"] else SectorSim.WIDE), "%s: size of the sheet" % kind)
+			var solid := s.hazards.filter(func(h): return h.kind in ["rock", "bumper"])
+			if kind in ["boss", "duel", "race"]:
+				check(not solid.any(func(h): return h.kind == "bumper"), "%s: no slalom here" % kind)
+				continue
+			check(solid.size() >= 14, "%s: something to weave through: %d" % [kind, solid.size()])
+			for h in solid:
+				check(s.dist(h.pos, s.player.pos) > h.r + 100.0, "%s: the start is free" % kind)
+				if h.kind == "bumper": check(s.dist(h.pos, s.gate_pos) > h.r + 100.0, "%s: the gate is free" % kind)
+	var s := _sim("normal", 1)
+	for list in [s.ships, s.files, s.hazards, s.pickups]: list.clear()
+	var h := s.add_hazard("bumper", s.player.pos + Vector2(140, 0), 40.0)
+	s.player.vel = Vector2(400, 0)
+	s.player.invuln = 0.0
+	var hull := s.player.hull + s.player.shield
+	var inp := PilotInput.new()
+	for i in 40: s.step(inp)
+	check(s.player.vel.x < -300.0, "a bumper throws the ship back: %s" % s.player.vel)
+	check(s.player.hull + s.player.shield >= hull - 0.01 and h in s.hazards, "and does no harm")
+
+
+## A rematch is easier, and the grade counts only the last race.
+func test_rematch() -> void:
+	var s := _sim("race", 5)
+	var m = s.mission
+	var before: float = m.racers[0].skill
+	m.clock = 80.0
+	m.answer("rematch", "again", {})
+	check(m.racers[0].skill < before, "rivals relax after a lost race")
+	check(m.spare == 80.0 and m.clock == 0.0 and m.passed == 0, "a rematch starts from nothing")
+
+
 func test_drawings() -> void:
 	_wipe()
 	for name_ in Sketch.SHAPES:
@@ -743,7 +780,7 @@ func test_kept_damage() -> void:
 func test_kept_start() -> void:
 	var s := _sim("normal", 12, 3)
 	near(s.player.invuln, 4.0, "four safe seconds at the start")
-	check(s.pickups.filter(func(c): return c.kind == "fuel").size() == 6, "3 + threat canisters")
+	check(s.pickups.filter(func(c): return c.kind == "fuel").size() == 8, "3 + threat canisters, and two more for the wider sheet")
 	for arch in ["skirmisher", "beam"]:
 		check(s.ships.any(func(q): return q.archetype == arch and PilotAI.is_fighter(q)), "threat 3 has a " + arch)
 	s.dispose()

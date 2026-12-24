@@ -116,11 +116,14 @@ func fill(inp: PilotInput, sim: SectorSim) -> void:
 	var manual := false
 	var real := thrusters()
 	var burn := maxf(Input.get_action_strength("thrust"), 1.0 if touch["thrust"] else 0.0)
-	if real and (absf(t.x) > 0.12 or touch["thrust"] or absf(stick.x) > 0.20):
+	if real and (t.x != 0.0 or touch["thrust"] or absf(stick.x) > 0.20):
 		manual = true
 		inp.assist = cone
-		var x := t.x if absf(t.x) > 0.12 else (stick.x if absf(stick.x) > 0.20 else Input.get_axis("turn_left", "turn_right"))
-		inp.turn = signf(x) * pow(clampf((absf(x) - 0.10) / 0.75, 0.0, 1.0), 1.35)      # fine near the middle
+		if t.x != 0.0:
+			inp.turn = t.x                                     # the turn bar: halfway is half the turn
+		else:
+			var x := stick.x if absf(stick.x) > 0.20 else Input.get_axis("turn_left", "turn_right")
+			inp.turn = signf(x) * pow(clampf((absf(x) - 0.10) / 0.75, 0.0, 1.0), 1.35)      # fine near the middle
 		inp.thrust = burn
 	elif not real and t.length() > 0.12:
 		manual = true

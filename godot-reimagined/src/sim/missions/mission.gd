@@ -5,6 +5,7 @@ extends RefCounted
 var sim: SectorSim
 var disk_taken := false            ## the pilot picked up this sector's Master Disk
 var bonus := 0                     ## extra credits earned by doing the job well
+var spare := 0.0                   ## seconds the grade does not count
 var placed := 0                    ## finishing place in a race (0 = not a race)
 
 

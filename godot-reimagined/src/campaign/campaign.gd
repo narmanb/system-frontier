@@ -8,7 +8,8 @@ const SECTORS := 12
 const DISKS_NEEDED := 4
 const GRADES := ["C", "B", "A", "S"]
 ## Seconds a tidy flight takes, by mission family (used for grades only).
-const PAR := {"normal": 105.0, "rescue": 120.0, "repair": 110.0, "race": 95.0, "courier": 130.0, "blackhole": 190.0, "scan": 105.0, "duel": 120.0, "defrag": 85.0, "boss": 260.0}
+## Seconds a good flight takes. Bosses and duels keep the smaller sheet, the rest got wider.
+const PAR := {"normal": 135.0, "rescue": 150.0, "repair": 140.0, "race": 130.0, "courier": 170.0, "blackhole": 230.0, "scan": 140.0, "duel": 120.0, "defrag": 110.0, "boss": 260.0}
 
 
 # ------------------------------------------------------------------ creating

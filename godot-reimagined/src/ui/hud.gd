@@ -442,7 +442,7 @@ func _place() -> void:
 	if _comms.visible:
 		_comms.reset_size()
 		var k := clampf(_said * 5.0, 0.0, 1.0) * clampf(_say_t * 5.0, 0.0, 1.0)
-		_comms.position = Vector2(mid - _comms.size.x * 0.5, safe.end.y - _comms.size.y - 12 + 30.0 * (1.0 - k)).round()
+		_comms.position = Vector2(mid - _comms.size.x * 0.5, (safe.end.y - _comms.size.y - 12 + 30.0 * (1.0 - k)) if not (_narrow and pad.visible) else y - 30.0 * (1.0 - k)).round()
 		_comms.modulate.a = k
 	if _banner.visible:
 		var fs := _banner.get_theme_font_size("font_size")
@@ -791,14 +791,16 @@ func _hint_tick() -> void:
 	var p := sim.player
 	if _comms.visible:
 		_quiet = 0.0
-		if _tip_id == "helm" and p.vel.length() > 60.0: _say_t = minf(_say_t, 0.2)     # understood
+		if _tip_id in ["helm", "bar"] and p.vel.length() > 60.0: _say_t = minf(_say_t, 0.2)     # understood
 		return
 	_quiet += get_process_delta_time()
 	var seen: Dictionary = Options.get_v("tips_seen")
 	var real := Controls.thrusters()
 	if not seen.has("helm"):
-		if real: _tip("helm", {"touch": "Left thumb turns the ship. Hold THRUST to fly. No brakes!", "keys": "A and D turn, W is thrust. No brakes!", "pad": "Left stick turns. Hold A or LT to thrust. No brakes!"}[Controls.device])
+		if real: _tip("helm", {"touch": "Slide the bar to turn. Hold THRUST to fly. No brakes!", "keys": "A and D turn, W is thrust. No brakes!", "pad": "Left stick turns. Hold A or LT to thrust. No brakes!"}[Controls.device])
 		else: _tip("helm", {"touch": "Left thumb steers. Push further to fly.", "keys": "A and D turn, W is thrust.", "pad": "Left stick steers. Push further to fly."}[Controls.device])
+	elif real and Controls.device == Controls.TOUCH and not seen.has("bar") and _quiet > 1.0:
+		_tip("bar", "The turn bar stays where you leave it. Tap its middle to fly straight.")
 	elif real and not seen.has("spin") and absf(p.spin) > 4.0:
 		_tip("spin", "Spinning! Steer against it to catch the ship.")
 	if _quiet < 7.0:

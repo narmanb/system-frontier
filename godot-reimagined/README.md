@@ -38,7 +38,7 @@ The game shows the right hints for whatever you last touched.
 
 | | Touch | Gamepad | Keyboard and mouse |
 |---|---|---|---|
-| Turn | Left thumb, left and right | Left stick | A and D, or arrows |
+| Turn | Turn bar: it stays where you leave it, tap the middle to fly straight | Left stick | A and D, or arrows |
 | Thrust | THRUST | A or LT | W, or up |
 | Fly to the pointer | | | Hold right button |
 | Fire | FIRE | RT or RB | Space or left button |
@@ -129,7 +129,7 @@ GitHub does the same after every push to the branch `opus-56-godot-reimagined`: 
 
 ## Known limits
 
-- Tried on one real phone, by a player. Version 1.0.0 closed itself at start-up there; 1.0.1 ran, but the touch controls did nothing until a menu had been opened. Version 1.0.2 fixed that. Version 1.0.3 added the drawing board. Version 1.1.0 has new, faster flying with thrusters, bounces and spins, and has not been tried on a real phone yet.
+- Tried on one real phone, by a player. Version 1.0.0 closed itself at start-up there; 1.0.1 ran, but the touch controls did nothing until a menu had been opened. Version 1.0.2 fixed that. Version 1.0.3 added the drawing board. Version 1.1.0 has new, faster flying with thrusters, bounces and spins, and the same player tried it. Version 1.2.0 has a turn bar for the left thumb, wider sectors with slaloms and bumpers, and new races. It has not been tried on a real phone yet.
 - Landscape only.
 - Saves and ships of the original game cannot be imported.
 - The original's pixel ship editor is now a drawing board whose drawings are folded into 3D ships. Drawings from the original cannot be imported.

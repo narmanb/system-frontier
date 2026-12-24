@@ -1,6 +1,6 @@
 # Test record
 
-What was tested, how to repeat it, and what nobody has checked yet. Last full run: 24 December 2026, version 1.1.0.
+What was tested, how to repeat it, and what nobody has checked yet. Last full run: 24 December 2026, version 1.2.0.
 
 **Test machine:** a cloud Linux container with 4 virtual cores (Intel Xeon, 2.1 GHz), Godot 4.7.2-stable. It has no graphics chip: pictures are drawn by the processor (Mesa llvmpipe, OpenGL 4.5, Compatibility renderer). GitHub's build machine repeats the automated tests for every push.
 
@@ -21,7 +21,7 @@ What was tested, how to repeat it, and what nobody has checked yet. Last full ru
 
 ## Not verified
 
-- **Little play on real devices.** One player's phone so far. Version 1.0.0 closed itself at start-up; 1.0.1 ran and reached a flight, but the touch controls slept until a menu had been opened. The self-test had missed that because it changed the input device in mid-flight, which woke them; it now takes off the way a phone does. Version 1.1.0, with its new flying, has not been tried on a real phone.
+- **Little play on real devices.** One player's phone so far. Version 1.0.0 closed itself at start-up; 1.0.1 ran and reached a flight, but the touch controls slept until a menu had been opened. The self-test had missed that because it changed the input device in mid-flight, which woke them; it now takes off the way a phone does. Version 1.1.0, with its new flying, was tried by the same player, who found the square touch stick wrong for it. Version 1.2.0 answers that with a turn bar; it has not been tried on a real phone.
 - **No real frame rate.** The times below are processor times on the test machine. How fast a phone's graphics chip draws the picture is unknown.
 - **No ears, no hands.** Nobody has listened to the sounds and music in play, felt the vibration, or held a real gamepad. Touch and buttons were tested with simulated events.
 - **No human player.** Difficulty was tuned with bots. They know the rules and react quickly.
@@ -59,9 +59,9 @@ python3 tools/originality.py
 
 | Test | What it proves | Last result |
 |---|---|---|
-| `check_scripts` | Every script loads | 98 scripts, 0 bad |
-| `unit.gd` | Ship formula against 31 reference ships of the original, prices, rewards, saves, the law, every number called "preserved" in the parity report, the start recorder | 2,808 checks, 0 failed |
-| Self-test (`--smoke`) | Starts the real program. Opens every window at four screen shapes from 960 × 720 to 1760 × 720, checks that it fits and that a D-pad reaches every control in it. Goes from the desktop into a flight and back with simulated gamepad events alone. Tries every key, mouse button and gamepad button of the README in a flight, and three fingers at once. Launches all twelve sectors, loses one, abandons one, saves, reloads, plays the Recycle Bin and a test flight | 476 checks, 0 failed |
+| `check_scripts` | Every script loads | 103 scripts, 0 bad |
+| `unit.gd` | Ship formula against 31 reference ships of the original, prices, rewards, saves, the law, every number called "preserved" in the parity report, the start recorder | 4,028 checks, 0 failed |
+| Self-test (`--smoke`) | Starts the real program. Opens every window at four screen shapes from 960 × 720 to 1760 × 720, checks that it fits and that a D-pad reaches every control in it. Goes from the desktop into a flight and back with simulated gamepad events alone. Tries every key, mouse button and gamepad button of the README in a flight, and three fingers at once. Launches all twelve sectors, loses one, abandons one, saves, reloads, plays the Recycle Bin and a test flight | 481 checks, 0 failed |
 | `playtest.gd` | A bot flies every mission type through the real rules | 20 of 20 missions won; endless mode reached wave 10 in seven minutes, twice |
 | `campaign_run.gd` | A bot plays whole campaigns, spending what it earns | 4 of 4 finished (table below) |
 | `originality.py` | Every asset is registered, nothing is shared with the original | 102 assets, 0 problems |
@@ -72,6 +72,10 @@ python3 tools/originality.py
 | GAMES, Pulpkin, Red Falcon | Relaxed | Finished: 13 flights, 1 lost, 9 minutes |
 | ARCHIVE, Vellum, Ivory Lance | Standard | Finished: 12 flights, none lost, 11 minutes |
 | CUSTOM, Unbound, Amber Kite | Veteran | Finished: 13 flights, 1 lost, 15 minutes |
+
+The table is from version 1.0. With the wider sectors of 1.2.0 a weaker bot (skill 0.6) finished SYSTEM with Menders on Relaxed, Standard and Veteran: 12 flights each, none lost, 12 to 18 minutes.
+
+**Races** (1.2.0, ten courses each): a bot that flies the ideal line won seven. One that reacts a fifth of a second late and wobbles won one and came 2nd to 4th in the rest. One that reacts a third of a second late came 3rd or 4th. Rivals ease off a little with each rematch.
 
 A person needs longer: a bot never looks around, reads or chooses.
 
@@ -136,7 +140,7 @@ godot --path . --resolution 1600x720 --fixed-fps 30 res://tools/ui_shot.tscn -- 
 
 1. Install the APK. The icon shows a red paper ship. The original game is still there and unchanged.
 2. Start it. If a blue page appears, take a picture of it. The desktop fills the screen in landscape, and nothing hides under the camera hole or the rounded corners.
-3. New campaign, SYSTEM, first sector. Steer with the left thumb while firing with the right one. All three buttons are easy to reach.
+3. New campaign, SYSTEM, first sector. Leave the turn bar halfway: the ship keeps turning at half rate. Tap its middle: it flies straight. Fire with the right thumb meanwhile. All three buttons are easy to reach.
 4. Press Home during a flight, then come back. The Launch menu is open and the game is paused.
 5. Android's Back closes windows one by one and never ends the game without asking.
 6. Finish the sector, close the game from the recent apps list, start it again. *Continue* shows one clean sector.

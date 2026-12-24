@@ -73,8 +73,12 @@ func _draw() -> void:
 	var p := sim.player
 	var blink := fposmod(_t, 0.7) < 0.42
 	var reach := 1250.0 * p.radar
+	for h in sim.hazards:                                 # solid things, faint: enough to plan a line
+		if h.kind in ["rock", "bumper"]:
+			var c := Color("#ffd23f", 0.7) if h.kind == "bumper" else Color("#cfd6ea", 0.6)
+			draw_circle(_at(h.pos).clamp(Vector2(2, 2), size - Vector2(2, 2)), maxf(1.0, h.r * k), c)
 	for h in sim.hazards:
-		if h.kind != "rock" and sim.dist(h.pos, p.pos) < reach:
+		if not h.kind in ["rock", "bumper"] and sim.dist(h.pos, p.pos) < reach:
 			_blip(_at(h.pos), 1.8, Color("#c07bff") if h.kind == "cloud" else Color("#ff8a5a"), 1)
 	for c in sim.pickups:
 		if c.kind == "disk":

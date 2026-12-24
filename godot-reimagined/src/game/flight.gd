@@ -304,7 +304,7 @@ func _end(won: bool, reason: String, abandoned: bool) -> void:
 	Sound.quiet_loops()
 	var m := sim.mission
 	ended.emit({"won": won, "abandoned": abandoned, "reason": reason, "kind": sim.kind, "wallet": sim.wallet.duplicate(true), "tally": sim.tally.duplicate(true),
-		"stats": sim.stats.duplicate(true), "time": sim.t, "files_total": sim.files_total, "disk": m.disk_taken if m else false, "bonus": m.bonus if m else 0,
+		"stats": sim.stats.duplicate(true), "time": sim.t - (m.spare if m else 0.0), "files_total": sim.files_total, "disk": m.disk_taken if m else false, "bonus": m.bonus if m else 0,
 		"placed": m.placed if m else 0, "health": sim.player.health(), "wave": m.get("wave") if sim.kind == "endless" else 0, "score": m.get("score") if sim.kind == "endless" else 0})
 
 

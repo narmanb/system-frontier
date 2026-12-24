@@ -167,7 +167,8 @@ static func _controls() -> Control:
 	var col: VBoxContainer = p[1]
 	col.add_child(row("Flying", pick([["Thrusters", "thrusters"], ["Easy", "easy"]], Options.get_v("flying"), func(v): Options.set_v("flying", v)), "Easy: point where to go"))
 	col.add_child(row("Aim assist", pick([["Off", 0.0], ["Light", 0.5], ["Full", 1.0]], float(Options.get_v("assist")), func(v): Options.set_v("assist", v))))
-	col.add_child(row("Touch stick", pick([["Follows thumb", "float"], ["Fixed", "fixed"]], Options.get_v("stick"), func(v): Options.set_v("stick", v))))
+	col.add_child(row("Turn bar", pick([["Stays put", "stay"], ["Springs back", "spring"]], Options.get_v("bar"), func(v): Options.set_v("bar", v)), "Touch, with Thrusters"))
+	col.add_child(row("Touch stick", pick([["Follows thumb", "float"], ["Fixed", "fixed"]], Options.get_v("stick"), func(v): Options.set_v("stick", v)), "Touch, with Easy"))
 	col.add_child(row("Touch button size", slider("touch_scale", 0.75, 1.35)))
 	col.add_child(row("Touch button opacity", slider("touch_alpha", 0.25, 1.0)))
 	var line := Look.hbox(20)
@@ -175,6 +176,7 @@ static func _controls() -> Control:
 	line.add_child(check("Fire when lined up", "autofire"))
 	line.add_child(check("Vibration", "rumble"))
 	col.add_child(line)
+	line.ready.connect(func(): Look.chain(line))
 	return p[0]
 
 

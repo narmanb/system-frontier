@@ -785,6 +785,11 @@ func _react(e: Dictionary) -> void:
 				fx.ring(at, 0.3, 1.4 + 1.4 * hard, 0.3, Color("#fff2cc"), 0.7)
 				_freeze = maxf(_freeze, 0.045)
 			jolt(0.2 + 0.6 * hard)
+		"boing":
+			fx.ring(at, 0.4, 2.2, 0.3, Color("#ffd23f"), 0.9)
+			fx.sparks(at, 10, Color("#fff2b0"), 9.0, 0.3)
+			_snd("bump", pos, 0.9, fx.rnd(1.5, 1.7))
+			jolt(0.35)
 		"tick": _snd("tick", pos, 0.6) if Sound.has("tick") else _snd("ui_move", pos, 0.8, 1.6)
 		"ink":
 			fx.smoke(at, 3, Color("#38195a"), 1.0, 0.5, 0.7)

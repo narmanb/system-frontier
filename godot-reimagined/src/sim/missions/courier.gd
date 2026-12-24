@@ -25,7 +25,7 @@ func setup() -> void:
 	ship.name = str(sim.pick(Book.factions()["Comet Post"]["pilots"]))
 	for i in 2:
 		var from := sim.player.pos if i == 0 else stops[0].pos
-		var m := sim.add_marker("terminal", sim._far_from([from], 1050.0, 1700.0, 120.0), i)
+		var m := sim.add_marker("terminal", sim._far_from([from], 1500.0, 2500.0, 120.0), i)
 		m.r = 110.0
 		m.label = "Terminal %s" % ["A", "B"][i]
 		m.active = i == 0

@@ -22,7 +22,9 @@ const FILE_WORDS := [
 	["choir_demo", "wav"], ["ship_blueprint", "cad"], ["love_letter", "txt"], ["first_program", "bas"]]
 
 var cfg := {}
-var size := Vector2(3600, 2520)
+const WIDE := Vector2(5760, 4032)   ## 2.6 times the room of the original sheet
+const ARENA := Vector2(3600, 2520)  ## bosses and duels stay close
+var size := WIDE
 var rng := RandomNumberGenerator.new()
 var t := 0.0
 var kind := "normal"
@@ -76,8 +78,8 @@ func setup(config: Dictionary) -> void:
 		rng.seed = seed_value
 	else:
 		rng.randomize()
-	size = cfg.get("size", size)
 	kind = str(cfg.get("kind", "normal"))
+	size = cfg.get("size", ARENA if kind in ["boss", "duel"] else WIDE)
 	threat = int(cfg.get("threat", 1))
 	difficulty = float(cfg.get("difficulty", 1.0))
 	is_space = bool(cfg.get("is_space", true))
@@ -89,7 +91,7 @@ func setup(config: Dictionary) -> void:
 			wallet["relations"][team] = 0.0
 	player = _make_player(cfg)
 	calm = float(cfg.get("calm", 0.0))
-	gate_pos = _far_from([player.pos], 820.0, 1500.0)
+	gate_pos = _far_from([player.pos], 820.0 * size.x / ARENA.x, 1500.0 * size.x / ARENA.x)
 	mission = Mission.create(kind)
 	mission.sim = self
 	_populate()
@@ -151,12 +153,13 @@ func _populate() -> void:
 	for i in files_n:
 		add_file(_far_from([player.pos], 260.0), rng.randf() < 0.14)
 	files_total = files.size()
-	for i in (3 + threat if kind != "endless" else 4):
+	for i in (3 + threat + (2 if size == WIDE else 0) if kind != "endless" else 4):
 		add_pickup("fuel", _far_from([player.pos], 300.0), 30.0)
 	if kind == "endless":
+		_lanes(1)
 		return
 	if not kind in ["boss", "duel"]:
-		var n := maxi(2, roundi((ceili(threat * 0.72) + 2) * maxf(0.8, difficulty)))
+		var n := maxi(2, roundi((ceili(threat * 0.72) + 2) * maxf(0.8, difficulty) * 1.35))
 		if files_n == 0:
 			n = maxi(2, n - 1)
 		for i in n:
@@ -169,6 +172,8 @@ func _populate() -> void:
 	var rocks := (7 + threat * 2 if is_space else 1 + threat / 2)
 	if kind == "race":
 		rocks = 0
+	if kind != "race" and size == WIDE:
+		_lanes(2 + int(threat >= 3))
 	for i in rocks:
 		add_hazard("rock" if is_space else "mine", _far_from([player.pos, gate_pos], 360.0))
 	if kind != "boss":
@@ -177,6 +182,50 @@ func _populate() -> void:
 	if kind in ["normal", "blackhole"]:
 		if threat >= 2: _require("skirmisher")
 		if threat >= 3: _require("beam")
+
+
+## Slaloms: two staggered rows of solid things with stars strung through the gaps, and a
+## nest of bumpers to be thrown about in. Nobody has to fly them. They pay a little.
+func _lanes(n: int) -> void:
+	var what := "rock" if is_space else "bumper"
+	for i in n:
+		var at := _far_from([player.pos, gate_pos], 700.0)
+		var a := rnd(0, TAU)
+		var bend := rnd(-0.11, 0.11)
+		var steps := 9
+		for k in steps:
+			var dir := Vector2.from_angle(a)
+			var side := dir.orthogonal() * (1.0 if k % 2 == 0 else -1.0)
+			_solid(what, at + side * rnd(70, 95), rnd(38, 56) if is_space else 34.0)
+			if k % 3 == 1: _solid(what, at + side * rnd(260, 320), rnd(52, 84) if is_space else 42.0)
+			if not _taken(at - side * 72.0, 24.0):
+				add_pickup("star", at - side * 72.0, 2.0)
+			at += dir * 215.0
+			a += bend
+	for i in n:
+		var at := _far_from([player.pos, gate_pos], 620.0)
+		var a := rnd(0, TAU)
+		for k in 3: _solid("bumper", at + Vector2.from_angle(a + TAU * k / 3.0) * 125.0, 40.0)
+		add_pickup("star", at, 5.0)
+
+
+func _solid(what: String, at: Vector2, r: float) -> void:
+	if _taken(at, r + 60.0):
+		return
+	var h := add_hazard(what, at, r)
+	h.vel *= 0.06                                         # rows must stay rows
+	h.spin *= 0.4
+
+
+## Something the mission needs, the gate or the start is in the way.
+func _taken(at: Vector2, r: float) -> bool:
+	if dist(at, player.pos) < r + 260.0 or dist(at, gate_pos) < r + 220.0:
+		return true
+	for f in files:
+		if dist(at, f.pos) < r + 30.0: return true
+	for h in hazards:
+		if h.kind != "cloud" and dist(at, h.pos) < r + h.r - 40.0: return true
+	return false
 
 
 func _require(arch: String) -> void:
@@ -389,6 +438,10 @@ func add_hazard(what: String, at: Vector2, r := 0.0) -> SimThings.Hazard:
 			h.r = r if r > 0.0 else rnd(30, 54)
 			h.hp = h.r * 1.4
 			h.vel = Vector2.from_angle(h.a) * rnd(18, 42) * (1.6 if r > 0.0 else 1.0)
+		"bumper":
+			h.r = r if r > 0.0 else 38.0
+			h.hp = INF
+			h.vel = Vector2.ZERO
 		"mine":
 			h.r = 17.0
 			h.hp = 12.0
@@ -1343,6 +1396,15 @@ func _move_hazards(dt: float) -> void:
 						h.bump = 0.35
 						hurt_player((8.0 + threat * 2.0) * clampf(into / 480.0, 0.10, 1.2), h.pos, "rock")
 						tell("bump", {"pos": h.pos + n * h.r, "n": into})
+			"bumper":
+				h.a += h.spin * dt
+				if far < h.r + p.r and not p.dead and p.fold_t <= 0.0:
+					var n := d / far if far > 0.1 else Vector2.RIGHT
+					var into := bounce(n, Vector2.ZERO, 1.0)
+					p.pos = wrapped(h.pos + n * (h.r + p.r + 0.5))
+					p.vel = (p.vel + n * 240.0).limit_length(p.max_speed * 1.6)       # gives back more than it got
+					h.bump = 0.4
+					tell("boing", {"id": h.id, "pos": h.pos + n * h.r, "n": into})
 			"mine":
 				h.a += h.spin * dt
 				h.pos = wrapped(h.pos + h.vel * dt)

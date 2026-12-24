@@ -13,7 +13,7 @@ func _ready() -> void:
 	var stage := SectorStage.new()
 	add_child(stage)
 	var t0 := Time.get_ticks_msec()
-	stage.compute(opt["biome"], int(opt["seed"]), Vector2(3600, 2520), [], int(opt["q"]))
+	stage.compute(opt["biome"], int(opt["seed"]), SectorSim.WIDE, [], int(opt["q"]))
 	var t1 := Time.get_ticks_msec()
 	stage.raise()
 	print("compute %d ms, raise %d ms" % [t1 - t0, Time.get_ticks_msec() - t1])

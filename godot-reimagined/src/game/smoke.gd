@@ -219,7 +219,11 @@ func _fingers() -> Variant:
 	_need("stick" in hud.pad._roles.values(), "the first finger did not take the stick")
 	var inp := main.flight.view.inp
 	var drag := InputEventScreenDrag.new()
-	drag.position = main.get_viewport().get_screen_transform() * Vector2(290, room.y - 160)
+	var b := hud.pad.bar()
+	_touch(0, Vector2.ZERO, false)
+	await _frames(1)
+	_touch(0, b.get_center(), true)
+	drag.position = main.get_viewport().get_screen_transform() * (b.get_center() + Vector2(b.size.x * 0.4, 6))
 	Input.parse_input_event(drag)
 	_touch(1, hud.pad.spots()["thrust"].get_center(), true)
 	await _frames(3)
@@ -227,12 +231,39 @@ func _fingers() -> Variant:
 	_touch(1, Vector2.ZERO, false)
 	_touch(1, hud.pad._seam(hud.pad.spots()).get_center(), true)
 	await _frames(3)
+	_touch(0, Vector2.ZERO, false)
+	await _frames(3)
+	_need(absf(inp.turn - 0.8) < 0.03, "the turn bar should stay where it was left, not at %.2f" % inp.turn)
+	_touch(0, b.get_center() - Vector2(b.size.x * 0.25, 0), true)
+	_touch(0, Vector2.ZERO, false)
+	await _frames(3)
+	_need(absf(inp.turn + 0.5) < 0.03, "halfway to the left should be half a turn, not %.2f" % inp.turn)
+	_touch(0, b.get_center() + Vector2(5, 0), true)
+	_touch(0, Vector2.ZERO, false)
+	await _frames(3)
+	_need(inp.turn == 0.0, "the middle of the turn bar should fly straight")
+	Options.data["bar"] = "spring"
+	_touch(0, b.end - Vector2(4, 4), true)
+	await _frames(3)
+	_need(inp.turn > 0.9, "the end of the bar should be a full turn")
+	_touch(0, Vector2.ZERO, false)
+	await _frames(3)
+	_need(inp.turn == 0.0, "the springy bar should go back")
+	Options.data["bar"] = "stay"
+	_touch(0, Vector2(190, room.y - 160), true)
+	await _frames(1)
 	_need(inp.thrust > 0.9 and inp.fire, "between THRUST and FIRE should do both")
 	_touch(1, Vector2.ZERO, false)
 	await _frames(2)
 	_need(not Controls.touch["thrust"] and not Controls.touch["fire"], "THRUST or FIRE stayed pressed")
 	Options.data["flying"] = "easy"
 	_need(not hud.pad.spots().has("thrust"), "Easy flying should have no THRUST button")
+	_touch(0, Vector2.ZERO, false)
+	await _frames(1)
+	_touch(0, Vector2(190, room.y - 160), true)
+	drag.position = main.get_viewport().get_screen_transform() * Vector2(290, room.y - 160)
+	Input.parse_input_event(drag)
+	main.flight.sim.player.a = 0.0
 	await _frames(3)
 	_need(not is_nan(inp.aim) and inp.thrust > 0.2 and not inp.thrusters, "Easy flying should go where the thumb points")
 	Options.data["flying"] = "thrusters"
@@ -369,6 +400,8 @@ func _buttons() -> Variant:
 	Options.data["flying"] = "easy"
 	await _try("The stick, up", _axis(JOY_AXIS_LEFT_Y, -1.0), aims.bind(Vector2.UP))
 	await _try("The stick, right", _axis(JOY_AXIS_LEFT_X, 1.0), func() -> bool: return aims.call(Vector2.RIGHT))
+	sim.player.a = PI
+	sim.player.spin = 0.0
 	await _try("The stick flies", _axis(JOY_AXIS_LEFT_X, -1.0), thrusts)
 	Options.data["flying"] = "thrusters"
 	await _try("The stick turns left", _axis(JOY_AXIS_LEFT_X, -1.0), left)

@@ -44,7 +44,7 @@ func compute(id: String, seed_: int, sector_size: Vector2, clearings: Array = []
 	detail = quality
 	_extent = size / Space.PX
 	is_space = biome["kind"] == "space"
-	field.generate(seed_, size, biome, 18.0 if quality > 0 else 24.0, [] if is_space else clearings)
+	field.generate(seed_, size, biome, (18.0 if quality > 0 else 24.0) * (4.0 / 3.0 if size.x > 4000.0 else 1.0), [] if is_space else clearings)
 	_print_chart()
 	if is_space:
 		_data["cut"] = Terrain.cut(field, 760.0, Space.SKY_BASE, Space.SKY_SHEET)
@@ -88,10 +88,11 @@ func _plan_cosmos(clearings: Array) -> Dictionary:
 	var r := rng.randf_range(6.0, 8.6)
 	main_at.y = -(r + rng.randf_range(3.2, 5.0))
 	plan["globes"].append(_plan_globe(rng, main_at, r, kinds[rng.randi() % kinds.size()], sub, rng.randf() < 0.62))
-	var n := 2 if detail > 0 else 1
+	var room := size.x * size.y / (3600.0 * 2520.0)
+	var n := (2 if detail > 0 else 1) + int(room > 2.0) * (1 + int(detail > 0))
 	for i in n:
 		var mr := rng.randf_range(1.5, 3.1)
-		var p := main_at + Vector3(rng.randf_range(16, 40) * (1 if i == 0 else -1), 0, rng.randf_range(-22, 22))
+		var p := main_at + Vector3(rng.randf_range(16, 40) * (1 if i % 2 == 0 else -1) * (1 + i / 2), 0, rng.randf_range(-22, 22) * (1 + i / 2))
 		p.y = -(mr + rng.randf_range(3.0, 7.0))
 		plan["globes"].append(_plan_globe(rng, p, mr, "crater" if i == 0 else str(kinds[rng.randi() % kinds.size()]), 4, false))
 	# An asteroid belt curls round the big world.
@@ -103,9 +104,10 @@ func _plan_cosmos(clearings: Array) -> Dictionary:
 		var y := rng.randf_range(-13.0, -6.5)          # well below the ships: bright rocks up here are solid
 		var s := pow(rng.randf(), 2.4) * 0.62 + 0.12
 		plan["rocks"].append([Vector3(main_at.x + cos(a) * d * 1.25, y, main_at.z + sin(a) * d), s, rng.randf_range(0.05, 0.5) / (0.4 + s), rng.randf(), rng.randi() % 3])
-	for i in int(26 * float([0.5, 0.8, 1.0][detail])):
+	for i in int(26 * float([0.5, 0.8, 1.0][detail]) * room):
 		plan["stars"].append([Vector3(rng.randf() * _extent.x, rng.randf_range(-12.0, -4.0), rng.randf() * _extent.y), rng.randf_range(0.35, 0.9), rng.randf_range(0.2, 0.7), rng.randf()])
 	var spots: Array = cos_.get("places", ["station_hub", "satellite", "wreck"])
+	if room > 2.0: spots = spots + spots
 	for i in spots.size():
 		var p := Vector3(rng.randf() * _extent.x, rng.randf_range(-7.5, -5.0), rng.randf() * _extent.y)
 		for g in plan["globes"]:                      # keep structures out of the planets
@@ -245,7 +247,7 @@ func _drifters(mm: MultiMesh, mat: ShaderMaterial, shadow: bool) -> MultiMeshIns
 func _clouds() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value + 77
-	var n := int(float(biome.get("clouds", 10)) * float([0.4, 0.8, 1.0][detail]))
+	var n := int(float(biome.get("clouds", 10)) * float([0.4, 0.8, 1.0][detail]) * size.x * size.y / (3600.0 * 2520.0))
 	if n <= 0:
 		return
 	var kinds := 2
@@ -268,7 +270,7 @@ func _dust() -> void:
 	var k := PaperKit.new(3)
 	k.stock = PaperKit.NOCREASE
 	k.quad(Vector3(-0.06, 0, -0.04), Vector3(0.05, 0.02, -0.05), Vector3(0.06, 0, 0.04), Vector3(-0.05, 0.015, 0.05), Color.WHITE)
-	var n: int = [240, 480, 760][detail]
+	var n := int([240, 480, 760][detail] * sqrt(size.x * size.y / (3600.0 * 2520.0)))
 	var mm := _multimesh(k.mesh(null), n)
 	var tones := [Color(str(biome["edge"])), Color(str(biome["accent"])), Color(str(biome["accent2"])), Color("#ffffff")]
 	for i in n:

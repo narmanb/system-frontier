@@ -1,10 +1,10 @@
 extends Mission
-## Comet Post Race: two laps through five rings against pilots who really fly the course.
+## Comet Post Race: two laps through seven rings against pilots who really fly the course.
 ## First place wins the Master Disk; anything else earns a rematch.
 
-const RINGS := 5
+const RINGS := 7
 const LAPS := 2
-const REACH := 74.0
+const REACH := 96.0
 const PRIZE := 80
 var rings: Array[SimThings.Marker] = []
 var racers: Array[Craft] = []
@@ -13,6 +13,7 @@ var clock := 0.0
 var passed := 0                    ## rings passed by the player
 var finished := 0                  ## racers across the line
 var running := false
+var tries := 0
 var over := false
 var _start := Vector2.ZERO
 var _start_a := 0.0
@@ -24,7 +25,7 @@ func setup() -> void:
 	var turn := sim.rnd(0, TAU)
 	for i in RINGS:
 		var a := turn + TAU * i / RINGS
-		var wob := sim.rnd(0.82, 1.08)
+		var wob := sim.rnd(0.80, 1.10)
 		var m := sim.add_marker("ring", c + Vector2(cos(a) * sim.size.x * 0.34, sin(a) * sim.size.y * 0.35) * wob, i)
 		m.r = REACH
 		m.label = str(i + 1)
@@ -78,12 +79,11 @@ func _line_up() -> void:
 		s.course = 0
 		s.lap = 0
 		s.side = 1 if i % 2 == 0 else -1
-		# pace set around the player's own top speed so every hull gets a race
-		# rivals hold the line without drifting, so they fly slower than you could
-		s.skill = [0.43, 0.39, 0.35, 0.41][i % 4] + sim.threat * 0.008 + (sim.difficulty - 1.0) * 0.10
-		s.max_speed = clampf(p.max_speed * s.skill, 220.0, 800.0)
-		s.accel = clampf(p.accel * 1.9, 400.0, 860.0)
-		s.turn = 3.6
+		# same engine and the same drift as the player's ship; only the nerve differs
+		s.skill = [0.44, 0.38, 0.33, 0.41][i % 4] + sim.threat * 0.008 + (sim.difficulty - 1.0) * 0.10 - minf(tries, 3) * 0.03      # each rematch they relax
+		s.max_speed = p.max_speed
+		s.accel = p.accel
+		s.turn = maxf(p.turn, 2.8)
 		s.fold_cd = sim.rnd(5.0, 9.0)
 		s.fold_t = 0.0
 		_grid[s.id] = s.pos
@@ -181,6 +181,8 @@ func _finish_line() -> void:
 
 func answer(_kind: String, id: String, _data: Dictionary) -> bool:
 	if id == "again":
+		tries += 1
+		spare += clock                                     # the grade looks at the last race only
 		_line_up()
 	else:
 		sim.open_gate("Race over. The fold gate is open.")
@@ -202,22 +204,24 @@ func drive(s: Craft, dt: float) -> void:
 	var ring := rings[s.course % RINGS]
 	var after := rings[(s.course + 1) % RINGS]
 	var d := sim.to(s.pos, ring.pos)
-	# clip the inside of each ring towards the next one
-	var line := sim.to(ring.pos, after.pos).normalized() * 34.0 + ring_side(ring) * s.side * 16.0
-	var want := d + line - s.vel * 0.42
-	var power := 1.0 if absf(angle_difference(s.a, want.angle())) < 0.9 else 0.45
-	PilotAI.steer(sim, s, s.pos + want, dt, power)
-	# gentle rubber band so nobody races alone
-	var gap := (passed - s.course)
-	s.max_speed = clampf(sim.player.max_speed * (s.skill + clampf(gap * 0.06, -0.17, 0.20)), 150.0, 820.0)
+	# aim for a course and thrust until the drift fits it, slower where the next leg turns off
+	var on := sim.to(ring.pos, after.pos).normalized()
+	var bend := absf(angle_difference(d.angle(), on.angle())) / PI
+	var lead := (passed - s.course) + (sim.dist(s.pos, ring.pos) - sim.dist(sim.player.pos, rings[passed % RINGS].pos)) / 1500.0
+	var nerve := maxf(0.17, s.skill + clampf(lead * 0.10, -0.24, 0.12))        # waits a little, hurries a little
+	var pace := minf(s.max_speed, lerpf(s.max_speed, 170.0, minf(1.0, bend * 1.5)) + d.length() * 0.9) * nerve
+	var want := (d + on * 50.0 + ring_side(ring) * s.side * 22.0).normalized() * pace - s.vel
+	PilotAI.head(s, want.angle(), dt)
+	if want.length() > 20.0 and absf(angle_difference(s.a, want.angle())) < 0.8:
+		s.vel += s.facing() * s.accel * dt
+		s.thrust = lerpf(s.thrust, 1.0, 1.0 - exp(-dt * 8.0))
 	s.fold_cd -= dt
 	if s.fold_t > 0.0:
 		s.fold_t -= dt
-		s.vel = s.facing() * (s.max_speed + 160.0)
-		s.max_speed += 170.0
-	elif s.fold_cd <= 0.0 and d.length() > 420.0 and absf(angle_difference(s.a, d.angle())) < 0.2:
+	elif s.fold_cd <= 0.0 and d.length() > 700.0 and absf(angle_difference(s.vel.angle(), d.angle())) < 0.2 and lead > 0.0:
 		s.fold_cd = sim.rnd(6.5, 11.0)
 		s.fold_t = 0.36
+		s.vel += s.facing() * s.max_speed * 0.4
 		sim.tell("fold", {"pos": s.pos, "a": s.a, "npc": true})
 	if d.length() < REACH + 12.0:
 		s.course += 1
